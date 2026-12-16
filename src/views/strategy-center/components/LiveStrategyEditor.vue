@@ -1712,9 +1712,9 @@ export default {
   .execution-mode-card__copy > span { display: block; margin-top: 4px; color: var(--qd-text-secondary); font-size: 11px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
   .live-connection-grid { display: block; }
   .live-connection-grid .ant-form-item { margin: 0; }
-  .deployment-consent-row { display: flex; align-items: center; gap: 6px; width: 100%; max-width: 860px; margin: 10px auto 0; padding: 0 2px; color: var(--qd-text-secondary); font-size: 12px; }
+  .deployment-consent-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; width: 100%; max-width: 860px; margin: 10px auto 0; padding: 0 2px; color: var(--qd-text-secondary); font-size: 12px; }
   .deployment-consent-row .ant-checkbox-wrapper { color: inherit; font-size: inherit; }
-  .deployment-consent-row__link { height: auto; padding: 0; font-size: inherit; line-height: inherit; }
+  .deployment-consent-row__link { max-width: 100%; height: auto; padding: 0; text-align: left; white-space: normal; font-size: inherit; line-height: inherit; }
   .advanced-field { margin-bottom: 12px; }
   .advanced-field strong { display: block; margin-bottom: 8px; color: var(--qd-text); font-size: 13px; }
   .advanced-field p { margin: 7px 0 0; color: var(--qd-text-muted); font-size: 11px; line-height: 1.5; }
@@ -1815,10 +1815,14 @@ export default {
     .deployment-finance-grid,
     .strategy-equity-risk__grid { grid-template-columns: 1fr; }
     .strategy-runtime-field--exchange { grid-column: auto; }
+    .strategy-v2-summary__head,
+    .strategy-v2-summary__meta { flex-wrap: wrap; }
+    .strategy-v2-summary__meta { flex-shrink: 1; gap: 4px 14px; white-space: normal; }
     .strategy-source-apply { align-items: stretch; flex-direction: column; }
+    .strategy-source-apply .ant-btn { height: auto; min-height: 34px; padding: 6px 12px; line-height: 1.4; white-space: normal; }
     .leverage-panel { align-items: flex-start; flex-wrap: wrap; }
     .deployment-finance-grid .leverage-panel { padding: 12px 0 0; border-top: 1px solid var(--qd-border); border-left: 0; }
-    .leverage-panel__control { flex-basis: 100%; margin-left: 51px; }
+    .leverage-panel__control { flex-basis: 100%; margin-left: 0; }
     .execution-panel { padding: 15px; }
     .execution-panel__status { display: none; }
     .full-radio-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
