@@ -103,6 +103,8 @@ body .qd-ui {
     background: var(--qd-surface-subtle);
   }
   .ant-select-selection__choice__remove { color: var(--qd-text-secondary); }
+  .ant-form,
+  .ant-form-item { color: inherit; }
   .ant-form-item-label > label,
   .ant-checkbox-wrapper,
   .ant-radio-wrapper { color: var(--qd-text); }
@@ -114,6 +116,7 @@ body .qd-ui {
   .ant-radio-checked .ant-radio-inner { border-color: var(--qd-accent); background: var(--qd-surface); box-shadow: none; }
   .ant-radio-checked .ant-radio-inner::after { background: var(--qd-accent); }
   .ant-switch:not(.ant-switch-checked) { background: var(--qd-border-strong); }
+  .ant-switch:not(.ant-switch-checked) .ant-switch-inner { color: var(--qd-text); }
 
   /* ---- segmented choice (radio buttons) ---- */
   .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked) {
@@ -162,7 +165,7 @@ body .qd-ui {
   .ant-pagination-item-link,
   .ant-pagination-simple-pager { color: var(--qd-text-secondary); }
   .ant-pagination-disabled .ant-pagination-item-link { color: var(--qd-text-muted); }
-  .ant-pagination-item-active { border-color: var(--qd-accent); background: var(--qd-tint); box-shadow: none; }
+  .ant-pagination-item-active { border-color: var(--qd-accent); background: var(--qd-tint); box-shadow: none !important; }
   .ant-pagination-item-active a { color: var(--qd-accent-text); }
 
   /* ---- tabs ---- */
@@ -223,6 +226,9 @@ body .qd-ui.ant-drawer {
   .ant-modal-footer,
   .ant-drawer-content,
   .ant-drawer-header { border-color: var(--qd-border); color: var(--qd-text); background: var(--qd-surface); }
+  .ant-modal,
+  .ant-modal-body,
+  .ant-drawer-body { color: var(--qd-text); }
   .ant-modal-content { border: 1px solid var(--qd-border); border-radius: var(--qd-radius-lg); box-shadow: var(--qd-shadow-raised); }
   .ant-modal-header { border-radius: var(--qd-radius-lg) var(--qd-radius-lg) 0 0; }
   .ant-modal-footer { border-radius: 0 0 var(--qd-radius-lg) var(--qd-radius-lg); }
