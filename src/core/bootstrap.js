@@ -35,7 +35,7 @@ export default function Initializer () {
   store.commit(TOGGLE_WEAK, storage.get(TOGGLE_WEAK, defaultSettings.colorWeak))
   store.commit(TOGGLE_COLOR, nextColor)
   store.commit(TOGGLE_MULTI_TAB, storage.get(TOGGLE_MULTI_TAB, defaultSettings.multiTab))
-  const defaultCollapsed = typeof window !== 'undefined' && window.innerWidth <= 1440
+  const defaultCollapsed = typeof window !== 'undefined' && window.innerWidth < 1200
   const hasCurrentSidebarLayout = storage.get(SIDEBAR_LAYOUT_VERSION_KEY) === SIDEBAR_LAYOUT_VERSION
   store.commit(SIDEBAR_TYPE, hasCurrentSidebarLayout
     ? storage.get(SIDEBAR_TYPE, defaultCollapsed)

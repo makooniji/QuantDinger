@@ -13,7 +13,7 @@ test('dark account and live controls keep labels and icons readable', () => {
   const operations = read('src/views/strategy-center/components/LiveOperationsTable.vue')
 
   assert.match(brokerPanel, /theme-dark \.bp-account-selector > label/)
-  assert.match(multiTab, /\.realdark \.@\{multi-tab-prefix-cls\}\s*\{[^}]*--tab-label:/)
+  assert.match(multiTab, /\.@\{multi-tab-prefix-cls\}\s*\{[^}]*--tab-label: var\(--qd-text-secondary\)/)
   assert.match(multiTab, /\.ant-tabs-close-x\s*\{[^}]*color: var\(--tab-label\)/)
   assert.match(multiTab, /:not\(\.ant-tabs-tab-active\):not\(:hover\):not\(:focus-within\) \.ant-tabs-close-x/)
   assert.match(operations, /master-search ::v-deep \.ant-input-search-icon/)

@@ -15,13 +15,16 @@
 
 .basic-layout-wrapper .ant-pro-sider,
 .basic-layout-wrapper .ant-pro-sider-menu-sider {
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  border-right: 1px solid var(--qd-border);
+  background: var(--qd-shell) !important;
   box-shadow: none !important;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-layout-sider-children,
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root {
   overflow-x: hidden !important;
+  border-right: 0;
+  background: transparent !important;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-logo {
@@ -30,7 +33,9 @@
   justify-content: center !important;
   height: @layout-header-height !important;
   padding: 0 !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  border-bottom: 1px solid var(--qd-border);
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-logo > a,
@@ -65,23 +70,75 @@
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root {
-  padding: 10px 8px 72px;
+  padding: 0 10px !important;
+}
+
+.basic-layout-wrapper .workspace-menu__navigation {
+  padding: 12px 0 16px;
+}
+
+.basic-layout-wrapper .workspace-menu__group-title {
+  overflow: hidden;
+  margin: 14px 20px 4px;
+  color: var(--qd-text-muted);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Collapsed: the group label becomes a divider between icon groups. */
+.basic-layout-wrapper .ant-layout-sider-collapsed .workspace-menu__group-title {
+  height: 1px;
+  margin: 10px 14px;
+  background: var(--qd-border);
+  font-size: 0;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item,
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title {
   width: auto !important;
-  height: 44px !important;
-  margin: 2px 0 !important;
-  padding-right: 12px !important;
-  padding-left: 20px !important;
+  height: 34px !important;
+  margin: 1px 0 !important;
+  padding-right: 10px !important;
+  padding-left: 10px !important;
   font-family: var(--qd-navigation-font) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
-  line-height: 44px !important;
-  letter-spacing: .01em;
+  line-height: 34px !important;
   text-rendering: optimizelegibility;
-  border-radius: 8px;
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-text-secondary) !important;
+  transition: color 0.16s ease, background-color 0.16s ease !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .anticon,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a > span,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .sidebar-menu-label,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title .anticon {
+  color: inherit !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-item:hover,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-submenu-title:hover {
+  background: var(--qd-surface-hover) !important;
+  color: var(--qd-text) !important;
+}
+
+/* Beats the runtime accent rules in SettingDrawer/themeColor.js. */
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-item.ant-menu-item-selected.ant-menu-item {
+  background: var(--qd-tint) !important;
+  color: var(--qd-accent-text) !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a:focus-visible {
+  outline: 0;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item:focus-within:has(> a:focus-visible) {
+  outline: 2px solid var(--qd-accent-text);
+  outline-offset: -2px;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a,
@@ -133,7 +190,7 @@
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-root {
-  padding: 10px 6px 72px !important;
+  padding: 0 6px !important;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-item,
@@ -173,9 +230,35 @@
   display: none !important;
 }
 
+.basic-layout-wrapper .ant-layout,
+.basic-layout-wrapper .ant-layout-content,
+.basic-layout-wrapper .ant-pro-basicLayout-content {
+  background: var(--qd-canvas) !important;
+  color: var(--qd-text);
+}
+
+.basic-layout-wrapper .ant-layout-header {
+  border-bottom: 1px solid var(--qd-border) !important;
+  background: var(--qd-shell) !important;
+  box-shadow: none !important;
+  color: var(--qd-text);
+}
+
+.basic-layout-wrapper .ant-pro-global-header,
+.basic-layout-wrapper .ant-pro-top-nav-header {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* The fixed header is inset by the sidebar, so its spacer must not paint. */
+.basic-layout-wrapper .ant-layout > .ant-layout-header:not(.ant-pro-fixed-header):empty,
+.basic-layout-wrapper .ant-layout > .ant-layout-header[style*='background: transparent'] {
+  border-bottom: 0 !important;
+}
+
 .basic-layout-wrapper .ant-layout-header:not(.ant-pro-top-menu) {
   height: @layout-header-height !important;
-  padding: 0 14px 0 0 !important;
+  padding: 0 12px 0 0 !important;
   line-height: @layout-header-height !important;
 }
 
@@ -190,6 +273,9 @@
   margin: 0 !important;
   padding: 0 !important;
   line-height: @layout-header-height !important;
+  color: var(--qd-text-secondary) !important;
+
+  &:hover { color: var(--qd-text) !important; background: transparent !important; }
 }
 
 .layout-page-context {
@@ -202,8 +288,8 @@
 
 .layout-page-context__title {
   overflow: hidden;
-  color: rgba(15, 23, 42, 0.88);
-  font-size: 14px;
+  color: var(--qd-text);
+  font-size: 15px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -217,26 +303,22 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
-  color: rgba(71, 85, 105, 0.78);
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-text-muted);
   background: transparent;
   cursor: pointer;
-  transition: color 0.16s ease, background 0.16s ease;
+  transition: color 0.16s ease, background-color 0.16s ease;
 }
 
 .layout-page-context__refresh:hover {
-  color: var(--primary-color, #2563eb);
-  background: rgba(37, 99, 235, 0.08);
+  color: var(--qd-text);
+  background: var(--qd-surface-hover);
 }
 
-body.dark .layout-page-context__title,
-body.realdark .layout-page-context__title {
-  color: rgba(241, 245, 249, 0.9);
-}
-
-body.dark .layout-page-context__refresh,
-body.realdark .layout-page-context__refresh {
-  color: rgba(203, 213, 225, 0.76);
+.basic-layout-wrapper .ant-layout-header button:focus-visible,
+.basic-layout-wrapper .ant-layout-header [role='button']:focus-visible {
+  outline: 2px solid var(--qd-accent-text);
+  outline-offset: -2px;
 }
 
 /* Header theme overrides. */
@@ -371,8 +453,7 @@ body.realdark .layout-page-context__refresh {
   overflow: hidden !important;
   border-bottom: 0 !important;
   background: transparent !important;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Microsoft YaHei UI', 'Noto Sans SC', sans-serif !important;
+  font-family: var(--qd-font-sans) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   letter-spacing: 0 !important;
@@ -388,6 +469,7 @@ body.realdark .layout-page-context__refresh {
   padding: 0 13px !important;
   border: 0 !important;
   border-radius: 0 !important;
+  color: var(--qd-text-secondary) !important;
   line-height: @layout-header-height !important;
   transition: color 0.16s ease !important;
 }
@@ -397,6 +479,7 @@ body.realdark .layout-page-context__refresh {
   display: inline-flex !important;
   align-items: center !important;
   gap: 7px !important;
+  color: inherit !important;
   height: @layout-header-height !important;
   line-height: @layout-header-height !important;
 }
@@ -405,13 +488,13 @@ body.realdark .layout-page-context__refresh {
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active {
-  color: var(--primary-color, #1890ff) !important;
+  color: var(--qd-accent-text) !important;
   background: transparent !important;
 }
 
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected {
-  color: var(--primary-color, #1890ff) !important;
+  color: var(--qd-accent-text) !important;
   background: transparent !important;
   background-color: transparent !important;
   font-weight: 600 !important;
@@ -433,7 +516,7 @@ body.realdark .layout-page-context__refresh {
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item:focus-visible,
 .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:focus-visible,
 .top-admin-shortcut:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--primary-color, #1890ff) 58%, transparent);
+  outline: 2px solid var(--qd-accent-text);
   outline-offset: -2px;
 }
 
@@ -474,10 +557,10 @@ body.realdark .layout-page-context__refresh {
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.9);
-  background: #1f1f1f;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-text);
+  background: var(--qd-surface-raised);
   cursor: pointer;
 }
 
@@ -518,22 +601,6 @@ body.realdark .layout-page-context__refresh {
   }
 }
 
-:global {
-  /* Apply header colors based on body or layout theme classes. */
-  .ant-layout-footer,
-  footer.ant-layout-footer,
-  .ant-pro-layout .ant-layout-footer,
-  .ant-layout .ant-layout-footer {
-    display: none !important;
-    height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    min-height: 0 !important;
-    visibility: hidden !important;
-    overflow: hidden !important;
-  }
-}
 
 .basic-layout-wrapper .ant-layout-content,
 .basic-layout-wrapper .ant-pro-basicLayout-content,
@@ -545,20 +612,6 @@ body.realdark .layout-page-context__refresh {
   padding: 0 !important;
 }
 
-:global {
-  .basic-layout-wrapper .ant-layout-content,
-  .basic-layout-wrapper .ant-pro-basicLayout-content,
-  .basic-layout-wrapper .ant-pro-page-header-wrap,
-  .basic-layout-wrapper .ant-pro-page-header-wrap-children-content {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .basic-layout-wrapper .basic-route-view-shell {
-    margin: 0;
-    padding: 0;
-  }
-}
 
 /*
  * Multi-tab is part of the route viewport, not extra page content. Keep the
@@ -654,522 +707,18 @@ body.qd-code-ai-resizing * {
   cursor: row-resize !important;
 }
 
-/* Dark header. */
-/* Content theme overrides. */
-:global {
-  /* Dark content containers. */
-  body.dark .ant-layout-header,
-  body.realdark .ant-layout-header,
-  .ant-layout.dark .ant-layout-header,
-  .ant-layout.realdark .ant-layout-header,
-  .ant-pro-layout.dark .ant-layout-header,
-  .ant-pro-layout.realdark .ant-layout-header {
-    background: #111111 !important;
-    border-bottom: 1px solid #1c1c1c !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 4px rgba(0, 0, 0, 0.2) !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    /* Header text and icons. */
-    * {
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    /* Header icon buttons. */
-    .anticon {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border-radius: 4px;
-      }
-    }
-
-    /* Header links. */
-    a {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-      }
-    }
-
-    /* Tooltip icon color. */
-    .ant-tooltip-open {
-      .anticon {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
-    }
-  }
-
-
-  /* Header right content. */
-  body.light .ant-layout-header,
-  .ant-layout.light .ant-layout-header,
-  .ant-pro-layout.light .ant-layout-header {
-    background: #fff !important;
-    border-bottom: 1px solid #e8e8e8 !important;
-    box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08) !important;
-    color: rgba(0, 0, 0, 0.85) !important;
-  }
-
-  /* Layout theme override hardening. */
-  /* Dark layout shell. */
-  body.dark .ant-layout-content,
-  body.realdark .ant-layout-content,
-  .ant-layout.dark .ant-layout-content,
-  .ant-layout.realdark .ant-layout-content,
-  .ant-pro-layout.dark .ant-layout-content,
-  .ant-pro-layout.realdark .ant-layout-content {
-    background: #141414 !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-  }
-
-
-
-  /* Base layout. */
-  body.light .ant-layout-content,
-  .ant-layout.light .ant-layout-content,
-  .ant-pro-layout.light .ant-layout-content {
-    background: #f0f2f5 !important;
-    color: rgba(0, 0, 0, 0.85) !important;
-  }
-
-
-
-
-
-  /* ========== GlobalHeader core styles ========== */
-  /* Dropdown controls. */
-  body.dark .ant-pro-global-header,
-  body.realdark .ant-pro-global-header,
-  .ant-layout.dark .ant-pro-global-header,
-  .ant-layout.realdark .ant-pro-global-header,
-  .ant-pro-layout.dark .ant-pro-global-header,
-  .ant-pro-layout.realdark .ant-pro-global-header,
-  body.dark .ant-layout-header .ant-pro-global-header,
-  body.realdark .ant-layout-header .ant-pro-global-header,
-  .ant-pro-layout.dark .ant-layout-header .ant-pro-global-header,
-  .ant-pro-layout.realdark .ant-layout-header .ant-pro-global-header {
-    background: #111111 !important;
-    border-bottom: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    /* Mobile header adjustments. */
-    * {
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    /* Logo surface. */
-    .ant-pro-global-header-logo {
-      background: transparent !important;
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      h1 {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
-
-      img {
-        opacity: 0.9;
-      }
-
-      * {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
-    }
-  }
-
-  /* Header content area. */
-  .ant-pro-global-header-content {
-    background: transparent !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    * {
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    /* Header action icons. */
-    .anticon {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-        border-radius: 4px;
-      }
-    }
-
-    /* Keep tooltip-open icons readable. */
-    .ant-tooltip-open .anticon {
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-  }
-
-  /* Keep the mobile logo aligned. */
-  .ant-pro-global-header-index-right {
-    background: transparent !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    * {
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    /* Right-side header actions. */
-    .ant-pro-global-header-index-action {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-      }
-
-      .anticon {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
-    }
-
-    /* Account avatar area. */
-    .ant-pro-account-avatar {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      span {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
-
-      .antd-pro-global-header-index-avatar {
-        background: rgba(255, 255, 255, 0.25) !important;
-      }
-    }
-
-    /* Theme compatibility override. */
-    .ant-pro-drop-down,
-    .ant-dropdown-trigger {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-      }
-
-      .anticon {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
-    }
-  }
-
-  /* Link styles. */
-  a {
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    &:hover {
-      color: var(--primary-color, #1890ff) !important;
-    }
-  }
-
-  /* All icons. */
-  .anticon {
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    &:hover {
-      color: var(--primary-color, #1890ff) !important;
-    }
-  }
-
-  /* Theme compatibility override. */
-  body.light .ant-pro-global-header,
-  .ant-layout.light .ant-pro-global-header,
-  .ant-pro-layout.light .ant-pro-global-header,
-  body.light .ant-layout-header .ant-pro-global-header,
-  .ant-pro-layout.light .ant-layout-header .ant-pro-global-header {
-    background: #fff !important;
-    border-bottom: 1px solid #e8e8e8 !important;
-    color: rgba(0, 0, 0, 0.85) !important;
-  }
-}
-
-/* Theme compatibility override. */
-:global(.ant-pro-layout) {
-  /* Theme compatibility override. */
-  &.dark,
-  &.realdark {
-    /* 0. Base layout background. */
-    :global(.ant-layout) {
-      background-color: #0a0a0a !important;
-    }
-
-    /* 1. Header. */
-    :global(.ant-layout-header) {
-      background: #111111 !important;
-      border-bottom: 1px solid #1c1c1c !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      :global(.ant-pro-global-header) {
-        background: #111111 !important;
-        border-bottom: none !important;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-        color: rgba(255, 255, 255, 0.85) !important;
-        * { color: rgba(255, 255, 255, 0.85) !important; }
-      }
-    }
-
-    /* Theme compatibility override. */
-    :global(.ant-layout-content) {
-      background: #141414 !important;
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-    :global(.ant-pro-basicLayout-content) {
-      background: #141414 !important;
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    /* Theme compatibility override. */
-    :global(.ant-layout-sider),
-    :global(.ant-pro-sider-menu-sider),
-    :global(.ant-pro-sider) {
-      background: #0a0a0a !important;
-      :global(.ant-layout-sider-children) {
-        background: #0a0a0a !important;
-      }
-    }
-    :global(.ant-menu-dark),
-    :global(.ant-menu.ant-menu-dark),
-    :global(.ant-menu-dark .ant-menu-inline.ant-menu-sub) {
-      background: #0a0a0a !important;
-    }
-    :global(.ant-menu-dark .ant-menu-sub) {
-      background: #111111 !important;
-    }
-    :global(.ant-menu-dark .ant-menu-item-selected) {
-      background: var(--primary-color-soft-strong, color-mix(in srgb, var(--primary-color, #1890ff) 18%, transparent)) !important;
-    }
-    :global(.ant-menu-dark .ant-menu-item:hover),
-    :global(.ant-menu-dark .ant-menu-submenu-title:hover) {
-      background: rgba(255, 255, 255, 0.06) !important;
-    }
-    :global(.ant-layout-sider-trigger) {
-      background: #111111 !important;
-      border-top: 1px solid #1c1c1c;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-
-  }
-
-  /* Theme compatibility override. */
-  &.light {
-    /* 0. Base layout background. */
-    :global(.ant-layout) {
-      background-color: #f0f2f5 !important;
-    }
-
-    /* 1. Header. */
-    :global(.ant-layout-header) {
-      background: #fff !important;
-      border-bottom: 1px solid #e8e8e8 !important;
-      color: rgba(0, 0, 0, 0.85) !important;
-    }
-
-    /* Theme compatibility override. */
-    :global(.ant-layout-content) {
-      background: #f0f2f5 !important;
-      color: rgba(0, 0, 0, 0.85) !important;
-    }
-
-    :global(.ant-pro-basicLayout-content) {
-      background: #f0f2f5 !important;
-      color: rgba(0, 0, 0, 0.85) !important;
-    }
-
-  }
-}
-
 .ant-pro-global-header-index-right {
   margin-right: 4px;
 
-  &.ant-pro-global-header-index-dark {
-    .ant-pro-global-header-index-action {
-      color: hsl(0deg 0% 100% / 85%);
-
-      &:hover {
-        background: var(--primary-color, #1890ff);
-      }
-    }
-
-    /* Theme compatibility override. */
-    .ant-pro-account-avatar {
-      color: rgba(255, 255, 255, 0.85);
-
-      .antd-pro-global-header-index-avatar {
-        background: rgba(255, 255, 255, 0.25) !important;
-      }
-
-      span {
-        color: rgba(255, 255, 255, 0.85);
-      }
-    }
-
-    /* Theme compatibility override. */
-    .ant-pro-drop-down {
-      color: rgba(255, 255, 255, 0.85);
-
-      &:hover {
-        color: var(--primary-color, #1890ff);
-        background: rgba(255, 255, 255, 0.08);
-      }
-    }
-  }
-
-  /* Theme compatibility override. */
-  .ant-pro-account-avatar {
-    .antd-pro-global-header-index-avatar {
-      margin: ~'calc((@{layout-header-height} - 24px) / 2)' 0;
-      margin-right: 8px;
-      color: var(--primary-color, @primary-color);
-      vertical-align: top;
-      background: rgb(255 255 255 / 85%);
-    }
+  .ant-pro-account-avatar .antd-pro-global-header-index-avatar {
+    margin: 0 8px 0 0;
+    background: var(--qd-border-strong);
+    color: var(--qd-text);
   }
 
   .menu {
-    .anticon {
-      margin-right: 8px;
-    }
-
-    .ant-dropdown-menu-item {
-      min-width: 100px;
-    }
-  }
-}
-
-/* Theme compatibility override. */
-:global {
-  .ant-pro-layout.dark,
-  .ant-pro-layout.realdark {
-    .ant-dropdown-menu {
-      background: #1c1c1c !important;
-      border: 1px solid #2a2a2a !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
-
-      .ant-dropdown-menu-item {
-        color: rgba(255, 255, 255, 0.85) !important;
-
-        &:hover {
-          background: #252525 !important;
-          color: var(--primary-color, #1890ff) !important;
-        }
-      }
-
-      .ant-dropdown-menu-item-divider {
-        background: #2a2a2a !important;
-      }
-    }
-  }
-}
-
-/* ========== Body-level sidebar overrides ========== */
-:global {
-  body.dark,
-  body.realdark {
-    /* Sidebar containers. */
-    .ant-layout-sider,
-    .ant-layout-sider-dark,
-    .ant-pro-sider-menu-sider,
-    .ant-pro-sider-menu-sider.ant-layout-sider-dark {
-      background: #0a0a0a !important;
-    }
-    .ant-layout-sider-children {
-      background: #0a0a0a !important;
-    }
-    /* Dark menu surfaces. */
-    .ant-menu-dark,
-    .ant-menu.ant-menu-dark,
-    .ant-menu-dark .ant-menu-inline.ant-menu-sub,
-    ul.ant-menu.ant-menu-dark.ant-menu-root {
-      background: #0a0a0a !important;
-    }
-    .ant-menu-dark .ant-menu-sub,
-    .ant-menu.ant-menu-dark .ant-menu-sub {
-      background: #111111 !important;
-    }
-    .ant-menu-dark .ant-menu-item-selected {
-      background: var(--primary-color-soft-strong, color-mix(in srgb, var(--primary-color, #1890ff) 18%, transparent)) !important;
-    }
-    /* Logo surface. */
-    .ant-pro-sider-menu-logo {
-      background: #0a0a0a !important;
-    }
-    /* Sidebar trigger. */
-    .ant-layout-sider-trigger {
-      background: #111111 !important;
-      border-top: 1px solid #1c1c1c;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-    }
-    /* Theme compatibility override. */
-    .ant-layout-header {
-      background: #111111 !important;
-      border-bottom: 1px solid #1c1c1c !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-    }
-    .ant-pro-global-header {
-      background: #111111 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-    }
-  }
-}
-
-/* Theme compatibility override. */
-:global {
-  .ant-pro-sider-menu-sider .ant-menu,
-  .ant-pro-sider .ant-menu.ant-menu-root,
-  .ant-layout-sider-children .ant-menu.ant-menu-root {
-    font-family: var(--qd-navigation-font) !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    font-feature-settings: 'kern' 1, 'liga' 1;
-    -webkit-font-smoothing: antialiased !important;
-    -moz-osx-font-smoothing: grayscale !important;
-    letter-spacing: .01em !important;
-    text-rendering: optimizelegibility;
-  }
-
-  .ant-pro-sider-menu-sider .ant-menu-item > a,
-  .ant-pro-sider-menu-sider .ant-menu-submenu-title,
-  .ant-pro-sider-menu-sider .ant-menu-title-content {
-    font-family: inherit !important;
-    font-weight: inherit;
-    letter-spacing: inherit;
-  }
-
-  .ant-pro-sider-menu-sider .ant-menu-item-selected > a,
-  .ant-pro-sider-menu-sider .ant-menu-item-selected .ant-menu-title-content,
-  .ant-pro-sider .ant-menu-item-selected {
-    font-weight: 650 !important;
-  }
-
-  .ant-pro-sider-menu-logo h1 {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
-      'Microsoft YaHei UI', sans-serif !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.03em !important;
-    -webkit-font-smoothing: antialiased !important;
-  }
-}
-
-/* Mobile layout adjustments. */
-@media (max-width: 768px) {
-  :global {
-    /* Theme compatibility override. */
-    .ant-layout-header .ant-pro-global-header .ant-pro-global-header-logo,
-    .ant-pro-layout .ant-layout-header .ant-pro-global-header .ant-pro-global-header-logo,
-    body .ant-layout-header .ant-pro-global-header .ant-pro-global-header-logo,
-    .ant-pro-global-header-logo {
-      padding: 0 !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-    }
+    .anticon { margin-right: 8px; }
+    .ant-dropdown-menu-item { min-width: 100px; }
   }
 }
 
@@ -1187,9 +736,14 @@ body.qd-code-ai-resizing * {
     width: 1px;
     height: 24px;
     margin: 0 8px 0 0;
-    background: rgba(15, 23, 42, 0.1);
+    background: var(--qd-border);
     content: '';
   }
+}
+
+/* pro-layout paints header icons with a fixed light-theme grey. */
+.basic-layout-wrapper .layout-top-actions .anticon {
+  color: inherit;
 }
 
 .layout-top-actions .ant-pro-global-header-index-right {
@@ -1244,7 +798,7 @@ body.qd-code-ai-resizing * {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--qd-text-secondary);
   font-size: 14px;
   line-height: 38px;
   white-space: nowrap;
@@ -1253,8 +807,8 @@ body.qd-code-ai-resizing * {
 
   &:hover,
   &--active {
-    color: var(--primary-color, #1890ff);
-    background: rgba(15, 23, 42, 0.04);
+    color: var(--qd-accent-text);
+    background: var(--qd-surface-hover);
   }
 
   .anticon {
@@ -1301,105 +855,11 @@ body.qd-code-ai-resizing * {
   }
 }
 
-body.dark,
-body.realdark,
-.ant-layout.dark,
-.ant-layout.realdark,
-.ant-pro-layout.dark,
-.ant-pro-layout.realdark {
-  .top-admin-shortcut {
-    color: rgba(255, 255, 255, 0.72);
-
-    &:hover,
-    &--active {
-      color: var(--primary-color, #1890ff);
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
-    }
-  }
-
-  .layout-top-actions::before {
-    background: rgba(255, 255, 255, 0.14);
-  }
-}
-
-:global {
-  body.dark .ant-layout-header .ant-menu-horizontal,
-  body.realdark .ant-layout-header .ant-menu-horizontal {
-    background: transparent !important;
-  }
-
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected {
-    color: var(--primary-color, #1890ff) !important;
-  }
-
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover *,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active *,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected *,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover *,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active *,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected *,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover *,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active *,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected *,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover *,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active *,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected * {
-    color: var(--primary-color, #1890ff) !important;
-  }
-
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected > a,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected > a > span,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected > span,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected .ant-menu-title-content,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title > span,
-  body.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected .ant-menu-title-content,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected > a,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected > a > span,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected > span,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected .ant-menu-title-content,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title > span,
-  body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected .ant-menu-title-content {
-    color: var(--primary-color, #1890ff) !important;
-  }
+/* Narrow screens: title and tools stay on one line, menu lives in the drawer. */
+@media (max-width: 768px) {
+  .layout-top-actions { margin-left: 0; gap: 2px; }
+  .layout-top-actions::before { display: none; }
+  .layout-top-actions .ant-pro-global-header-index-right { gap: 2px; }
+  .layout-page-context { gap: 2px; min-width: 0; }
+  .layout-page-context__refresh { flex: 0 0 36px; width: 36px; height: 36px; }
 }
