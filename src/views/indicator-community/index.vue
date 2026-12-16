@@ -7,7 +7,7 @@
       </a-tab-pane>
       <a-tab-pane v-if="isAdmin" key="review">
         <template slot="tab">
-          <a-badge :count="reviewStats.pending" :offset="[10, 0]">
+          <a-badge :count="reviewStats.pending">
             {{ $t('community.admin.reviewTab') }}
           </a-badge>
         </template>
@@ -2038,6 +2038,16 @@ export default {
       color: inherit;
       font: inherit;
       line-height: inherit;
+    }
+
+    // In the text flow: a floating count sticks out of the tab, which clips it and makes antd show scroll arrows.
+    ::v-deep .ant-tabs-nav .ant-badge-count {
+      position: relative;
+      top: auto;
+      display: inline-block;
+      margin-left: 6px;
+      vertical-align: middle;
+      transform: none;
     }
   }
 
