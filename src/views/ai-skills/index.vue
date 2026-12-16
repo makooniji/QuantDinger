@@ -558,8 +558,9 @@ export default {
   margin-top: 12px;
   padding: 12px;
   border-radius: var(--qd-radius);
-  background: var(--qd-accent-fill);
-  color: var(--qd-accent);
+  border: 1px solid var(--qd-border);
+  background: var(--qd-surface-subtle);
+  color: var(--qd-text);
 }
 
 @media (max-width: 1200px) {

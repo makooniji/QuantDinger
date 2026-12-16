@@ -1573,8 +1573,8 @@ export default {
     box-shadow: none;
     svg { width: 34px; height: 34px; }
   }
-  .method-stripe .payment-brand { background: var(--qd-accent-fill); }
-  .stripe-mark { color: var(--qd-on-primary); font-size: 25px; font-weight: 600; font-style: italic; }
+  .method-stripe .payment-brand { background: #635bff; }
+  .stripe-mark { color: #fff; font-size: 25px; font-weight: 600; font-style: italic; }
   .payment-method-copy {
     min-width: 0;
     display: flex;
@@ -1588,8 +1588,8 @@ export default {
   .visa-chip { color: var(--qd-text-secondary); font-size: 12px; font-weight: 600; font-style: italic; letter-spacing: -.04em; }
   .mastercard-chip {
     display: inline-flex; align-items: center; position: relative; padding-left: 18px;
-    i { position: absolute; width: 13px; height: 13px; border-radius: 50%; left: 0; background: var(--qd-loss); }
-    i + i { left: 7px; background: var(--qd-warning); }
+    i { position: absolute; width: 13px; height: 13px; border-radius: 50%; left: 0; background: #eb001b; }
+    i + i { left: 7px; background: rgba(247, 158, 27, .88); }
     b { color: var(--qd-text-secondary); font-size: 11px; font-weight: 600; }
   }
   .stripe-chip { color: var(--qd-accent); font-size: 11px; font-weight: 600; }
