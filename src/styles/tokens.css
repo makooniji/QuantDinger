@@ -1,0 +1,115 @@
+/*
+ * QuantDinger design tokens: the single source for Tailwind (tailwind.config.js),
+ * the Ant Design overrides (global.less, antd-theme.less) and page styles.
+ *
+ * Theme: App.vue and BasicLayout.vue put .light / .dark (.realdark) on <body>.
+ * Accent: the settings drawer writes --primary-color, and themeColor.js derives
+ * the contrast-safe --primary-color-{fill,on-light,on-dark} shades from it.
+ */
+:root {
+  /* Typography */
+  --qd-font-sans: 'SF Pro Text', 'Segoe UI Variable Text', Inter, 'HarmonyOS Sans SC', MiSans, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
+
+  /* Spacing: 4px scale, same steps as Tailwind's 1-6 and 8 */
+  --qd-space-1: 4px;
+  --qd-space-2: 8px;
+  --qd-space-3: 12px;
+  --qd-space-4: 16px;
+  --qd-space-5: 20px;
+  --qd-space-6: 24px;
+  --qd-space-8: 32px;
+
+  /* Radius: tag / control / card / dialog */
+  --qd-radius-sm: 4px;
+  --qd-radius-md: 6px;
+  --qd-radius: 10px;
+  --qd-radius-lg: 12px;
+}
+
+/* Declared on body so derived values follow the theme class set there. */
+:root,
+body {
+  --qd-canvas: #f5f6f8;
+  --qd-surface: #fff;
+  --qd-surface-subtle: #f8f9fb;
+  --qd-surface-raised: #fff;
+  --qd-surface-hover: #f0f2f5;
+  --qd-shell: #fff;
+  --qd-border: #e4e7ec;
+  --qd-border-strong: #d3d8e0;
+  --qd-text: #141a24;
+  --qd-text-secondary: #5a6475;
+  --qd-text-muted: #667085;
+
+  --qd-accent: var(--primary-color, #2454d6);
+  --qd-accent-fill: var(--primary-color-fill, var(--qd-accent));
+  --qd-accent-text: var(--primary-color-on-light, color-mix(in srgb, var(--qd-accent) 70%, #11223b));
+  --qd-on-primary: #fff;
+  --qd-tint: color-mix(in srgb, var(--qd-accent) 9%, var(--qd-surface));
+  --qd-outline: color-mix(in srgb, var(--qd-accent) 35%, var(--qd-border));
+
+  /* Gains are green and losses red, as before. */
+  --qd-gain: #0b7f56;
+  --qd-gain-soft: color-mix(in srgb, var(--qd-gain) 9%, var(--qd-surface));
+  --qd-loss: #c5303b;
+  --qd-loss-soft: color-mix(in srgb, var(--qd-loss) 8%, var(--qd-surface));
+  --qd-warning: #96600b;
+  --qd-warning-soft: color-mix(in srgb, #e99917 11%, var(--qd-surface));
+
+  --qd-shadow-card: none;
+  --qd-shadow-raised: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --qd-focus-ring: 0 0 0 3px color-mix(in srgb, var(--qd-accent) 22%, transparent);
+  --qd-scrim: rgba(16, 24, 40, 0.45);
+
+  /* Chart series: cobalt ramp, then muted hues, then neutrals */
+  --qd-series-1: #2454d6;
+  --qd-series-2: #6f93ee;
+  --qd-series-3: #b3c5f5;
+  --qd-series-4: #1c8a9c;
+  --qd-series-5: #7d5bbe;
+  --qd-series-6: #c27a24;
+  --qd-series-7: #7cc0c9;
+  --qd-series-8: #b59be0;
+  --qd-series-9: #a5adba;
+  --qd-series-10: #cdd3dc;
+}
+
+body.dark {
+  --qd-canvas: #0e1116;
+  --qd-surface: #161a21;
+  --qd-surface-subtle: #1a1f27;
+  --qd-surface-raised: #1b2028;
+  --qd-surface-hover: #1e232c;
+  --qd-shell: #161a21;
+  --qd-border: #272d37;
+  --qd-border-strong: #39414e;
+  --qd-text: #e9ecf1;
+  --qd-text-secondary: #9aa4b3;
+  --qd-text-muted: #8a94a4;
+
+  --qd-accent: var(--primary-color-on-dark, #85a6ff);
+  --qd-on-primary: #0e1116;
+  --qd-accent-text: var(--primary-color-on-dark, color-mix(in srgb, var(--qd-accent) 77%, white));
+  --qd-tint: color-mix(in srgb, var(--qd-accent) 17%, var(--qd-surface));
+
+  --qd-gain: #3fc48f;
+  --qd-gain-soft: color-mix(in srgb, var(--qd-gain) 12%, var(--qd-surface));
+  --qd-loss: #f47a80;
+  --qd-loss-soft: color-mix(in srgb, var(--qd-loss) 12%, var(--qd-surface));
+  --qd-warning: #e5ad4f;
+  --qd-warning-soft: color-mix(in srgb, #e99917 13%, var(--qd-surface));
+
+  --qd-shadow-raised: 0 16px 40px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --qd-scrim: rgba(0, 0, 0, 0.6);
+
+  --qd-series-1: #85a6ff;
+  --qd-series-2: #5576cb;
+  --qd-series-3: #384f8b;
+  --qd-series-4: #4fb3c4;
+  --qd-series-5: #a58be0;
+  --qd-series-6: #d9a04e;
+  --qd-series-7: #2f7480;
+  --qd-series-8: #6d579b;
+  --qd-series-9: #596373;
+  --qd-series-10: #414a58;
+}

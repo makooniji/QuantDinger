@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import 'ant-design-vue/dist/antd.css'
+import './styles/tokens.css' // design tokens, shared by antd overrides and Tailwind
 import App from './App.vue'
 import router from './router'
 import store from './store/'
@@ -15,6 +16,8 @@ import './global.less' // global style
 import './qd-layout-dark-override.less'
 import './mobile-responsive.less'
 import './styles/workspace-system.less'
+import './styles/antd-theme.less'
+import './styles/tailwind.css'
 
 Vue.config.productionTip = false
 
