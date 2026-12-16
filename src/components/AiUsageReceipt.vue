@@ -38,10 +38,10 @@ export default {
 </script>
 
 <style scoped>
-.ai-usage-receipt { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 10px 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary, #667085); font-variant-numeric: tabular-nums; }
-.ai-usage-receipt button { padding: 0; border: 0; background: transparent; color: var(--primary-color, #3154e8); cursor: pointer; font: inherit; }
+.ai-usage-receipt { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 10px 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.ai-usage-receipt button { padding: 0; border: 0; background: transparent; color: var(--qd-accent); cursor: pointer; font: inherit; }
 .ai-usage-receipt button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.ai-usage-receipt--compact { gap: 4px 12px; margin: 0; color: var(--qd-text-muted, var(--text-secondary, #667085)); }
+.ai-usage-receipt--compact { gap: 4px 12px; margin: 0; color: var(--qd-text-muted, var(--text-secondary)); }
 .ai-usage-receipt--compact button { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
 .ai-usage-receipt--compact button:hover { color: var(--qd-text, inherit); }
 </style>

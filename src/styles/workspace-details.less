@@ -12,6 +12,20 @@
   box-shadow: inset 0 1px 1px rgba(255,255,255,.25), 0 3px 7px rgba(28,45,70,.09);
 }
 
+.flat-glyph(@size, @radius) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: @size;
+  height: @size;
+  flex: 0 0 @size;
+  border: 0;
+  border-radius: @radius;
+  color: var(--qd-accent-text) !important;
+  background: var(--qd-tint) !important;
+  box-shadow: none;
+}
+
 .qd-workspace-page, .public-report-page {
   --glyph-blue: linear-gradient(145deg, #53b7ff, #236bff);
   --glyph-mint: linear-gradient(145deg, #27dda9, #009ba9);
@@ -129,52 +143,37 @@
   }
 
   &.strategy-center .operations-workspace {
-    .workspace-empty__content .workspace-empty__icon { .workspace-glyph(50px, 14px); font-size: 26px; }
+    .workspace-empty__content .workspace-empty__icon { .flat-glyph(48px, var(--qd-radius-lg)); font-size: 24px; }
     .workspace-empty__choices .run-start-card {
       border-radius: var(--qd-radius);
-      box-shadow: var(--qd-shadow-card);
-      .run-start-card__icon { --glyph-fill: var(--glyph-orange); .workspace-glyph(34px, 10px); font-size: 18px; }
-      &--primary .run-start-card__icon { --glyph-fill: var(--glyph-mint); }
-      &:hover { border-color: var(--qd-outline); }
-    }
-    .strategy-master .master-tabs button.active .master-tab__count {
-      background: var(--qd-tint); color: var(--qd-text); border-radius: 5px;
+      box-shadow: none;
+      .run-start-card__icon { .flat-glyph(36px, var(--qd-radius)); font-size: 18px; }
+      &:hover { border-color: var(--qd-accent); }
     }
     .metric-section-head h3 { display: flex; align-items: center; gap: 6px; }
-    .financial-metrics .metric-section-head .anticon { color: var(--qd-accent); }
-    .performance-metrics .metric-section-head .anticon { color: #9166ef; }
   }
+
+  &.broker-accounts .qd-page-heading__icon { .flat-glyph(32px, var(--qd-radius-md)); }
 
   &.backtest-page {
     .panel.config-panel, .panel.result-panel, .evolution-config, .evolution-main {
       border-radius: var(--qd-radius);
       border-color: var(--qd-border);
-      box-shadow: var(--qd-shadow-card);
+      box-shadow: none;
     }
     .config-section, .evolution-section {
       .step-badge {
-        .workspace-glyph(21px, 6px);
-        min-width: 21px;
+        .flat-glyph(20px, var(--qd-radius-sm));
+        min-width: 20px;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1;
         font-variant-numeric: tabular-nums;
       }
     }
-    .config-scroll > .config-section:first-of-type .step-badge,
-    .evolution-section:first-of-type .step-badge { --glyph-fill: var(--glyph-orange); }
-    .params-section:not(.factor-settings) .step-badge,
-    .factor-selection ~ form .config-section--runtime .step-badge,
-    .evolution-section:nth-of-type(3) .step-badge { --glyph-fill: var(--glyph-violet); }
-    .factor-settings .step-badge,
-    .evolution-section:nth-of-type(4) .step-badge { --glyph-fill: var(--glyph-mint); }
-    .evolution-section:nth-of-type(5) .step-badge { --glyph-fill: var(--glyph-rose); }
-    .result-empty--portfolio .empty-orbit { --glyph-fill: var(--glyph-mint); }
-    .result-empty--factor .empty-orbit { --glyph-fill: var(--glyph-blue); }
-    .result-empty--evolution .empty-orbit { --glyph-fill: var(--glyph-violet); }
     .result-empty .empty-orbit {
-      .workspace-glyph(40px, 11px);
-      font-size: 22px;
+      .flat-glyph(40px, var(--qd-radius));
+      font-size: 20px;
       @media (max-width: 720px) { width: 34px; height: 34px; }
     }
   }

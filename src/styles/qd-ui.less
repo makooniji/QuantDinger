@@ -1,0 +1,243 @@
+/*
+ * Shared control styling for migrated pages. Add `qd-ui` to a page root, or to
+ * the wrap/overlay class of a dialog, drawer or popover, and Ant Design Vue 1.x
+ * controls inside follow the design tokens in both themes. Pages that have not
+ * been migrated are unaffected.
+ */
+body .qd-ui {
+  color: var(--qd-text);
+  font-variant-numeric: tabular-nums;
+
+  /* ---- buttons ---- */
+  .ant-btn:not([disabled]):not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link) {
+    border-color: var(--qd-border-strong);
+    color: var(--qd-text);
+    background: var(--qd-surface);
+    box-shadow: none;
+    text-shadow: none;
+
+    &:hover,
+    &:focus {
+      border-color: var(--qd-accent);
+      color: var(--qd-accent-text);
+      background: var(--qd-surface);
+    }
+  }
+
+  .ant-btn-danger:not([disabled]) {
+    border-color: var(--qd-loss);
+    color: var(--qd-loss);
+    background: var(--qd-surface);
+    box-shadow: none;
+    text-shadow: none;
+
+    &:hover,
+    &:focus { background: var(--qd-loss-soft); }
+  }
+  .ant-btn-primary { box-shadow: none; text-shadow: none; }
+
+  .ant-btn-link:not([disabled]) { color: var(--qd-accent-text); }
+
+  .ant-btn[disabled],
+  .ant-btn.ant-btn-primary[disabled],
+  .ant-btn.ant-btn-danger[disabled],
+  .ant-btn[disabled]:hover {
+    border-color: var(--qd-border);
+    color: var(--qd-text-muted);
+    background: var(--qd-surface-subtle);
+    box-shadow: none;
+  }
+
+  .ant-btn-link[disabled],
+  .ant-btn-link[disabled]:hover { border-color: transparent; background: transparent; }
+
+  /* ---- tags: colour only where it carries meaning (neutral base is below) ---- */
+  .ant-tag-green { border-color: transparent; color: var(--qd-gain); background: var(--qd-gain-soft); }
+  .ant-tag-red { border-color: transparent; color: var(--qd-loss); background: var(--qd-loss-soft); }
+  .ant-tag-orange,
+  .ant-tag-gold { border-color: transparent; color: var(--qd-warning); background: var(--qd-warning-soft); }
+  .ant-tag-blue { border-color: transparent; color: var(--qd-accent-text); background: var(--qd-tint); }
+
+  /* ---- fields ---- */
+  .ant-input,
+  .ant-input-number,
+  .ant-input-number-input,
+  .ant-select-selection,
+  .ant-calendar-picker-input {
+    border-color: var(--qd-border-strong);
+    color: var(--qd-text);
+    background-color: var(--qd-surface);
+  }
+  .ant-input[disabled],
+  .ant-input-number-disabled,
+  .ant-input-number-disabled .ant-input-number-input,
+  .ant-select-disabled .ant-select-selection {
+    color: var(--qd-text-muted);
+    background-color: var(--qd-surface-subtle);
+  }
+  .ant-input:not([disabled]):hover,
+  .ant-input-number:hover,
+  .ant-select-selection:hover { border-color: var(--qd-accent); }
+  .ant-input:focus,
+  .ant-input-number-focused,
+  .ant-select-focused .ant-select-selection {
+    border-color: var(--qd-accent);
+    box-shadow: var(--qd-focus-ring);
+  }
+  .ant-input::placeholder,
+  .ant-input-number-input::placeholder,
+  .ant-select-selection__placeholder { color: var(--qd-text-muted); opacity: 1; }
+  .ant-input-prefix,
+  .ant-input-suffix,
+  .ant-select-arrow,
+  .ant-calendar-picker-icon,
+  .ant-calendar-picker-clear,
+  .ant-input-password-icon { color: var(--qd-text-secondary); }
+  .ant-input-number-handler-wrap { border-color: var(--qd-border); background: var(--qd-surface-subtle); }
+  .ant-input-number-handler { border-color: var(--qd-border); }
+  .ant-input-number-handler-up-inner,
+  .ant-input-number-handler-down-inner { color: var(--qd-text-secondary); }
+  .ant-select-selection--multiple .ant-select-selection__choice {
+    border-color: var(--qd-border);
+    color: var(--qd-text);
+    background: var(--qd-surface-subtle);
+  }
+  .ant-select-selection__choice__remove { color: var(--qd-text-secondary); }
+  .ant-form-item-label > label,
+  .ant-checkbox-wrapper,
+  .ant-radio-wrapper { color: var(--qd-text); }
+  .ant-checkbox:not(.ant-checkbox-checked) .ant-checkbox-inner,
+  .ant-radio:not(.ant-radio-checked) .ant-radio-inner {
+    border-color: var(--qd-border-strong);
+    background: var(--qd-surface);
+  }
+  .ant-radio-checked .ant-radio-inner { border-color: var(--qd-accent); background: var(--qd-surface); box-shadow: none; }
+  .ant-radio-checked .ant-radio-inner::after { background: var(--qd-accent); }
+  .ant-switch:not(.ant-switch-checked) { background: var(--qd-border-strong); }
+
+  /* ---- segmented choice (radio buttons) ---- */
+  .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked) {
+    border-color: var(--qd-border-strong);
+    color: var(--qd-text-secondary);
+    background: var(--qd-surface);
+
+    &::before { background: var(--qd-border-strong); }
+    &:not(.ant-radio-button-wrapper-disabled):hover { color: var(--qd-accent-text); }
+  }
+  .ant-radio-button-wrapper-disabled:not(.ant-radio-button-wrapper-checked) {
+    color: var(--qd-text-muted);
+    background: var(--qd-surface-subtle);
+  }
+
+  /* ---- tables ---- */
+  .ant-table,
+  .ant-table-content,
+  .ant-table-body,
+  .ant-table-placeholder { border-color: var(--qd-border); color: var(--qd-text); background: transparent; }
+  .ant-table-header { background: var(--qd-surface-subtle); }
+  .ant-table-thead > tr > th {
+    border-color: var(--qd-border);
+    color: var(--qd-text-secondary);
+    background: var(--qd-surface-subtle);
+    font-weight: 500;
+  }
+  /* qd-layout-dark-override.less sets this colour with !important */
+  .ant-table-tbody > tr > td { border-color: var(--qd-border); color: var(--qd-text) !important; background: transparent; }
+  .ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td { background: var(--qd-surface-hover); }
+  .ant-table-fixed-left .ant-table-tbody > tr > td,
+  .ant-table-fixed-right .ant-table-tbody > tr > td { background: var(--qd-surface); }
+  .ant-table-fixed { background: transparent; }
+  .ant-table-fixed-left .ant-table-fixed,
+  .ant-table-fixed-right .ant-table-fixed { background: var(--qd-surface); }
+  .ant-table-thead > tr > th.ant-table-column-sort { background: var(--qd-surface-subtle); }
+  .ant-table-tbody > tr > td.ant-table-column-sort { background: transparent; }
+  .ant-table-small { border-color: var(--qd-border); }
+  .ant-pagination-item,
+  .ant-pagination-prev .ant-pagination-item-link,
+  .ant-pagination-next .ant-pagination-item-link {
+    border-color: var(--qd-border);
+    background: var(--qd-surface);
+  }
+  .ant-pagination-item a,
+  .ant-pagination-item-link,
+  .ant-pagination-simple-pager { color: var(--qd-text-secondary); }
+  .ant-pagination-disabled .ant-pagination-item-link { color: var(--qd-text-muted); }
+  .ant-pagination-item-active { border-color: var(--qd-accent); background: var(--qd-tint); box-shadow: none; }
+  .ant-pagination-item-active a { color: var(--qd-accent-text); }
+
+  /* ---- tabs ---- */
+  .ant-tabs { color: var(--qd-text); }
+  .ant-tabs-bar { border-color: var(--qd-border); }
+  .ant-tabs-nav .ant-tabs-tab { color: var(--qd-text-secondary); }
+  .ant-tabs-nav .ant-tabs-tab:hover,
+  .ant-tabs-nav .ant-tabs-tab-active { color: var(--qd-accent-text) !important; }
+  .ant-tabs-nav .ant-tabs-tab-disabled,
+  .ant-tabs-nav .ant-tabs-tab-disabled:hover { color: var(--qd-text-muted); }
+  .ant-tabs-ink-bar { background: var(--qd-accent); }
+  .ant-tabs-tab-prev,
+  .ant-tabs-tab-next { color: var(--qd-text-secondary); }
+
+  /* ---- feedback ---- */
+  .ant-alert { border-color: var(--qd-border); color: var(--qd-text); background: var(--qd-surface-subtle); }
+  .ant-alert-message { color: var(--qd-text); }
+  .ant-alert-description { color: var(--qd-text-secondary); }
+  .ant-alert-info { border-color: var(--qd-outline); background: var(--qd-tint); }
+  .ant-alert-info .ant-alert-icon { color: var(--qd-accent-text); }
+  .ant-alert-success { border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border)); background: var(--qd-gain-soft); }
+  .ant-alert-success .ant-alert-icon { color: var(--qd-gain); }
+  .ant-alert-warning { border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border)); background: var(--qd-warning-soft); }
+  .ant-alert-warning .ant-alert-icon { color: var(--qd-warning); }
+  .ant-alert-error { border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border)); background: var(--qd-loss-soft); }
+  .ant-alert-error .ant-alert-icon { color: var(--qd-loss); }
+  .ant-empty-description { color: var(--qd-text-secondary); }
+  .ant-progress-text { color: var(--qd-text-secondary); }
+  .ant-progress-inner { background: var(--qd-surface-hover); }
+  .ant-spin-text { color: var(--qd-text-secondary); }
+  .ant-spin-nested-loading > .ant-spin-container::after { background: var(--qd-surface); }
+
+  /* ---- collapse ---- */
+  .ant-collapse,
+  .ant-collapse-item,
+  .ant-collapse-content { border-color: var(--qd-border); color: var(--qd-text); }
+  .ant-collapse-borderless { background: transparent; }
+  .ant-collapse-header { color: var(--qd-text); }
+}
+
+/* Neutral tag base. `:where` keeps it weaker than a component's own tag colours,
+   for example the live and simulated account markers. */
+:where(body .qd-ui) .ant-tag {
+  border-color: var(--qd-border);
+  color: var(--qd-text-secondary);
+  background: var(--qd-surface-subtle);
+  font-weight: 500;
+}
+
+/* Plain links; weaker than any class-based colour. */
+:where(body .qd-ui) a { color: var(--qd-accent-text); }
+
+/* ---- dialogs, drawers and popovers carry the class on their own wrapper ---- */
+body .qd-ui.ant-modal-wrap,
+body .qd-ui.ant-drawer {
+  .ant-modal-content,
+  .ant-modal-header,
+  .ant-modal-footer,
+  .ant-drawer-content,
+  .ant-drawer-header { border-color: var(--qd-border); color: var(--qd-text); background: var(--qd-surface); }
+  .ant-modal-content { border: 1px solid var(--qd-border); border-radius: var(--qd-radius-lg); box-shadow: var(--qd-shadow-raised); }
+  .ant-modal-header { border-radius: var(--qd-radius-lg) var(--qd-radius-lg) 0 0; }
+  .ant-modal-footer { border-radius: 0 0 var(--qd-radius-lg) var(--qd-radius-lg); }
+  .ant-modal-title,
+  .ant-drawer-title { color: var(--qd-text); font-weight: 600; }
+  .ant-modal-close,
+  .ant-drawer-close { color: var(--qd-text-secondary); }
+  .ant-modal-close:hover,
+  .ant-drawer-close:hover { color: var(--qd-text); }
+}
+
+body .qd-ui.ant-popover {
+  .ant-popover-inner { border: 1px solid var(--qd-border); border-radius: var(--qd-radius); background: var(--qd-surface-raised); box-shadow: var(--qd-shadow-raised); }
+  .ant-popover-title { border-color: var(--qd-border); color: var(--qd-text); }
+  .ant-popover-inner-content,
+  .ant-popover-message { color: var(--qd-text); }
+  .ant-popover-arrow { border-color: var(--qd-surface-raised); background: var(--qd-surface-raised); }
+}

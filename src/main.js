@@ -17,6 +17,7 @@ import './qd-layout-dark-override.less'
 import './mobile-responsive.less'
 import './styles/workspace-system.less'
 import './styles/antd-theme.less'
+import './styles/qd-ui.less'
 import './styles/tailwind.css'
 
 Vue.config.productionTip = false

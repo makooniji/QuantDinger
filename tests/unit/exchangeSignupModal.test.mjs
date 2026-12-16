@@ -30,7 +30,7 @@ test('dialog close, theme isolation, keyboard focus and narrow layouts remain av
   let event
   component.methods.handleCancel.call({ $emit: (...args) => { event = args } })
   assert.deepEqual(event, ['update:visible', false])
-  assert.equal(component.computed.modalWrapClass.call({ isDarkTheme: true }), 'exchange-signup-wrap exchange-signup-wrap--dark')
+  assert.equal(component.computed.modalWrapClass.call({ isDarkTheme: true }), 'exchange-signup-wrap qd-ui exchange-signup-wrap--dark')
   assert.match(source, /:focus-visible/)
   assert.match(source, /@media \(max-width: 600px\)/)
   assert.match(source, /max-height: calc\(100dvh - 128px\)/)
