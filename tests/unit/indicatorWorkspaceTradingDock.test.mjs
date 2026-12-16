@@ -35,7 +35,7 @@ test('indicator workspace keeps account mode balances and records in the trading
   assert.match(source, /dockTpslEnabled: false/)
   assert.match(source, /class="qt-dock-trade-settings"/)
   assert.match(source, /class="qt-dock-segmented qt-dock-margin-segmented"/)
-  assert.match(source, /overlay-class-name="qt-leverage-popover"/)
+  assert.match(source, /overlay-class-name="qd-ui qt-leverage-popover"/)
   assert.match(source, /leveragePresets: \[1, 3, 5, 10, 20, 50, 100\]/)
   assert.match(source, /v-for="percent in \[10, 25, 50, 100\]"/)
   assert.match(source, /setQuickAmountByPercent\(percent, 'buy'\)/)
@@ -58,9 +58,9 @@ test('indicator workspace keeps account mode balances and records in the trading
   assert.match(source, /tp_price: useTp \? \(this\.tpPrice \|\| 0\) : 0/)
   assert.match(source, /\.qt-risk-action-stack\s*\{[\s\S]*?position: sticky;[\s\S]*?bottom: 0;/)
   assert.match(source, /\.qt-risk-action-stack\.is-tpsl-open\s*\{[\s\S]*?position: relative;/)
-  assert.match(source, /\.qt-risk-action-stack\.is-tpsl-open \.qt-tpsl-card\s*\{[\s\S]*?background: #f8fafc !important;/)
-  assert.match(source, /body\.dark \.qt-leverage-popover/)
-  assert.match(source, /background: var\(--primary-color, #52c41a\)/)
+  assert.match(source, /\.qt-risk-action-stack\.is-tpsl-open \.qt-tpsl-card\s*\{[\s\S]*?background: var\(--qd-surface-subtle\) !important;/)
+  assert.match(source, /\.qt-leverage-popover \{/)
+  assert.match(source, /background: var\(--qd-accent-fill\)/)
 })
 
 test('indicator workspace scopes crypto product identity away from stock data and orders', () => {
