@@ -81,31 +81,31 @@ export default {
 
 <style scoped>
 .qd-dinger-judgement { position: absolute; z-index: 4; top: 8px; right: 12px; width: max-content; max-width: calc(100% - 24px); max-height: calc(100% - 16px); font-size: 11px; pointer-events: none; overflow: auto; }
-.qd-dinger-observation-summary { display: flex; align-items: center; gap: 14px; border-radius: 4px; background: color-mix(in srgb, var(--dg-bg) 90%, transparent); padding: 2px 5px; }
+.qd-dinger-observation-summary { display: flex; align-items: center; gap: 14px; border-radius: var(--qd-radius-sm); background: color-mix(in srgb, var(--dg-bg) 90%, transparent); padding: 2px 5px; }
 .qd-dinger-verdict { display: flex; align-items: center; gap: 8px; pointer-events: auto; min-height: 30px; }
 .qd-dinger-verdict strong { font-size: 12px; font-weight: 600; }
-.qd-dinger-context-tag { font-size: 10px; color: var(--dg-muted); border-right: 1px solid var(--dg-border); padding-right: 8px; }
+.qd-dinger-context-tag { font-size: 11px; color: var(--dg-muted); border-right: 1px solid var(--dg-border); padding-right: 8px; }
 .qd-dinger-clear { pointer-events: auto; min-width: 30px; min-height: 30px; }
 .qd-dinger-verdict--up strong, .qd-dinger-verdict--up > .anticon { color: var(--dg-up); }
 .qd-dinger-verdict--down strong, .qd-dinger-verdict--down > .anticon { color: var(--dg-down); }
 .qd-dinger-verdict--stall strong { color: var(--dg-center); }
-.qd-dinger-judgement--expanded { width: 330px; padding: 8px; border: 1px solid var(--dg-border); border-radius: 6px; background: var(--dg-bg); box-shadow: 0 6px 20px #00000018; pointer-events: auto; }
+.qd-dinger-judgement--expanded { width: 330px; padding: 8px; border: 1px solid var(--dg-border); border-radius: var(--qd-radius-md); background: var(--dg-bg); box-shadow: none; pointer-events: auto; }
 .qd-dinger-judgement--expanded .qd-dinger-observation-summary { position: sticky; top: -8px; background: var(--dg-bg); justify-content: space-between; flex-wrap: wrap; z-index: 1; }
 .qd-dinger-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 5px 8px; }
 .qd-dinger-metric + .qd-dinger-metric { border-left: 1px solid var(--dg-border); padding-left: 8px; }
-.qd-dinger-metric > span { display: block; color: var(--dg-muted); font-size: 10px; }
+.qd-dinger-metric > span { display: block; color: var(--dg-muted); font-size: 11px; }
 .qd-dinger-metric > strong { display: block; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .qd-dinger-positive { color: var(--dg-up); }
 .qd-dinger-negative { color: var(--dg-down); }
 .qd-dinger-retrace { display: flex; align-items: center; gap: 10px; margin: 10px 5px; color: var(--dg-center); }
-.qd-dinger-retrace i { flex: 1; height: 3px; background: var(--dg-border); border-radius: 3px; overflow: hidden; }
+.qd-dinger-retrace i { flex: 1; height: 3px; background: var(--dg-border); border-radius: var(--qd-radius-sm); overflow: hidden; }
 .qd-dinger-retrace b { display: block; height: 100%; background: currentColor; }
-.qd-dinger-observation-time { display: flex; flex-direction: column; gap: 3px; color: var(--dg-muted); font-size: 10px; padding: 2px 5px; background: color-mix(in srgb, var(--dg-bg) 90%, transparent); border-radius: 4px; }
-.qd-dinger-history-note { display: block; color: var(--dg-muted); font-size: 10px; margin: 8px 4px 2px; }
+.qd-dinger-observation-time { display: flex; flex-direction: column; gap: 3px; color: var(--dg-muted); font-size: 11px; padding: 2px 5px; background: color-mix(in srgb, var(--dg-bg) 90%, transparent); border-radius: var(--qd-radius-sm); }
+.qd-dinger-history-note { display: block; color: var(--dg-muted); font-size: 11px; margin: 8px 4px 2px; }
 .qd-dinger-evidence { border-top: 1px solid var(--dg-border); margin-top: 8px; padding: 8px 4px 0; line-height: 1.65; }
 .qd-dinger-evidence p { margin: 0; }
 .qd-dinger-observation-empty { color: var(--dg-muted); }
-.qd-dinger-observation-empty { padding: 5px; background: var(--dg-bg); border-radius: 4px; }
+.qd-dinger-observation-empty { padding: 5px; background: var(--dg-bg); border-radius: var(--qd-radius-sm); }
 @media (max-width: 600px) {
   .qd-dinger-judgement { top: 4px; right: 6px; max-width: calc(100% - 12px); max-height: calc(100% - 8px); }
   .qd-dinger-verdict strong { font-size: 12px; }

@@ -99,7 +99,7 @@ export default {
   },
   data: () => ({ mode: 'terrain', navigation: 'rotate', ready: false, hasData: false, failed: false, sample: null, judgementEnabled: true, observation: null, selectedObservation: null, historical: false, views: ['terrain', 'touch', 'heatmap'] }),
   computed: {
-    primaryColor () { return this.$store?.state?.app?.color || '#13c2c2' },
+    primaryColor () { return this.$store?.state?.app?.color || '#2454d6' },
     chartPalette () { return dingerPalette(this.primaryColor, this.theme === 'light') },
     navigationHint () {
       return this.mode === 'heatmap' ? this.$t('dinger.panHint') : this.$t('dinger.navigationToggle', { current: this.$t('dinger.' + (this.navigation === 'pan' ? 'pan' : 'rotate')), next: this.$t('dinger.' + (this.navigation === 'pan' ? 'rotate' : 'pan')) })
@@ -340,9 +340,8 @@ export default {
 </script>
 
 <style>
-.qd-dinger-pane { --dg-bg: #141414; --dg-fg: #d6d9df; --dg-muted: #a0a8b5; --dg-border: #ffffff12; --dg-active: #00bec7; --dg-fill: #003a40; --dg-up: #45c5ac; --dg-down: #f48294; --dg-center: #e9bc66; display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; background: var(--dg-bg); color: var(--dg-fg); overflow: hidden; }
-.qd-dinger-pane--light { --dg-bg: #fff; --dg-fg: #273142; --dg-muted: #606e80; --dg-border: #10203018; --dg-active: #007f88; --dg-fill: #e4f5f6; --dg-up: #087864; --dg-down: #bd344e; --dg-center: #916216; }
-.qd-dinger-pane button, .qd-dinger-pane select { font: inherit; font-size: 12px; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; padding: 5px 8px; white-space: nowrap; }
+.qd-dinger-pane { --dg-bg: var(--qd-surface); --dg-fg: var(--qd-text); --dg-muted: var(--qd-text-secondary); --dg-border: var(--qd-border); --dg-active: var(--qd-accent); --dg-fill: var(--qd-tint); --dg-up: var(--qd-gain); --dg-down: var(--qd-loss); --dg-center: var(--qd-warning); display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; background: var(--dg-bg); color: var(--dg-fg); overflow: hidden; }
+.qd-dinger-pane button, .qd-dinger-pane select { font: inherit; font-size: 12px; color: inherit; background: transparent; border: 1px solid transparent; border-radius: var(--qd-radius-sm); cursor: pointer; padding: 5px 8px; white-space: nowrap; }
 .qd-dinger-pane button:hover, .qd-dinger-pane select:hover { background: var(--dg-fill); }
 .qd-dinger-pane button:focus-visible, .qd-dinger-pane select:focus-visible { outline: 2px solid var(--dg-active); outline-offset: -2px; }
 .qd-dinger-pane select { background: var(--dg-bg); border-color: var(--dg-border); max-width: 130px; }
@@ -357,26 +356,26 @@ export default {
 .qd-dinger-navigation.active { color: var(--dg-active); background: var(--dg-fill); }
 .qd-dinger-navigation:disabled { opacity: .4; cursor: default; }
 .qd-dinger-judgement-toggle { display: flex; align-items: center; gap: 5px; min-height: 30px; }
-.qd-dinger-switch-track { width: 22px; height: 12px; border-radius: 8px; background: #7c8592; padding: 2px; display: inline-flex; }
-.qd-dinger-switch-track i { width: 8px; height: 8px; background: #fff; border-radius: 50%; }
+.qd-dinger-switch-track { width: 22px; height: 12px; border-radius: var(--qd-radius-md); background: var(--qd-text-muted); padding: 2px; display: inline-flex; }
+.qd-dinger-switch-track i { width: 8px; height: 8px; background: var(--qd-surface); border-radius: 50%; }
 .qd-dinger-judgement-toggle[aria-checked="true"] .qd-dinger-switch-track { background: var(--dg-active); justify-content: flex-end; }
 .qd-dinger-judgement-toggle[aria-checked="true"] { color: var(--dg-active); }
-.qd-dinger-scene .judgement-label { background: var(--dg-bg); padding: 2px 5px; border-radius: 3px; font-family: inherit; }
+.qd-dinger-scene .judgement-label { background: var(--dg-bg); padding: 2px 5px; border-radius: var(--qd-radius-sm); font-family: inherit; }
 .qd-dinger-scene .judgement-label--center { color: var(--dg-center); }
 .qd-dinger-scene .judgement-label--upper { color: var(--dg-down); }
 .qd-dinger-scene .judgement-label--lower { color: var(--dg-up); }
-.qd-dinger-scene .event-label { background: var(--dg-bg); padding: 4px 7px; border: 1px solid var(--dg-border); border-left: 2px solid var(--dg-muted); border-radius: 4px; color: var(--dg-fg); font-family: inherit; font-size: 11px; line-height: 1.3; box-shadow: 0 2px 6px #0000000a; }
+.qd-dinger-scene .event-label { background: var(--dg-bg); padding: 4px 7px; border: 1px solid var(--dg-border); border-left: 2px solid var(--dg-muted); border-radius: var(--qd-radius-sm); color: var(--dg-fg); font-family: inherit; font-size: 11px; line-height: 1.3; box-shadow: none; }
 .qd-dinger-scene .event-label--up { border-left-color: var(--dg-up); }
 .qd-dinger-scene .event-label--down { border-left-color: var(--dg-down); }
 .qd-dinger-scene .event-label--stall { border-left-color: var(--dg-center); }
 .qd-dinger-scene button.event-label { pointer-events: auto; min-height: 28px; font-family: inherit; }
 .qd-dinger-scene .event-label[aria-pressed="true"] { outline: 1px solid var(--dg-active); background: var(--dg-fill); }
-.qd-dinger-scene .contour-label { padding: 1px 4px; background: var(--dg-bg); border: 1px solid var(--dg-border); border-radius: 3px; }
-.qd-dinger-meta { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 5px 12px 0; color: var(--dg-muted); font-size: 10px; }
+.qd-dinger-scene .contour-label { padding: 1px 4px; background: var(--dg-bg); border: 1px solid var(--dg-border); border-radius: var(--qd-radius-sm); }
+.qd-dinger-meta { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 5px 12px 0; color: var(--dg-muted); font-size: 11px; }
 .qd-dinger-source { cursor: help; border-bottom: 1px dotted var(--dg-muted); white-space: nowrap; }
 .qd-dinger-context { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qd-dinger-legend { margin-left: auto; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-.qd-dinger-legend i { width: 50px; height: 4px; border-radius: 2px; background: var(--dg-heatmap); }
+.qd-dinger-legend i { width: 50px; height: 4px; border-radius: var(--qd-radius-sm); background: var(--dg-heatmap); }
 .qd-dinger-direction-legend { margin-left: auto; display: flex; gap: 10px; white-space: nowrap; cursor: help; }
 .qd-dinger-direction-legend .up { color: var(--dg-up); }
 .qd-dinger-direction-legend .down { color: var(--dg-down); }
@@ -387,11 +386,11 @@ export default {
 .qd-dinger-scene canvas { display: block; touch-action: none; outline-offset: -2px; }
 .qd-dinger-scene .axis-label { position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--dg-muted); }
 .qd-dinger-scene .axis-title { color: var(--dg-fg); font-size: 11px; font-family: inherit; }
-.qd-dinger-scene .selected-sample-tag, .qd-dinger-scene .live-price-label { padding: 3px 6px; color: var(--dg-path); background: var(--dg-bg); border: 1px solid var(--dg-path-border); border-radius: 3px; }
+.qd-dinger-scene .selected-sample-tag, .qd-dinger-scene .live-price-label { padding: 3px 6px; color: var(--dg-path); background: var(--dg-bg); border: 1px solid var(--dg-path-border); border-radius: var(--qd-radius-sm); }
 .qd-dinger-scene .axis-leaders { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--dg-muted); stroke-width: .6; opacity: .5; }
 .qd-dinger-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; color: var(--dg-muted); font-size: 12px; }
 .qd-dinger-empty button { border-color: var(--dg-border); }
-.qd-dinger-footer { flex-shrink: 0; display: flex; gap: 12px; justify-content: space-between; padding: 4px 12px; border-top: 1px solid var(--dg-border); font-size: 10px; color: var(--dg-muted); white-space: nowrap; overflow: hidden; }
+.qd-dinger-footer { flex-shrink: 0; display: flex; gap: 12px; justify-content: space-between; padding: 4px 12px; border-top: 1px solid var(--dg-border); font-size: 11px; color: var(--dg-muted); white-space: nowrap; overflow: hidden; }
 .qd-dinger-readout { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
 .qd-dinger-readout b { color: var(--dg-fg); margin: 0 6px; font-weight: 500; }
 @media (max-width: 1000px) { .qd-dinger-hint { display: none; } }
