@@ -2033,6 +2033,8 @@ export default {
 
   .detail-footer {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     justify-content: space-between;
     align-items: center;
     padding: 16px 20px;

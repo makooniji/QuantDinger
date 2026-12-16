@@ -1191,7 +1191,7 @@
             <div class="publish-summary-label">{{ $t('dashboard.indicator.publish.title') }}</div>
             <div class="publish-summary-name">{{ publishIndicator && publishIndicator.name }}</div>
           </div>
-          <a-tag class="publish-summary-tag" color="red">{{ $t('community.title') }}</a-tag>
+          <a-tag class="publish-summary-tag">{{ $t('community.title') }}</a-tag>
         </div>
 
         <div class="publish-note">
