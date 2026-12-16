@@ -1,5 +1,5 @@
 <template>
-  <div class="profile-agent-tokens" :class="{ 'theme-dark': isDarkTheme }">
+  <div class="profile-agent-tokens qd-ui" :class="{ 'theme-dark': isDarkTheme }">
     <a-alert
       v-if="policy && policy.is_saas"
       type="warning"
@@ -77,6 +77,7 @@
             </template>
             <template slot="actions" slot-scope="text, record">
               <a-popconfirm
+                overlay-class-name="qd-ui"
                 v-if="record.status === 'active'"
                 :title="$t('agentTokens.revokeConfirm') || 'Revoke this token?'"
                 @confirm="confirmRevoke(record.id)"
@@ -255,7 +256,7 @@ export default {
       }
     },
     modalWrapClass () {
-      return this.isDarkTheme ? 'profile-agent-tokens-modal theme-dark' : 'profile-agent-tokens-modal'
+      return this.isDarkTheme ? 'profile-agent-tokens-modal qd-ui theme-dark' : 'profile-agent-tokens-modal qd-ui'
     },
     systemRisks () {
       const fromApi = this.policy && this.policy.risk_disclosure && this.policy.risk_disclosure.system
@@ -476,31 +477,17 @@ export default {
 
 <style lang="less" scoped>
 .profile-agent-tokens {
-  --agent-text: var(--qd-text, #1f2937);
-  --agent-secondary: var(--qd-text-secondary, #5f6b7a);
-  --agent-line: var(--qd-border, #e7ecf3);
-  --agent-surface: #fff;
-  --agent-subtle: #f4f5f7;
-  --agent-inset: #fafafa;
-  --agent-raised: #fff;
-  --agent-hover: #f7f7f7;
-  --agent-accent: var(--primary-color, #1890ff);
-  --agent-danger: #cf1322;
+  --agent-text: var(--qd-text);
+  --agent-secondary: var(--qd-text-secondary);
+  --agent-line: var(--qd-border);
+  --agent-surface: var(--qd-surface);
+  --agent-subtle: var(--qd-surface-subtle);
+  --agent-inset: var(--qd-surface-subtle);
+  --agent-raised: var(--qd-surface-subtle);
+  --agent-hover: var(--qd-surface-hover);
+  --agent-accent: var(--qd-accent-text);
+  --agent-danger: var(--qd-loss);
   color: var(--agent-text);
-
-  &.theme-dark {
-    color-scheme: dark;
-    --agent-text: #f2f2f2;
-    --agent-secondary: #b5b5b5;
-    --agent-line: #363636;
-    --agent-surface: #1c1c1c;
-    --agent-subtle: #242424;
-    --agent-inset: #151515;
-    --agent-raised: #373737;
-    --agent-hover: #222;
-    --agent-accent: var(--primary-color-hover, #69c0ff);
-    --agent-danger: #ff9292;
-  }
 
   .risk-banner { margin-bottom: 18px; }
   .manage-section { margin-top: 14px; min-width: 0; }
@@ -508,7 +495,7 @@ export default {
   .token-tab { display: inline-flex; align-items: center; gap: 7px; }
   .token-count {
     min-width: 20px;
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
     padding: 0 6px;
     text-align: center;
     color: var(--agent-secondary);
@@ -520,9 +507,8 @@ export default {
   }
 
   ::v-deep .ant-btn:not(.ant-btn-link) {
-    border-radius: 7px;
+    border-radius: var(--qd-radius-md);
     box-shadow: none;
-    text-shadow: none;
     font-size: 13px;
   }
   ::v-deep .ant-btn:not(.ant-btn-primary):not(.ant-btn-link) {
@@ -536,7 +522,7 @@ export default {
   .scope-tag {
     padding: 1px 6px;
     background: var(--agent-subtle);
-    border-radius: 4px;
+    border-radius: var(--qd-radius-sm);
     color: var(--agent-secondary);
     font-size: 12px;
     line-height: 19px;
@@ -552,9 +538,9 @@ export default {
     border-radius: 50%;
     background: var(--agent-secondary);
   }
-  .agent-status[data-status="warning"]::before { background: #e39528; }
+  .agent-status[data-status="warning"]::before { background: var(--qd-warning); }
   .agent-status[data-status="success"]::before,
-  .agent-status[data-status="active"]::before { background: #28ad76; }
+  .agent-status[data-status="active"]::before { background: var(--qd-gain); }
   .agent-status[data-status="error"]::before,
   .agent-status[data-status="revoked"]::before { background: var(--agent-danger); }
   .live-mode, .token-revoke.ant-btn-link { color: var(--agent-danger); }
@@ -581,7 +567,7 @@ export default {
 
     ::v-deep .ant-table-wrapper {
       border: 1px solid var(--agent-line);
-      border-radius: 9px;
+      border-radius: var(--qd-radius);
       overflow: hidden;
     }
     ::v-deep .ant-table { min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -616,18 +602,6 @@ export default {
     ::v-deep .ant-table-pagination.ant-pagination { margin: 12px; }
   }
 
-  &.theme-dark {
-    ::v-deep .ant-pagination-item,
-    ::v-deep .ant-pagination-prev .ant-pagination-item-link,
-    ::v-deep .ant-pagination-next .ant-pagination-item-link {
-      color: var(--agent-secondary);
-      border-color: var(--agent-line);
-      background: var(--agent-surface);
-      a { color: inherit; }
-    }
-    ::v-deep .ant-pagination-item-active { border-color: var(--agent-accent); color: var(--agent-accent); }
-  }
-
   @media (max-width: 700px) {
     .manage-tabs ::v-deep .ant-tabs-extra-content {
       float: none !important;
@@ -639,8 +613,8 @@ export default {
 }
 
 .risk-list { margin: 8px 0 0; padding-inline-start: 20px; }
-.hint { margin-top: 4px; font-size: 12px; line-height: 18px; color: rgba(0, 0, 0, 0.55); }
-.hint.danger { color: #cf1322; }
+.hint { margin-top: 4px; font-size: 12px; line-height: 18px; color: var(--qd-text-secondary); }
+.hint.danger { color: var(--qd-loss); }
 </style>
 
 <style lang="less">
@@ -657,7 +631,7 @@ export default {
     margin: 0 auto;
     padding-bottom: var(--dialog-offset);
   }
-  .ant-modal-content { border-radius: 12px; overflow: hidden; }
+  .ant-modal-content { border-radius: var(--qd-radius); overflow: hidden; }
   .ant-modal-header { padding: 17px 56px 17px 24px; }
   .ant-modal-title { font-size: 17px; font-weight: 600; line-height: 24px; }
   .ant-modal-close-x { height: 58px; line-height: 58px; }
@@ -691,116 +665,11 @@ export default {
   .ant-checkbox-group .ant-checkbox-wrapper { margin: 0; }
   .ant-checkbox-group .ant-checkbox + span { padding-inline-end: 0; }
   .ant-modal-footer { padding: 12px 24px; }
-  .ant-btn { border-radius: 7px; text-shadow: none; box-shadow: none; }
+  .ant-btn { border-radius: var(--qd-radius-md); box-shadow: none; }
   @media (max-width: 575px) {
     .ant-form-item-label, .ant-form-item-control-wrapper { width: 100%; margin-left: 0; }
     .ant-form-item-label { padding-bottom: 2px; text-align: start; }
     .ant-modal-footer { padding-inline: 16px; }
-  }
-}
-.profile-agent-tokens-modal.theme-dark {
-  .ant-modal-content,
-  .ant-modal-header,
-  .ant-modal-body,
-  .ant-modal-footer {
-    background: #1c1c1c;
-    color: rgba(255, 255, 255, 0.82);
-  }
-
-  .ant-modal-header {
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .ant-modal-footer {
-    border-top-color: rgba(255, 255, 255, 0.1);
-    .ant-btn:not(.ant-btn-primary) {
-      color: #f2f2f2;
-      background: #242424;
-      border-color: #414141;
-      &:hover, &:focus { border-color: var(--primary-color, #1890ff); }
-    }
-  }
-
-  .ant-modal-title,
-  .ant-form-item-label > label,
-  .ant-checkbox-wrapper {
-    color: rgba(255, 255, 255, 0.86);
-  }
-
-  .ant-modal-close,
-  .ant-modal-close-x {
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .ant-modal-close:hover,
-  .ant-modal-close:focus {
-    color: rgba(255, 255, 255, 0.86);
-  }
-
-  .ant-input,
-  .ant-input-number,
-  .ant-input-number-input,
-  .ant-select-selection {
-    background: #141414 !important;
-    border-color: rgba(255, 255, 255, 0.16) !important;
-    color: rgba(255, 255, 255, 0.86) !important;
-  }
-
-  .ant-input::placeholder,
-  .ant-input-number-input::placeholder {
-    color: rgba(255, 255, 255, 0.35);
-  }
-
-  .ant-input-number-handler-wrap {
-    background: #1f1f1f;
-    border-left-color: rgba(255, 255, 255, 0.12);
-  }
-
-  .ant-input-number-handler {
-    border-color: rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .hint,
-  .ant-form-extra {
-    color: #b5b5b5;
-  }
-
-  .hint.danger {
-    color: #ff7875;
-  }
-
-  .ant-checkbox-inner {
-    background: #141414;
-    border-color: rgba(255, 255, 255, 0.32);
-  }
-
-  .ant-checkbox-checked .ant-checkbox-inner {
-    background: var(--primary-color, #1890ff);
-    border-color: var(--primary-color, #1890ff);
-  }
-
-  .ant-switch {
-    background: rgba(255, 255, 255, 0.25);
-  }
-
-  .ant-switch-checked {
-    background: var(--primary-color, #1890ff);
-  }
-
-  .ant-alert-warning {
-    background: rgba(250, 173, 20, 0.08);
-    border-color: rgba(250, 173, 20, 0.26);
-  }
-
-  .ant-alert-error {
-    background: rgba(255, 77, 79, 0.08);
-    border-color: rgba(255, 77, 79, 0.26);
-  }
-
-  .ant-alert-message,
-  .ant-alert-description {
-    color: rgba(255, 255, 255, 0.86);
   }
 }
 </style>

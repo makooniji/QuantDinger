@@ -204,7 +204,7 @@ export default {
     padding: 3px;
     gap: 2px;
     background: var(--agent-subtle);
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
 
     button {
       display: inline-flex;
@@ -213,7 +213,7 @@ export default {
       gap: 7px;
       min-width: 88px;
       height: 30px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       font-size: 13px;
       font-weight: 500;
     }
@@ -221,7 +221,7 @@ export default {
     button[aria-pressed="true"] {
       background: var(--agent-raised);
       color: var(--agent-text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      box-shadow: none;
       font-weight: 600;
     }
   }
@@ -272,7 +272,7 @@ export default {
     display: flex;
     flex-direction: column;
     border: 1px solid var(--agent-line);
-    border-radius: 9px;
+    border-radius: var(--qd-radius);
     overflow: hidden;
     background: var(--agent-inset);
   }
@@ -295,7 +295,7 @@ export default {
       position: absolute;
       inset: auto 0 -1px;
       height: 2px;
-      background: var(--primary-color, #1890ff);
+      background: var(--qd-accent);
     }
   }
   .prompt-text {
