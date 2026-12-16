@@ -1,5 +1,5 @@
 <template>
-  <div class="indicator-community-container qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }">
+  <div class="indicator-community-container qd-workspace-page qd-page-frame qd-ui" :class="{ 'theme-dark': isDarkTheme }">
     <a-tabs v-model="activeTab" class="admin-tabs" @change="handleTabChange">
       <a-tab-pane key="market" :tab="$t('community.title')">
       </a-tab-pane>
@@ -333,6 +333,7 @@
                   </a-button>
                 </template>
                 <a-popconfirm
+                  overlay-class-name="qd-ui"
                   :title="$t('community.admin.deleteConfirm')"
                   @confirm="handleDelete(item)"
                 >
@@ -360,6 +361,7 @@
 
     <a-modal
       v-model="showReviewModal"
+      wrap-class-name="qd-ui"
       :title="reviewAction === 'approve' ? $t('community.admin.approveTitle') : $t('community.admin.rejectTitle')"
       :ok-text="reviewAction === 'approve' ? $t('community.admin.approve') : $t('community.admin.reject')"
       :ok-button-props="{ props: { type: reviewAction === 'approve' ? 'primary' : 'danger' } }"
@@ -557,11 +559,11 @@ export default {
     },
     myPurchasesWrapClass () {
       const base = 'qd-my-purchases-modal'
-      return this.isDarkTheme ? `${base} ${base}--dark` : base
+      return this.isDarkTheme ? `${base} qd-ui ${base}--dark` : `${base} qd-ui`
     },
     reviewPerformanceWrapClass () {
       const base = 'qd-review-performance-modal'
-      return this.isDarkTheme ? `${base} ${base}--dark` : base
+      return this.isDarkTheme ? `${base} qd-ui ${base}--dark` : `${base} qd-ui`
     },
     reviewPerformanceTitle () {
       const name = this.reviewPerformanceItem && this.reviewPerformanceItem.name
@@ -1388,7 +1390,7 @@ export default {
   --market-font-section: 20px;
   padding: var(--qd-page-gutter, 16px);
   min-height: calc(100vh - 120px);
-  background: #f5f5f5;
+  background: var(--qd-surface-subtle);
   font-size: var(--market-font-body);
   line-height: 1.5;
 
@@ -1400,10 +1402,10 @@ export default {
 
   .market-catalog-toolbar {
     overflow: hidden;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface);
+    box-shadow: none;
 
     &__top,
     &__discovery {
@@ -1416,7 +1418,7 @@ export default {
 
     &__top {
       justify-content: space-between;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+      border-bottom: 1px solid var(--qd-border);
     }
 
     &__discovery {
@@ -1446,7 +1448,7 @@ export default {
     ::v-deep .ant-input-search-button {
       height: 36px;
       font-size: var(--market-font-control);
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
     }
 
     ::v-deep .ant-radio-button-wrapper {
@@ -1470,18 +1472,18 @@ export default {
     gap: 3px;
     overflow: visible;
     padding: 2px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #f8fafc;
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface-subtle);
 
     ::v-deep .ant-radio-button-wrapper {
       height: 32px;
       margin-left: 0;
       border: 0 !important;
       border-left: 0 !important;
-      border-radius: 6px !important;
+      border-radius: var(--qd-radius-md) !important;
       background: transparent;
-      color: #64748b;
+      color: var(--qd-text-secondary);
       line-height: 30px;
       box-shadow: none !important;
       font-size: var(--market-font-control);
@@ -1493,16 +1495,16 @@ export default {
       }
 
       &:hover {
-        color: var(--primary-color, #1890ff);
+        color: var(--qd-accent-text);
       }
 
       &.ant-radio-button-wrapper-checked {
         z-index: 2;
         border-left-color: transparent !important;
-        background: #fff;
-        color: var(--primary-color, #1890ff);
+        background: var(--qd-surface);
+        color: var(--qd-accent-text);
         font-weight: 600;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.09) !important;
+        box-shadow: none !important;
       }
     }
   }
@@ -1515,11 +1517,11 @@ export default {
     height: 18px;
     margin-left: 4px;
     padding: 0 5px;
-    color: #087f78;
-    font-size: 10px;
-    font-weight: 700;
-    border-radius: 4px;
-    background: rgba(19, 194, 194, 0.12);
+    color: var(--qd-text);
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: var(--qd-radius-sm);
+    background: var(--qd-tint);
   }
 
   .market-catalog-workspace {
@@ -1533,9 +1535,9 @@ export default {
     position: sticky;
     top: 82px;
     overflow: hidden;
-    border: 1px solid rgba(15, 23, 42, 0.09);
-    border-radius: 8px;
-    background: #fff;
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface);
 
     &__head {
       display: flex;
@@ -1543,13 +1545,13 @@ export default {
       justify-content: space-between;
       min-height: 44px;
       padding: 0 12px;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      border-bottom: 1px solid var(--qd-border);
 
       strong {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        color: #1f2937;
+        color: var(--qd-text);
         font-size: 13px;
         font-weight: 600;
       }
@@ -1569,20 +1571,20 @@ export default {
     min-width: 17px;
     height: 17px;
     padding: 0 5px;
-    border-radius: 4px;
-    background: rgba(19, 194, 194, 0.12);
-    color: #087f78;
-    font-size: 10px;
-    font-weight: 700;
+    border-radius: var(--qd-radius-sm);
+    background: var(--qd-tint);
+    color: var(--qd-text);
+    font-size: 11px;
+    font-weight: 600;
   }
 
   .market-empty {
     min-height: 360px;
     margin: 0;
     padding: 64px 20px;
-    border: 1px dashed #dbe4ef;
-    border-radius: 12px;
-    background: #fbfcfe;
+    border: 1px dashed var(--qd-border);
+    border-radius: var(--qd-radius);
+    background: var(--qd-surface-subtle);
 
     ::v-deep .ant-empty-image {
       height: 88px;
@@ -1592,18 +1594,18 @@ export default {
 
     ::v-deep .ant-empty-description {
       margin-bottom: 18px;
-      color: #526174;
+      color: var(--qd-text-secondary);
       font-size: 13px;
-      font-weight: 550;
+      font-weight: 600;
     }
 
     .market-empty__action {
       min-width: 142px;
       height: 36px;
-      border-radius: 8px;
-      color: #fff !important;
+      border-radius: var(--qd-radius-md);
+      color: var(--qd-on-primary) !important;
       font-weight: 600;
-      box-shadow: 0 6px 16px color-mix(in srgb, var(--primary-color, #1890ff) 20%, transparent);
+      box-shadow: none;
 
       .anticon {
         margin-right: 5px;
@@ -1613,7 +1615,7 @@ export default {
 
   .market-filter-section {
     padding: 12px;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+    border-bottom: 1px solid var(--qd-border);
 
     &:last-child {
       border-bottom: 0;
@@ -1621,7 +1623,7 @@ export default {
 
     h4 {
       margin: 0 0 8px;
-      color: #334155;
+      color: var(--qd-text-secondary);
       font-size: 12px;
       font-weight: 600;
     }
@@ -1633,7 +1635,7 @@ export default {
 
     ::v-deep .ant-select-selection--single {
       height: 32px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
     }
 
     ::v-deep .ant-select-selection__rendered {
@@ -1642,7 +1644,7 @@ export default {
 
     ::v-deep .ant-radio-wrapper {
       margin: 0;
-      color: #5a6678;
+      color: var(--qd-text-secondary);
       font-size: 12px;
       line-height: 26px;
     }
@@ -1650,7 +1652,7 @@ export default {
     ::v-deep .ant-btn {
       margin-top: 8px;
       height: 32px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       font-size: 12px;
     }
   }
@@ -1670,7 +1672,7 @@ export default {
     ::v-deep .ant-input-number {
       width: 100%;
       height: 32px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       font-size: 12px;
     }
 
@@ -1680,7 +1682,7 @@ export default {
     }
 
     > span {
-      color: #94a3b8;
+      color: var(--qd-text-muted);
     }
   }
 
@@ -1689,7 +1691,7 @@ export default {
     scroll-margin-top: 96px;
 
     ::v-deep .indicator-card {
-      border-radius: 8px;
+      border-radius: var(--qd-radius-md);
     }
   }
 
@@ -1703,23 +1705,23 @@ export default {
     margin-bottom: 8px;
     padding: 8px 12px;
     font-size: 12px;
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
   }
 
   .market-strategy-risk {
     justify-content: flex-start;
-    color: #8a5b00;
-    border: 1px solid rgba(250, 173, 20, 0.2);
-    background: rgba(250, 173, 20, 0.08);
+    color: var(--qd-warning);
+    border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+    background: var(--qd-warning-soft);
   }
 
   .market-result-summary {
-    color: #7b8798;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    background: rgba(255, 255, 255, 0.72);
+    color: var(--qd-text-muted);
+    border: 1px solid var(--qd-border);
+    background: var(--qd-surface);
 
     span:first-child {
-      color: #475569;
+      color: var(--qd-text-secondary);
       font-weight: 600;
     }
   }
@@ -1731,7 +1733,7 @@ export default {
 
     ::v-deep .ant-btn {
       min-width: 160px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       font-size: 12px;
     }
   }
@@ -1739,10 +1741,10 @@ export default {
   .market-header {
     margin-bottom: 18px;
     padding: 12px 14px;
-    background: #fff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 8px;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    background: var(--qd-surface);
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    box-shadow: none;
 
     &__workspace {
       min-width: 0;
@@ -1778,7 +1780,7 @@ export default {
 
       &__secondary {
         padding-top: 10px;
-        border-top: 1px solid rgba(15, 23, 42, 0.07);
+        border-top: 1px solid var(--qd-border);
       }
 
       .market-filter-select {
@@ -1798,7 +1800,7 @@ export default {
       ::v-deep .ant-input,
       ::v-deep .ant-input-affix-wrapper,
       ::v-deep .ant-input-number {
-        border-radius: 6px;
+        border-radius: var(--qd-radius-md);
         font-size: var(--market-font-control);
       }
 
@@ -1816,7 +1818,7 @@ export default {
       ::v-deep .ant-radio-group {
         display: inline-flex;
         overflow: hidden;
-        border-radius: 6px;
+        border-radius: var(--qd-radius-md);
 
         .ant-radio-button-wrapper {
           height: 32px;
@@ -1839,7 +1841,7 @@ export default {
           align-items: stretch;
           overflow: hidden;
           width: 100%;
-          border-radius: 6px;
+          border-radius: var(--qd-radius-md);
         }
 
         ::v-deep .ant-input-affix-wrapper,
@@ -1878,7 +1880,7 @@ export default {
     .market-advanced-filters {
       grid-area: advanced;
       padding-top: 14px;
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      border-top: 1px solid var(--qd-border);
 
       .strategy-filter-select {
         width: 154px;
@@ -1895,7 +1897,7 @@ export default {
       }
 
       &__dash {
-        color: rgba(0, 0, 0, 0.35);
+        color: var(--qd-text-muted);
         line-height: 32px;
       }
 
@@ -1923,13 +1925,13 @@ export default {
     gap: 8px;
     margin: -12px 0 20px;
     padding: 10px 14px;
-    border: 1px solid rgba(82, 196, 26, 0.24);
-    border-radius: 8px;
-    background: rgba(82, 196, 26, 0.06);
+    border: 1px solid color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-gain-soft);
 
     &__label {
       margin-right: 4px;
-      color: #389e0d;
+      color: var(--qd-gain);
       font-weight: 600;
     }
   }
@@ -1949,8 +1951,8 @@ export default {
     justify-content: center;
     align-items: center;
     min-height: 400px;
-    background: #fff;
-    border-radius: 8px;
+    background: var(--qd-surface);
+    border-radius: var(--qd-radius-md);
   }
 
   .pagination-wrapper {
@@ -1966,16 +1968,16 @@ export default {
     gap: 8px;
     margin-top: 14px;
     padding: 10px 12px;
-    color: rgba(0, 0, 0, 0.58);
+    color: var(--qd-text-secondary);
     font-size: 12px;
     line-height: 1.5;
-    background: rgba(250, 173, 20, 0.08);
-    border: 1px solid rgba(250, 173, 20, 0.18);
-    border-radius: 8px;
+    background: var(--qd-warning-soft);
+    border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+    border-radius: var(--qd-radius-md);
 
     .anticon {
       margin-top: 2px;
-      color: #d48806;
+      color: var(--qd-warning);
       flex-shrink: 0;
     }
   }
@@ -1988,10 +1990,10 @@ export default {
     display: inline-block;
     margin-bottom: 14px;
     padding: 4px;
-    border: 1px solid #e2e8f0;
-    border-radius: 11px;
-    background: #fff;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius);
+    background: var(--qd-surface);
+    box-shadow: none;
 
     ::v-deep .ant-tabs-bar {
       margin-bottom: 0;
@@ -2009,8 +2011,8 @@ export default {
     ::v-deep .ant-tabs-nav .ant-tabs-tab {
       margin: 0 3px 0 0;
       padding: 7px 15px;
-      border-radius: 7px;
-      color: #64748b;
+      border-radius: var(--qd-radius-md);
+      color: var(--qd-text-secondary);
       font-size: var(--market-font-body);
       font-weight: 600;
       line-height: 22px;
@@ -2021,14 +2023,14 @@ export default {
       }
 
       &:hover {
-        color: var(--primary-color, #1890ff);
-        background: var(--primary-color-soft, color-mix(in srgb, var(--primary-color, #1890ff) 7%, transparent));
+        color: var(--qd-accent);
+        background: var(--qd-surface-hover);
       }
 
       &.ant-tabs-tab-active {
-        color: var(--primary-color, #1890ff);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, #fff);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color, #1890ff) 20%, transparent);
+        color: var(--qd-accent);
+        background: var(--qd-tint);
+        box-shadow: none;
       }
     }
 
@@ -2048,9 +2050,9 @@ export default {
       flex-wrap: wrap;
       margin-bottom: 20px;
       padding: 16px 20px;
-      background: #fff;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      background: var(--qd-surface);
+      border-radius: var(--qd-radius-md);
+      box-shadow: none;
 
       &__status {
         flex-shrink: 0;
@@ -2058,7 +2060,7 @@ export default {
         .review-status-tabs {
           display: inline-flex;
           overflow: hidden;
-          border-radius: 6px;
+          border-radius: var(--qd-radius-md);
 
           ::v-deep .ant-radio-button-wrapper {
             height: 32px;
@@ -2106,10 +2108,10 @@ export default {
     }
 
     .review-item {
-      background: #fff;
-      border-radius: 8px;
+      background: var(--qd-surface);
+      border-radius: var(--qd-radius-md);
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      box-shadow: none;
 
       .review-item-header {
         display: flex;
@@ -2129,9 +2131,9 @@ export default {
           }
 
           .code-visibility-tag.is-hidden {
-            border-color: #d9d9d9;
-            background: #fafafa;
-            color: rgba(0, 0, 0, 0.65);
+            border-color: var(--qd-border);
+            background: var(--qd-surface-subtle);
+            color: var(--qd-text-secondary);
           }
         }
 
@@ -2140,10 +2142,10 @@ export default {
           align-items: center;
           gap: 8px;
           font-size: 13px;
-          color: #666;
+          color: var(--qd-text-secondary);
 
           .item-time {
-            color: #999;
+            color: var(--qd-text-muted);
           }
         }
       }
@@ -2152,7 +2154,7 @@ export default {
         margin-bottom: 16px;
 
         .item-desc {
-          color: #666;
+          color: var(--qd-text-secondary);
           margin-bottom: 8px;
           line-height: 1.6;
         }
@@ -2170,15 +2172,15 @@ export default {
             .code-meta {
               margin-left: auto;
               font-size: 12px;
-              color: rgba(0, 0, 0, 0.4);
+              color: var(--qd-text-muted);
             }
           }
 
           .code-preview {
             margin-top: 8px;
             padding: 12px;
-            background: #f5f5f5;
-            border-radius: 4px;
+            background: var(--qd-surface-subtle);
+            border-radius: var(--qd-radius-sm);
             font-size: 12px;
             max-height: 300px;
             overflow: auto;
@@ -2200,32 +2202,32 @@ export default {
             gap: 6px;
             height: 28px;
             padding: 0 10px;
-            border: 1px solid rgba(82, 196, 26, 0.24);
-            border-radius: 4px;
-            background: rgba(82, 196, 26, 0.08);
-            color: #389e0d;
+            border: 1px solid color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+            border-radius: var(--qd-radius-sm);
+            background: var(--qd-gain-soft);
+            color: var(--qd-gain);
             font-size: 12px;
             cursor: pointer;
 
             &:hover {
-              background: rgba(82, 196, 26, 0.16);
-              border-color: rgba(82, 196, 26, 0.45);
+              background: var(--qd-gain-soft);
+              border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
             }
           }
 
           .reviewed-meta {
             margin-left: auto;
             font-size: 12px;
-            color: rgba(0, 0, 0, 0.45);
+            color: var(--qd-text-muted);
           }
         }
 
         .review-note {
           margin-top: 12px;
           padding: 8px 12px;
-          background: #fff7e6;
-          border-radius: 4px;
-          color: #d46b08;
+          background: var(--qd-surface-hover);
+          border-radius: var(--qd-radius-sm);
+          color: var(--qd-warning);
           font-size: 13px;
 
           .anticon {
@@ -2238,390 +2240,13 @@ export default {
         display: flex;
         gap: 12px;
         padding-top: 12px;
-        border-top: 1px solid #f0f0f0;
+        border-top: 1px solid var(--qd-border);
 
         .delete-btn {
-          color: #ff4d4f;
+          color: var(--qd-loss);
           margin-left: auto;
         }
       }
-    }
-  }
-}
-
-.indicator-community-container.theme-dark {
-  background: #141414;
-
-  .admin-tabs {
-    border-color: #303030;
-    background: #1f1f1f;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
-
-    ::v-deep .ant-tabs-nav .ant-tabs-tab {
-      color: rgba(255, 255, 255, 0.65);
-
-      &:hover {
-        color: color-mix(in srgb, var(--primary-color, #1890ff) 78%, #fff);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, #1f1f1f);
-      }
-
-      &.ant-tabs-tab-active {
-        color: color-mix(in srgb, var(--primary-color, #1890ff) 78%, #fff);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 16%, #1f1f1f);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color, #1890ff) 28%, transparent);
-      }
-    }
-  }
-
-  .review-panel {
-    .review-header {
-      background: #1f1f1f;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    .review-item {
-      background: #1f1f1f;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-
-      .item-name {
-        color: rgba(255, 255, 255, 0.85);
-      }
-
-      .item-author {
-        color: rgba(255, 255, 255, 0.45);
-
-        .item-time {
-          color: rgba(255, 255, 255, 0.35);
-        }
-      }
-
-      .item-desc {
-        color: rgba(255, 255, 255, 0.65);
-      }
-
-      .code-visibility-tag.is-hidden {
-        border-color: #434343;
-        background: #303030;
-        color: rgba(255, 255, 255, 0.78);
-      }
-
-      .item-code .code-preview {
-        background: #262626;
-        color: rgba(255, 255, 255, 0.85);
-      }
-
-      .item-code .code-toolbar .code-meta {
-        color: rgba(255, 255, 255, 0.4);
-      }
-
-      .review-evidence-row {
-        .evidence-button {
-          background: rgba(82, 196, 26, 0.12);
-          border-color: rgba(82, 196, 26, 0.32);
-          color: #95de64;
-
-          &:hover {
-            background: rgba(82, 196, 26, 0.2);
-            border-color: rgba(82, 196, 26, 0.5);
-          }
-        }
-
-        .reviewed-meta {
-          color: rgba(255, 255, 255, 0.45);
-        }
-      }
-
-      .review-note {
-        background: rgba(250, 173, 20, 0.1);
-        color: #ffc53d;
-      }
-
-      .review-item-actions {
-        border-color: #303030;
-      }
-    }
-  }
-
-  .market-header {
-    border-color: #303030;
-    background: #1f1f1f;
-    box-shadow: none;
-
-    .market-filter-bar__secondary,
-    .market-advanced-filters {
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .price-range-filter__dash {
-      color: rgba(255, 255, 255, 0.35);
-    }
-  }
-
-  .market-catalog-toolbar,
-  .market-filter-rail {
-    border-color: #303030;
-    background: #1f1f1f;
-  }
-
-  .market-catalog-toolbar__top,
-  .market-filter-rail__head,
-  .market-filter-section {
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .market-filter-rail__head strong,
-  .market-filter-section h4 {
-    color: rgba(255, 255, 255, 0.78);
-  }
-
-  .market-filter-section ::v-deep .ant-radio-wrapper {
-    color: rgba(255, 255, 255, 0.62);
-  }
-
-  .market-filter-section ::v-deep .ant-btn {
-    border-color: #434343;
-    background: #262626;
-    color: rgba(255, 255, 255, 0.78);
-
-    &:hover,
-    &:focus {
-      border-color: var(--primary-color, #1890ff);
-      color: var(--primary-color, #1890ff);
-    }
-  }
-
-  .market-result-summary {
-    color: rgba(255, 255, 255, 0.45);
-    border-color: rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.035);
-
-    span:first-child {
-      color: rgba(255, 255, 255, 0.68);
-    }
-  }
-
-  .market-strategy-risk {
-    color: #ffc53d;
-    border-color: rgba(250, 173, 20, 0.24);
-    background: rgba(250, 173, 20, 0.09);
-  }
-
-  .empty-state {
-    background: #1f1f1f;
-  }
-
-  .market-empty {
-    border-color: #333;
-    background: #191919;
-
-    ::v-deep .ant-empty-description {
-      color: rgba(255, 255, 255, 0.58);
-    }
-
-    .market-empty__action {
-      color: #fff !important;
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--primary-color, #1890ff) 26%, transparent);
-    }
-  }
-
-  .market-risk-tip {
-    color: rgba(255, 255, 255, 0.58);
-    background: rgba(250, 173, 20, 0.09);
-    border-color: rgba(250, 173, 20, 0.24);
-
-    .anticon {
-      color: #ffc53d;
-    }
-  }
-
-  ::v-deep .indicator-card {
-    background: #1f1f1f;
-    border-color: #303030;
-
-    .card-content {
-      .card-title {
-        color: rgba(255, 255, 255, 0.85);
-      }
-
-      .card-desc {
-        color: rgba(255, 255, 255, 0.45);
-      }
-
-      .card-author .author-name {
-        color: rgba(255, 255, 255, 0.65);
-      }
-
-      .card-stats .stat-item {
-        color: rgba(255, 255, 255, 0.45);
-      }
-    }
-  }
-
-  ::v-deep .ant-input {
-    background: #262626;
-    border-color: #434343;
-    color: rgba(255, 255, 255, 0.85);
-
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.35);
-    }
-  }
-
-  ::v-deep .ant-input-search-icon {
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  ::v-deep .ant-input-number {
-    background: #262626;
-    border-color: #434343;
-    color: rgba(255, 255, 255, 0.85);
-
-    .ant-input-number-input {
-      color: rgba(255, 255, 255, 0.85);
-
-      &::placeholder {
-        color: rgba(255, 255, 255, 0.35);
-      }
-    }
-
-    .ant-input-number-handler-wrap {
-      background: #262626;
-      border-color: #434343;
-    }
-
-    .ant-input-number-handler {
-      border-color: #434343;
-    }
-
-    .ant-input-number-handler-up-inner,
-    .ant-input-number-handler-down-inner {
-      color: rgba(255, 255, 255, 0.45);
-    }
-  }
-
-  ::v-deep .ant-radio-group {
-    .ant-radio-button-wrapper {
-      background: #262626;
-      border-color: #434343;
-      color: rgba(255, 255, 255, 0.65);
-
-      &:hover {
-        color: var(--primary-color, #1890ff);
-      }
-
-      &.ant-radio-button-wrapper-checked {
-        background: var(--primary-color, #1890ff);
-        border-color: var(--primary-color, #1890ff);
-        color: #fff;
-      }
-    }
-  }
-
-  .market-asset-tabs,
-  .market-discovery-tabs,
-  .market-view-toggle {
-    border-color: #434343;
-    background: #262626;
-
-    ::v-deep .ant-radio-button-wrapper {
-      border-left-color: transparent !important;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.62);
-
-      &.ant-radio-button-wrapper-checked {
-        border-left-color: transparent !important;
-        background: #363a40;
-        color: #69b1ff;
-        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.34) !important;
-      }
-    }
-  }
-
-  ::v-deep .ant-select {
-    .ant-select-selection {
-      background: #262626;
-      border-color: #434343;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .ant-select-arrow {
-      color: rgba(255, 255, 255, 0.45);
-    }
-  }
-
-  ::v-deep .ant-btn-link {
-    color: var(--primary-color, #1890ff);
-  }
-
-  ::v-deep .ant-pagination {
-    .ant-pagination-item {
-      background: #262626;
-      border-color: #434343;
-
-      a {
-        color: rgba(255, 255, 255, 0.85);
-      }
-
-      &.ant-pagination-item-active {
-        background: var(--primary-color, #1890ff);
-        border-color: var(--primary-color, #1890ff);
-
-        a {
-          color: #fff;
-        }
-      }
-    }
-
-    .ant-pagination-prev,
-    .ant-pagination-next {
-      .ant-pagination-item-link {
-        background: #262626;
-        border-color: #434343;
-        color: rgba(255, 255, 255, 0.65);
-      }
-    }
-
-    .ant-pagination-options-quick-jumper {
-      color: rgba(255, 255, 255, 0.65);
-
-      input {
-        background: #262626;
-        border-color: #434343;
-        color: rgba(255, 255, 255, 0.85);
-      }
-    }
-
-    .ant-pagination-total-text {
-      color: rgba(255, 255, 255, 0.65);
-    }
-  }
-
-  ::v-deep .ant-modal-content {
-    background: #1f1f1f;
-
-    .ant-modal-header {
-      background: #1f1f1f;
-      border-color: #303030;
-
-      .ant-modal-title {
-        color: rgba(255, 255, 255, 0.85);
-      }
-    }
-
-    .ant-modal-close-x {
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    .ant-list-item-meta-title a {
-      color: var(--primary-color, #1890ff);
-    }
-
-    .ant-list-item-meta-description {
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    .ant-list-item {
-      border-color: #303030;
     }
   }
 }
@@ -2672,6 +2297,9 @@ export default {
         margin-left: 0;
       }
 
+      /* a 260px basis would become height once the row turns into a column */
+      .market-search { flex: 0 0 auto; }
+
       .market-sort-select {
         display: block;
       }
@@ -2702,7 +2330,7 @@ export default {
     }
 
     .market-filter-section {
-      border-right: 1px solid rgba(15, 23, 42, 0.065);
+      border-right: 1px solid var(--qd-border);
     }
 
     .market-result-summary {
@@ -2847,7 +2475,7 @@ export default {
 <style lang="less">
 .qd-review-performance-modal {
   .payoff-warning {
-    color: #faad14;
+    color: var(--qd-warning);
   }
 
   .review-performance {
@@ -2861,37 +2489,37 @@ export default {
     .perf-cell {
       min-width: 0;
       padding: 12px;
-      border-radius: 8px;
-      background: #f7f7f7;
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
 
       span {
         display: block;
         margin-bottom: 6px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
         font-size: 12px;
       }
 
       strong {
-        color: rgba(0, 0, 0, 0.85);
+        color: var(--qd-text);
         font-size: 18px;
         line-height: 1.2;
       }
 
       &--score {
-        background: linear-gradient(135deg, rgba(245, 175, 25, 0.12), rgba(241, 39, 17, 0.08));
+        background: var(--qd-warning-soft);
 
         strong {
-          color: #d4380d;
+          color: var(--qd-warning);
         }
       }
     }
 
     .positive {
-      color: #52c41a !important;
+      color: var(--qd-gain) !important;
     }
 
     .negative {
-      color: #f5222d !important;
+      color: var(--qd-loss) !important;
     }
 
     &__best,
@@ -2902,9 +2530,9 @@ export default {
       flex-wrap: wrap;
       margin-bottom: 16px;
       padding: 12px;
-      border-radius: 8px;
-      background: #fafafa;
-      border: 1px solid #f0f0f0;
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
+      border: 1px solid var(--qd-border);
       font-size: 12px;
 
       .ant-tag {
@@ -2913,13 +2541,13 @@ export default {
       }
 
       .tag-symbol {
-        background: rgba(24, 144, 255, 0.08);
-        color: var(--primary-color, #1890ff);
+        background: var(--qd-tint);
+        color: var(--qd-accent);
       }
 
       .tag-tf {
-        background: rgba(82, 196, 26, 0.08);
-        color: #389e0d;
+        background: var(--qd-gain-soft);
+        color: var(--qd-gain);
       }
     }
 
@@ -2936,82 +2564,14 @@ export default {
 
       .tag-label,
       .best-title {
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
       }
     }
 
     .best-title {
       font-weight: 600;
-      color: rgba(0, 0, 0, 0.65);
+      color: var(--qd-text-secondary);
     }
-  }
-}
-
-.qd-review-performance-modal--dark {
-  .ant-modal-content,
-  .ant-modal-header {
-    background: #1f1f1f;
-    border-color: #303030;
-  }
-
-  .ant-modal-title {
-    color: rgba(255, 255, 255, 0.88);
-  }
-
-  .ant-modal-close {
-    color: rgba(255, 255, 255, 0.55);
-
-    &:hover {
-      color: rgba(255, 255, 255, 0.88);
-    }
-  }
-
-  .review-performance {
-    .perf-cell {
-      background: #262626;
-
-      span {
-        color: rgba(255, 255, 255, 0.45);
-      }
-
-      strong {
-        color: rgba(255, 255, 255, 0.88);
-      }
-
-      &--score {
-        background: linear-gradient(135deg, rgba(245, 175, 25, 0.18), rgba(241, 39, 17, 0.12));
-
-        strong {
-          color: #ffa940;
-        }
-      }
-    }
-
-    &__best,
-    &__tags {
-      background: #262626;
-      border-color: #303030;
-      color: rgba(255, 255, 255, 0.65);
-
-      .tag-symbol {
-        background: rgba(24, 144, 255, 0.16);
-        color: #69c0ff;
-      }
-
-      .tag-tf {
-        background: rgba(82, 196, 26, 0.16);
-        color: #95de64;
-      }
-    }
-
-    .tag-label,
-    .best-title {
-      color: rgba(255, 255, 255, 0.55);
-    }
-  }
-
-  .ant-empty-description {
-    color: rgba(255, 255, 255, 0.45);
   }
 }
 
@@ -3034,12 +2594,12 @@ export default {
       line-height: 1.8;
 
       .meta-label {
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
         flex-shrink: 0;
       }
 
       .meta-value {
-        color: rgba(0, 0, 0, 0.75);
+        color: var(--qd-text-secondary);
       }
     }
 
@@ -3050,95 +2610,19 @@ export default {
         display: inline-flex;
         align-items: center;
         padding: 1px 8px;
-        border-radius: 10px;
+        border-radius: var(--qd-radius);
         font-weight: 600;
         font-size: 13px;
 
         &--paid {
-          background: rgba(245, 34, 45, 0.08);
-          color: #f5222d;
+          background: var(--qd-surface-hover);
+          color: var(--qd-text);
         }
 
         &--free {
-          background: rgba(82, 196, 26, 0.12);
-          color: #52c41a;
+          background: var(--qd-gain-soft);
+          color: var(--qd-gain);
         }
-      }
-    }
-  }
-}
-
-.qd-my-purchases-modal--dark {
-  .ant-modal-content {
-    background: #1f1f1f;
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .ant-modal-header {
-    background: #1f1f1f;
-    border-bottom-color: #303030;
-
-    .ant-modal-title {
-      color: rgba(255, 255, 255, 0.88);
-    }
-  }
-
-  .ant-modal-close {
-    color: rgba(255, 255, 255, 0.55);
-
-    &:hover {
-      color: rgba(255, 255, 255, 0.88);
-    }
-  }
-
-  .empty-purchases .ant-empty-description {
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  .my-purchases-list {
-    .ant-list-item {
-      border-color: #303030;
-    }
-
-    .purchase-item-title {
-      color: var(--primary-color, #69c0ff);
-
-      &:hover {
-        color: var(--primary-color-hover, #40a9ff);
-      }
-    }
-
-    .purchase-item-meta {
-      .meta-label {
-        color: rgba(255, 255, 255, 0.45);
-      }
-
-      .meta-value {
-        color: rgba(255, 255, 255, 0.85);
-      }
-    }
-
-    .purchase-item-price .price-tag {
-      &--paid {
-        background: rgba(245, 34, 45, 0.15);
-        color: #ff7875;
-      }
-
-      &--free {
-        background: rgba(82, 196, 26, 0.18);
-        color: #95de64;
-      }
-    }
-
-    .ant-list-item-meta-description {
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    .ant-btn-link {
-      color: var(--primary-color, #69c0ff);
-
-      &:hover {
-        color: var(--primary-color-hover, #40a9ff);
       }
     }
   }

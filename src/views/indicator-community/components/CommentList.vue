@@ -202,8 +202,8 @@ export default {
   .comment-form {
     margin-bottom: 20px;
     padding: 16px;
-    background: #f9f9f9;
-    border-radius: 8px;
+    background: var(--qd-surface-subtle);
+    border-radius: var(--qd-radius-md);
 
     .form-header {
       display: flex;
@@ -214,7 +214,7 @@ export default {
       .edit-label {
         font-size: 14px;
         font-weight: 500;
-        color: var(--primary-color, #1890ff);
+        color: var(--qd-accent);
       }
     }
 
@@ -235,7 +235,7 @@ export default {
 
       .char-count {
         font-size: 12px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
       }
     }
   }
@@ -246,17 +246,17 @@ export default {
     gap: 8px;
     padding: 12px 16px;
     margin-bottom: 16px;
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 6%, #fff);
-    border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 28%, transparent);
-    border-radius: 8px;
+    background: var(--qd-tint);
+    border: 1px solid color-mix(in srgb, var(--qd-accent) 28%, transparent);
+    border-radius: var(--qd-radius-md);
 
     span {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
       font-size: 14px;
     }
 
     &__icon {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
     }
   }
 
@@ -275,17 +275,17 @@ export default {
   .comments {
     .comment-item {
       padding: 16px 0;
-      border-bottom: 1px solid #f0f0f0;
+      border-bottom: 1px solid var(--qd-border);
 
       &:last-child {
         border-bottom: none;
       }
 
       &.is-mine {
-        background: rgba(24, 144, 255, 0.02);
+        background: var(--qd-tint);
         padding: 16px;
         margin: 0 -16px;
-        border-radius: 8px;
+        border-radius: var(--qd-radius-md);
       }
 
       .comment-header {
@@ -303,12 +303,12 @@ export default {
             gap: 8px;
             font-size: 14px;
             font-weight: 500;
-            color: rgba(0, 0, 0, 0.85);
+            color: var(--qd-text);
 
             .current-user-tag {
-              border-color: color-mix(in srgb, var(--primary-color, #1890ff) 30%, transparent);
-              background: color-mix(in srgb, var(--primary-color, #1890ff) 9%, transparent);
-              color: var(--primary-color, #1890ff);
+              border-color: color-mix(in srgb, var(--qd-accent) 30%, transparent);
+              background: color-mix(in srgb, var(--qd-accent) 9%, transparent);
+              color: var(--qd-accent);
             }
           }
 
@@ -320,12 +320,12 @@ export default {
 
             .comment-time {
               font-size: 12px;
-              color: rgba(0, 0, 0, 0.45);
+              color: var(--qd-text-muted);
             }
 
             .edited-tag {
               font-size: 12px;
-              color: rgba(0, 0, 0, 0.35);
+              color: var(--qd-text-muted);
               font-style: italic;
             }
           }
@@ -344,7 +344,7 @@ export default {
       .comment-content {
         font-size: 14px;
         line-height: 1.6;
-        color: rgba(0, 0, 0, 0.65);
+        color: var(--qd-text-secondary);
         margin-left: 48px;
         white-space: pre-wrap;
         word-break: break-word;
@@ -355,67 +355,6 @@ export default {
   .load-more {
     text-align: center;
     padding: 12px 0;
-  }
-}
-
-body.dark,
-.dark,
-[data-theme='dark'] {
-  .comment-list {
-    .comment-form {
-      background: #262626;
-    }
-
-    ::v-deep .ant-input,
-    ::v-deep .ant-input:hover,
-    ::v-deep .ant-input:focus {
-      background: #1f1f1f;
-      border-color: #434343;
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    ::v-deep .ant-rate {
-      color: #fadb14;
-    }
-
-    .my-comment-hint {
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 8%, #1f1f1f);
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 32%, #303030);
-
-      span {
-        color: var(--primary-color-hover, #69c0ff);
-      }
-
-      &__icon { color: var(--primary-color-hover, #69c0ff); }
-    }
-
-    .comments .comment-item {
-      border-color: #303030;
-
-      &.is-mine {
-        background: #202020;
-      }
-
-      .comment-header .comment-meta {
-        .user-name {
-          color: rgba(255, 255, 255, 0.85);
-        }
-
-        .comment-info {
-          .comment-time {
-            color: rgba(255, 255, 255, 0.45);
-          }
-
-          .edited-tag {
-            color: rgba(255, 255, 255, 0.35);
-          }
-        }
-      }
-
-      .comment-content {
-        color: rgba(255, 255, 255, 0.65);
-      }
-    }
   }
 }
 </style>

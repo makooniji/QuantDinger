@@ -44,8 +44,7 @@ test('compact catalog distributes space across identity and metric columns', () 
   assert.match(catalog, /minmax\(120px, 1\.4fr\)/)
   assert.match(catalog, /minmax\(280px, 3\.8fr\)/)
   assert.match(catalog, /minmax\(110px, 1\.3fr\)/)
-  assert.match(marketplace, /\.market-empty \{[\s\S]*?background: #fbfcfe;/)
-  assert.match(marketplace, /border-color: #333;[\s\S]*?background: #191919;/)
+  assert.match(marketplace, /\.market-empty \{[\s\S]*?background: var\(--qd-surface-subtle\);/)
 })
 
 test('strategy catalog metrics use semantic performance colors', () => {
@@ -137,12 +136,10 @@ test('strategy marketplace stays compact and never renders indicator preview ima
   assert.match(detail, /'detail-header--strategy': isStrategyAsset/)
 })
 
-test('dark marketplace detail uses neutral comment and body colors', () => {
+test('marketplace detail uses theme tokens for comment and body colors', () => {
   const detail = read('src/views/indicator-community/components/IndicatorDetail.vue')
-  assert.match(detail, /\.qd-indicator-detail-modal-wrap--dark[\s\S]*?color: #e5e5e5;/)
-  assert.match(detail, /\.detail-header\.detail-header--indicator,[\s\S]*?\.author-name \{[\s\S]*?color: rgba\(255, 255, 255, 0\.92\) !important;/)
-  assert.match(detail, /&\.is-mine \{[\s\S]*?background: #202020 !important;/)
-  assert.match(detail, /\.comment-content \{ color: #c7c7c7; \}/)
+  assert.match(detail, /`\$\{base\} qd-ui`/)
+  assert.doesNotMatch(detail, /#e5e5e5|#202020|#c7c7c7/)
 })
 
 test('VIP-free marketplace assets expose the benefit next to their title', () => {
@@ -159,7 +156,7 @@ test('VIP-free marketplace assets expose the benefit next to their title', () =>
 
 test('dark indicator detail uses a coordinated compatibility divider', () => {
   const detail = read('src/views/indicator-community/components/IndicatorDetail.vue')
-  assert.match(detail, /qd-indicator-detail-modal-wrap--dark[\s\S]*?nth-child\(odd\):not\(:last-child\)[\s\S]*?border-right-color: #303030 !important;/)
+  assert.match(detail, /nth-child\(odd\):not\(:last-child\)[\s\S]*?border-right(-color)?: [^;]*var\(--qd-border\)/)
 })
 
 test('strategy detail exposes backtest verification and purchase context', () => {
@@ -188,9 +185,9 @@ test('market discovery explains ranking and recovers cleanly from empty filters'
 
 test('light marketplace detail keeps indicator and strategy header copy readable', () => {
   const detail = read('src/views/indicator-community/components/IndicatorDetail.vue')
-  assert.match(detail, /&--indicator,\s*&--strategy \{[\s\S]*?\.indicator-name,\s*\.author-name \{\s*color: #1f1f1f;/)
-  assert.match(detail, /\.indicator-stats ::v-deep \.ant-statistic \{[\s\S]*?\.ant-statistic-title \{\s*color: #8c8c8c;[\s\S]*?\.ant-statistic-content \{\s*color: #262626;/)
-  assert.match(detail, /&--strategy \.header-info \.strategy-title-row \.strategy-api-badge \{[\s\S]*?color: #389e0d;/)
+  assert.match(detail, /&--indicator,\s*&--strategy \{[\s\S]*?\.indicator-name,\s*\.author-name \{\s*color: var\(--qd-text\);/)
+  assert.match(detail, /\.indicator-stats ::v-deep \.ant-statistic \{[\s\S]*?\.ant-statistic-title \{\s*color: var\(--qd-text-(secondary|muted)\);[\s\S]*?\.ant-statistic-content \{\s*color: var\(--qd-text\);/)
+  assert.match(detail, /&--strategy \.header-info \.strategy-title-row \.strategy-api-badge \{[\s\S]*?color: var\(--qd-gain\);/)
 })
 
 test('dark marketplace strategy accents follow the selected theme color', () => {
@@ -198,10 +195,8 @@ test('dark marketplace strategy accents follow the selected theme color', () => 
   const card = read('src/views/indicator-community/components/IndicatorCard.vue')
   const comments = read('src/views/indicator-community/components/CommentList.vue')
 
-  assert.match(detail, /\.parameter-count \{[\s\S]*?var\(--primary-color, #1890ff\)/)
-  assert.match(detail, /\.contract-tags \.ant-tag \{[\s\S]*?rgba\(255, 255, 255, 0\.72\)/)
-  assert.match(detail, /\.detail-container\.is-dark[\s\S]*?\.strategy-api-badge \{[\s\S]*?var\(--primary-color-hover, #69c0ff\)/)
-  assert.match(card, /\.strategy-card-facts \{[\s\S]*?var\(--primary-color-hover, #69c0ff\)/)
+  assert.match(detail, /\.parameter-count \{[\s\S]*?var\(--qd-accent(-text)?\)/)
+  assert.match(card, /\.strategy-card-facts \{[\s\S]*?var\(--qd-accent(-text)?\)/)
   assert.match(comments, /class="my-comment-hint__icon"/)
   assert.doesNotMatch(comments, /two-tone-color="#52c41a"/)
 })
@@ -300,19 +295,17 @@ test('strategy republishing reports a marketplace update instead of another list
 test('marketplace tab groups use a polished segmented control treatment', () => {
   const market = read('src/views/indicator-community/index.vue')
 
-  assert.match(market, /\.market-asset-tabs,\s*\.market-discovery-tabs,\s*\.market-view-toggle \{[\s\S]*?gap: 3px;[\s\S]*?padding: 2px;[\s\S]*?border: 1px solid #e2e8f0;[\s\S]*?border-radius: 8px;[\s\S]*?background: #f8fafc;/)
-  assert.match(market, /\.ant-radio-button-wrapper \{[\s\S]*?border: 0 !important;[\s\S]*?border-left: 0 !important;[\s\S]*?border-radius: 6px !important;[\s\S]*?&::before \{[\s\S]*?display: none !important;/)
-  assert.match(market, /&\.ant-radio-button-wrapper-checked \{[\s\S]*?background: #fff;[\s\S]*?color: var\(--primary-color, #1890ff\);[\s\S]*?box-shadow:/)
+  assert.match(market, /\.market-asset-tabs,\s*\.market-discovery-tabs,\s*\.market-view-toggle \{[\s\S]*?gap: 3px;[\s\S]*?padding: 2px;[\s\S]*?border: 1px solid var\(--qd-border\);[\s\S]*?border-radius: var\(--qd-radius-md\);[\s\S]*?background: var\(--qd-surface-subtle\);/)
+  assert.match(market, /\.ant-radio-button-wrapper \{[\s\S]*?border: 0 !important;[\s\S]*?border-left: 0 !important;[\s\S]*?border-radius: var\(--qd-radius-md\) !important;[\s\S]*?&::before \{[\s\S]*?display: none !important;/)
+  assert.match(market, /&\.ant-radio-button-wrapper-checked \{[\s\S]*?background: var\(--qd-surface\);[\s\S]*?color: var\(--qd-accent-text\);[\s\S]*?box-shadow:/)
 })
 
 test('indicator source visibility uses distinct semantic chip colors', () => {
   const catalog = read('src/views/indicator-community/components/MarketCatalogList.vue')
 
   assert.match(catalog, /tone: item\.code_hidden \? 'source-hidden' : 'source-visible'/)
-  assert.match(catalog, /\.catalog-chip--source-visible \{[\s\S]*?color: #6ee7b7;/)
-  assert.match(catalog, /\.catalog-chip--source-hidden \{[\s\S]*?color: #fbbf24;/)
-  assert.match(catalog, /&--source-visible \{[\s\S]*?color: #047857;/)
-  assert.match(catalog, /&--source-hidden \{[\s\S]*?color: #b45309;/)
+  assert.match(catalog, /&--source-visible \{[\s\S]*?color: var\(--qd-gain\);/)
+  assert.match(catalog, /&--source-hidden \{[\s\S]*?color: var\(--qd-warning\);/)
 })
 
 test('marketplace copy is complete across every supported locale', () => {

@@ -490,47 +490,50 @@ export default {
 }
 
 .author-dashboard-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 12px;
   margin-bottom: 16px;
 }
 
 .author-dashboard-stat-card {
   height: 100%;
-  border-radius: 8px;
+  border-radius: var(--qd-radius-md);
   transition: box-shadow 0.2s;
 
   &:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: none;
   }
 }
 
 .author-dashboard-stat-label {
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--qd-text-muted);
   margin-bottom: 8px;
 }
 
 .author-dashboard-stat-value {
   font-size: 26px;
   font-weight: 600;
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--qd-text);
   line-height: 1.2;
 }
 
 .author-dashboard-stat-value-revenue {
-  color: #fa8c16;
+  color: var(--qd-warning);
 }
 
 .author-dashboard-stat-unit {
   font-size: 13px;
   font-weight: normal;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--qd-text-muted);
   margin-left: 4px;
 }
 
 .author-dashboard-stat-sub {
   margin-top: 8px;
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--qd-text-muted);
   min-height: 18px;
 }
 
@@ -542,25 +545,25 @@ export default {
 }
 
 .author-dashboard-stat-empty {
-  color: rgba(0, 0, 0, 0.25);
+  color: var(--qd-text-muted);
 }
 
 .author-dashboard-rating-star {
-  color: #faad14;
+  color: var(--qd-warning);
   font-size: 14px;
   margin-left: 2px;
 }
 
 .author-dashboard-rating-count {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--qd-text-muted);
   margin-left: 2px;
 }
 
 .author-dashboard-detail {
-  background: #fff;
+  background: var(--qd-surface);
   padding: 12px 16px 4px;
-  border-radius: 8px;
+  border-radius: var(--qd-radius-md);
 }
 
 .author-dashboard-detail-toolbar {
@@ -570,7 +573,7 @@ export default {
 .author-dashboard-tabs {
   display: inline-flex;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--qd-radius-md);
 }
 
 .author-dashboard-tabs /deep/ .ant-radio-button-wrapper {
@@ -622,7 +625,7 @@ export default {
   display: inline-block;
   max-width: 220px;
   font-weight: 500;
-  color: var(--primary-color, #1890ff);
+  color: var(--qd-accent);
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -636,7 +639,7 @@ export default {
 
 .author-dashboard-review-note {
   margin-top: 6px;
-  color: #cf1322;
+  color: var(--qd-loss);
   font-size: 12px;
   line-height: 1.45;
   word-break: break-word;
@@ -648,7 +651,7 @@ export default {
 
 .author-dashboard-desc {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--qd-text-muted);
   margin-top: 2px;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -658,7 +661,7 @@ export default {
 }
 
 .author-dashboard-free {
-  color: #52c41a;
+  color: var(--qd-gain);
   font-weight: 500;
 }
 
@@ -667,12 +670,12 @@ export default {
 }
 
 .author-dashboard-revenue {
-  color: #fa8c16;
+  color: var(--qd-warning);
   font-weight: 600;
 }
 
 .author-dashboard-danger-link {
-  color: #ff4d4f;
+  color: var(--qd-loss);
 }
 
 .author-dashboard-buyer {
@@ -690,70 +693,15 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background: rgba(24, 144, 255, 0.08);
-  border-left: 3px solid var(--primary-color, #1890ff);
-  border-radius: 4px;
+  background: var(--qd-tint);
+  border-left: 3px solid var(--qd-accent);
+  border-radius: var(--qd-radius-sm);
   margin-bottom: 12px;
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--qd-text-secondary);
 }
 
 /* ============ Dark theme ============ */
-.theme-dark {
-  .author-dashboard-stat-label,
-  .author-dashboard-stat-sub,
-  .author-dashboard-desc,
-  .author-dashboard-rating-count { color: rgba(255, 255, 255, 0.55); }
-  .author-dashboard-stat-value { color: rgba(255, 255, 255, 0.92); }
-  .author-dashboard-stat-empty { color: rgba(255, 255, 255, 0.25); }
-
-  .author-dashboard-stat-card,
-  .author-dashboard-detail {
-    background: #1f1f1f !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-  }
-
-  ::v-deep .ant-card { background: #1f1f1f !important; border-color: rgba(255, 255, 255, 0.08) !important; }
-  ::v-deep .ant-card-body { background: #1f1f1f !important; }
-
-  ::v-deep .ant-tabs-bar { border-bottom-color: rgba(255, 255, 255, 0.1) !important; }
-  ::v-deep .ant-tabs-nav-container { color: rgba(255, 255, 255, 0.65) !important; }
-  ::v-deep .ant-tabs-nav .ant-tabs-tab,
-  ::v-deep .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab {
-    background: #1a1a1a !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
-    color: rgba(255, 255, 255, 0.65) !important;
-  }
-  ::v-deep .ant-tabs-nav .ant-tabs-tab:hover,
-  ::v-deep .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab:hover {
-    color: var(--primary-color-hover, #40a9ff) !important;
-  }
-  ::v-deep .ant-tabs-nav .ant-tabs-tab-active,
-  ::v-deep .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab-active,
-  ::v-deep .ant-tabs-tab.ant-tabs-tab-active {
-    background: #2a2a2a !important;
-    border-color: rgba(255, 255, 255, 0.18) !important;
-    color: var(--primary-color-hover, #40a9ff) !important;
-  }
-  ::v-deep .ant-tabs-nav .ant-tabs-ink-bar { background-color: var(--primary-color-hover, #40a9ff) !important; }
-
-  ::v-deep .ant-table { background: #1f1f1f !important; color: rgba(255, 255, 255, 0.85) !important; }
-  ::v-deep .ant-table-thead > tr > th { background: #262626 !important; color: rgba(255, 255, 255, 0.85) !important; border-bottom-color: rgba(255, 255, 255, 0.1) !important; }
-  ::v-deep .ant-table-tbody > tr > td { background: #1f1f1f !important; border-bottom-color: rgba(255, 255, 255, 0.08) !important; }
-  ::v-deep .ant-table-tbody > tr:hover > td { background: #262626 !important; }
-  ::v-deep .ant-pagination-item,
-  ::v-deep .ant-pagination-prev .ant-pagination-item-link,
-  ::v-deep .ant-pagination-next .ant-pagination-item-link {
-    background: #1f1f1f !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-  }
-  ::v-deep .ant-pagination-item-active { border-color: var(--primary-color-hover, #40a9ff) !important; }
-  ::v-deep .ant-pagination-item-active a { color: var(--primary-color-hover, #40a9ff) !important; }
-
-  .author-dashboard-filter-banner { background: rgba(24, 144, 255, 0.15); color: rgba(255, 255, 255, 0.85); }
-  .author-dashboard-name { color: var(--primary-color-hover, #40a9ff); }
-}
 
 @media (max-width: 767px) {
   .author-dashboard-published-toolbar {
