@@ -3,7 +3,7 @@
     <div class="fundamental-config">
       <header class="fundamental-heading">
         <h4>{{ $t('fundamentalSync.title') }}</h4>
-        <a-popover :trigger="['hover', 'focus', 'click']" placement="bottomLeft">
+        <a-popover overlay-class-name="qd-ui" :trigger="['hover', 'focus', 'click']" placement="bottomLeft">
           <template slot="content"><div class="fundamental-tip">{{ $t('dataGovernance.fundamentalNotice') }}</div></template>
           <button type="button" class="fundamental-info" :aria-label="$t('dataGovernance.fundamentalNotice')"><a-icon type="info-circle" /></button>
         </a-popover>
@@ -16,7 +16,7 @@
         </label>
         <div class="fundamental-control">
           <div class="fundamental-label"><span id="fundamental-as-of-label">{{ $t('fundamentalSync.asOf') }}</span>
-            <a-popover :trigger="['hover', 'focus', 'click']" placement="bottomLeft">
+            <a-popover overlay-class-name="qd-ui" :trigger="['hover', 'focus', 'click']" placement="bottomLeft">
               <template slot="content"><div class="fundamental-tip">{{ $t('fundamentalSync.dateNotice') }}</div></template>
               <button type="button" class="fundamental-info" :aria-label="$t('fundamentalSync.dateNotice')"><a-icon type="info-circle" /></button>
             </a-popover>
@@ -34,7 +34,7 @@
         <div class="field-selector fundamental-control">
           <div class="fundamental-label">
             <span id="fundamental-fields-label">{{ $t('fundamentalSync.acceptanceFields') }}</span>
-            <a-popover :trigger="['hover', 'focus', 'click']" placement="bottomLeft">
+            <a-popover overlay-class-name="qd-ui" :trigger="['hover', 'focus', 'click']" placement="bottomLeft">
               <template slot="content"><div class="fundamental-tip">{{ $t('fundamentalSync.collectionNotice', { count: availableFields.length }) }}</div></template>
               <button type="button" class="fundamental-info" :aria-label="$t('fundamentalSync.collectionNotice', { count: availableFields.length })"><a-icon type="info-circle" /></button>
             </a-popover>
@@ -61,7 +61,7 @@
         </div>
       </div>
       <div class="fundamental-footer">
-        <a-popover :trigger="['hover', 'focus', 'click']" placement="topLeft">
+        <a-popover overlay-class-name="qd-ui" :trigger="['hover', 'focus', 'click']" placement="topLeft">
           <template slot="content"><div class="fundamental-tip"><p>{{ $t('fundamentalSync.incrementalNotice') }}</p><p>{{ $t('fundamentalSync.workerNotice') }}</p></div></template>
           <button type="button" class="fundamental-help"><a-icon type="question-circle" />{{ $t('fundamentalSync.help') }}</button>
         </a-popover>
@@ -121,7 +121,7 @@
         </template>
         <template slot="missing" slot-scope="values">
           <span v-if="!values.length">—</span>
-          <a-popover v-else :trigger="['hover', 'focus', 'click']" :title="$t('fundamentalSync.missingFields')" placement="topLeft">
+          <a-popover overlay-class-name="qd-ui" v-else :trigger="['hover', 'focus', 'click']" :title="$t('fundamentalSync.missingFields')" placement="topLeft">
             <template slot="content">
               <div class="fundamental-field-details" :class="{ 'fundamental-dark': dark }">
                 <a-tag v-for="field in values" :key="field" class="fundamental-field-tag">{{ fieldLabel(field) }}</a-tag>
@@ -306,29 +306,20 @@ export default {
 <style scoped lang="less">
 .fundamental-company { display: block; max-width: 180px; white-space: normal; opacity: .7; }
 .fundamental-panel {
-  --sync-bg: #fff;
-  --sync-surface: #f7f9fb;
-  --sync-border: #e4e8ed;
-  --sync-text: #243041;
-  --sync-muted: #627084;
-  --sync-disabled: #929cab;
-  --sync-hover: #edf2f7;
+  --sync-bg: var(--qd-surface);
+  --sync-surface: var(--qd-surface);
+  --sync-border: var(--qd-border);
+  --sync-text: var(--qd-text);
+  --sync-muted: var(--qd-text-secondary);
+  --sync-disabled: var(--qd-text-muted);
+  --sync-hover: var(--qd-surface-hover);
   margin-top: 0;
   color: var(--sync-text);
   h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--sync-text); }
   p { margin: 8px 0 0; line-height: 1.7; color: var(--sync-muted); font-size: 13px; }
 }
-.fundamental-dark {
-  --sync-bg: #181818;
-  --sync-surface: #141414;
-  --sync-border: #303030;
-  --sync-text: #e0e6ed;
-  --sync-muted: #a0abb8;
-  --sync-disabled: #78818b;
-  --sync-hover: #25292d;
-}
 .fundamental-heading { display: flex; gap: 4px; align-items: center; margin-bottom: 16px; }
-.fundamental-config, .fundamental-progress, .fundamental-coverage { padding: 16px; border: 1px solid var(--sync-border); border-radius: 8px; background: var(--sync-bg); }
+.fundamental-config, .fundamental-progress, .fundamental-coverage { padding: 16px; border: 1px solid var(--sync-border); border-radius: var(--qd-radius-md); background: var(--sync-bg); }
 .fundamental-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1.3fr); gap: 16px; }
 .fundamental-controls label, .fundamental-control { display: flex; flex-direction: column; gap: 8px; min-width: 0; position: relative; font-size: 13px; font-weight: 500; }
 .fundamental-label { display: flex; align-items: center; gap: 4px; min-height: 20px; }
@@ -336,9 +327,9 @@ export default {
 .fundamental-preferences { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 20px; }
 .fundamental-info, .fundamental-select-all, .fundamental-help { border: 0; background: transparent; font: inherit; cursor: pointer; }
 .fundamental-info { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; color: var(--sync-muted); flex-shrink: 0; }
-.fundamental-info:hover, .fundamental-help:hover { color: var(--primary-color, #1890ff); }
-.fundamental-select-all { margin-left: auto; padding: 0; color: var(--primary-color, #1890ff); font-size: 12px; white-space: nowrap; }
-.fundamental-info:focus-visible, .fundamental-select-all:focus-visible, .fundamental-help:focus-visible { outline: 2px solid var(--primary-color, #1890ff); outline-offset: 2px; }
+.fundamental-info:hover, .fundamental-help:hover { color: var(--qd-accent); }
+.fundamental-select-all { margin-left: auto; padding: 0; color: var(--qd-accent); font-size: 12px; white-space: nowrap; }
+.fundamental-info:focus-visible, .fundamental-select-all:focus-visible, .fundamental-help:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 .fundamental-tip { max-width: ~"min(400px, 75vw)"; font-size: 13px; line-height: 1.7; }
 .fundamental-tip p { margin: 0; }
 .fundamental-tip p + p { margin-top: 12px; }
@@ -368,21 +359,21 @@ export default {
 .fundamental-field-breakdown[open] summary { margin-bottom: 6px; }
 .fundamental-state-summary span { display: inline-flex; align-items: center; gap: 6px; }
 .fundamental-state-summary i { width: 7px; height: 7px; border-radius: 50%; background: var(--sync-disabled); }
-.fundamental-state-summary .state-ready { background: #52c41a; }
-.fundamental-state-summary .state-partial { background: #faad14; }
-.fundamental-state-summary .state-stale { background: #ff4d4f; }
+.fundamental-state-summary .state-ready { background: var(--qd-gain); }
+.fundamental-state-summary .state-partial { background: var(--qd-warning); }
+.fundamental-state-summary .state-stale { background: var(--qd-loss); }
 .fundamental-state-tag, .fundamental-field-tag { margin: 2px 6px 2px 0; }
-.fundamental-state-tag { background: #f4f6f8; border-color: #d7dce2; color: #4e5b6b; }
-.fundamental-state-tag.state-tag-ready { background: #f0f8eb; border-color: #b7df9b; color: #39791f; }
-.fundamental-state-tag.state-tag-partial { background: #fff7e6; border-color: #ffd591; color: #ad6800; }
-.fundamental-state-tag.state-tag-stale { background: #fff1f0; border-color: #ffa39e; color: #a8071a; }
-.fundamental-field-tag { background: #f4f6f8; border-color: #d7dce2; color: #4e5b6b; }
+.fundamental-state-tag { background: var(--qd-surface-subtle); border-color: var(--qd-border); color: var(--qd-text-secondary); }
+.fundamental-state-tag.state-tag-ready { background: var(--qd-gain-soft); border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border)); color: var(--qd-gain); }
+.fundamental-state-tag.state-tag-partial { background: var(--qd-warning-soft); border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border)); color: var(--qd-warning); }
+.fundamental-state-tag.state-tag-stale { background: var(--qd-loss-soft); border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border)); color: var(--qd-loss); }
+.fundamental-field-tag { background: var(--qd-surface-subtle); border-color: var(--qd-border); color: var(--qd-text-secondary); }
 .fundamental-coverage /deep/ .ant-table-wrapper { margin-top: 12px; }
 .fundamental-missing-summary { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; border: 0; background: transparent; color: var(--sync-text); text-align: left; cursor: pointer; font: inherit; }
 .fundamental-missing-summary > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.fundamental-missing-count { flex-shrink: 0; padding: 0 6px; border: 1px solid var(--sync-border); border-radius: 4px; color: var(--sync-muted); font-variant-numeric: tabular-nums; }
-.fundamental-missing-summary:hover, .fundamental-missing-summary:focus-visible { color: var(--primary-color, #1890ff); }
-.fundamental-missing-summary:focus-visible { outline: 2px solid var(--primary-color, #1890ff); outline-offset: 2px; }
+.fundamental-missing-count { flex-shrink: 0; padding: 0 6px; border: 1px solid var(--sync-border); border-radius: var(--qd-radius-sm); color: var(--sync-muted); font-variant-numeric: tabular-nums; }
+.fundamental-missing-summary:hover, .fundamental-missing-summary:focus-visible { color: var(--qd-accent); }
+.fundamental-missing-summary:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 .fundamental-field-details { display: flex; flex-wrap: wrap; gap: 4px; max-width: ~"min(360px, 75vw)"; max-height: 240px; overflow-y: auto; }
 .fundamental-field-details .fundamental-field-tag { margin: 0; white-space: normal; }
 .fundamental-panel /deep/ .ant-table { font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -394,34 +385,6 @@ export default {
 .fundamental-panel /deep/ .ant-table-small { border-color: var(--sync-border); }
 .fundamental-panel /deep/ .ant-table-thead > tr > th { background: var(--sync-surface); color: var(--sync-muted); border-color: var(--sync-border); }
 .fundamental-panel /deep/ .ant-table-tbody > tr > td { border-color: var(--sync-border); padding: 8px 12px; vertical-align: middle; }
-.fundamental-dark {
-  /deep/ .ant-select-selection, /deep/ .ant-input, /deep/ .ant-checkbox-inner, /deep/ .ant-btn, /deep/ .ant-pagination-item, /deep/ .ant-pagination-item-link { background: var(--sync-surface); border-color: var(--sync-border); color: var(--sync-text); }
-  /deep/ .ant-select-selection__choice { background: var(--sync-hover); border-color: var(--sync-border); color: var(--sync-text); }
-  /deep/ .ant-select-selection__choice__remove, /deep/ .ant-select-arrow, /deep/ .ant-calendar-picker-icon, /deep/ .ant-pagination-item a { color: var(--sync-muted); }
-  /deep/ .ant-btn-primary, /deep/ .ant-checkbox-checked .ant-checkbox-inner { background: var(--primary-color, #1890ff); border-color: var(--primary-color, #1890ff); color: #fff; }
-  /deep/ .ant-btn[disabled], /deep/ .ant-checkbox-disabled + span { color: var(--sync-disabled); }
-  /deep/ .ant-btn[disabled] { background: var(--sync-hover); border-color: var(--sync-border); }
-  /deep/ .ant-collapse, /deep/ .ant-collapse-content, /deep/ .ant-collapse-item { background: var(--sync-surface); border-color: var(--sync-border); color: var(--sync-text); }
-  /deep/ .ant-collapse-header { color: var(--sync-text) !important; }
-  /deep/ .ant-table-tbody > tr:hover > td { background: var(--sync-hover) !important; }
-  /deep/ .ant-empty-description { color: var(--sync-muted); }
-  /deep/ .ant-tag-orange { background: #322719; border-color: #634a24; color: #ffc069; }
-  /deep/ .ant-tag-red { background: #351b1f; border-color: #6b2a32; color: #ff9c9c; }
-  /deep/ .ant-tag-green { background: #1d3020; border-color: #355d39; color: #95de64; }
-  /deep/ .ant-tag-blue { background: #172c3d; border-color: #285171; color: #91caff; }
-  .fundamental-state-tag, .fundamental-field-tag { background: #25292d; border-color: #46505b; color: #d2d9e2; }
-  .fundamental-state-tag.state-tag-ready { background: #1d3020; border-color: #355d39; color: #95de64; }
-  .fundamental-state-tag.state-tag-partial { background: #322719; border-color: #634a24; color: #ffc069; }
-  .fundamental-state-tag.state-tag-stale { background: #351b1f; border-color: #6b2a32; color: #ff9c9c; }
-  /deep/ .ant-checkbox-inner { border-color: #626c78; }
-  /deep/ .ant-select-dropdown, /deep/ .ant-calendar, /deep/ .ant-calendar-input-wrap, /deep/ .ant-calendar-input, /deep/ .ant-calendar-panel, /deep/ .ant-calendar-year-panel, /deep/ .ant-calendar-month-panel, /deep/ .ant-calendar-decade-panel { background: var(--sync-surface); color: var(--sync-text); border-color: var(--sync-border); }
-  /deep/ .ant-select-dropdown-menu-item, /deep/ .ant-calendar-date, /deep/ .ant-calendar-header a, /deep/ .ant-calendar-year-panel-year, /deep/ .ant-calendar-month-panel-month, /deep/ .ant-calendar-decade-panel-decade { color: var(--sync-text); }
-  /deep/ .ant-select-dropdown-menu-item-active, /deep/ .ant-select-dropdown-menu-item-selected, /deep/ .ant-calendar-date:hover { background: var(--sync-hover); }
-  /deep/ .ant-calendar-last-month-cell .ant-calendar-date, /deep/ .ant-calendar-next-month-btn-day .ant-calendar-date { color: var(--sync-disabled); }
-  /deep/ .ant-calendar-header, /deep/ .ant-calendar-footer { border-color: var(--sync-border); }
-  /deep/ .ant-alert { background: var(--sync-surface); border-color: var(--sync-border); }
-  /deep/ .ant-alert-message { color: var(--sync-text); }
-}
 @media (max-width: 1000px) { .fundamental-preferences { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 @media (max-width: 640px) {
   .fundamental-controls { grid-template-columns: minmax(0, 1fr); gap: 16px; }

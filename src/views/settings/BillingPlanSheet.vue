@@ -151,30 +151,21 @@ export default {
 
 <style lang="less" scoped>
 .billing-sheet {
-  --sheet-surface: #fff;
-  --sheet-header: #f5f6f8;
-  --sheet-hover: #fafbfc;
-  --sheet-border: #e5e7eb;
-  --sheet-text: #28313d;
-  --sheet-muted: #697386;
-  --sheet-focus: var(--primary-color, #1890ff);
-  min-width: 0;
-
-  &.is-dark {
-    --sheet-surface: #181818;
-    --sheet-header: #222;
-    --sheet-hover: #202020;
-    --sheet-border: #343434;
-    --sheet-text: #e6e8ec;
-    --sheet-muted: #9da7b3;
-  }
+  --sheet-surface: var(--qd-surface);
+  --sheet-header: var(--qd-surface-subtle);
+  --sheet-hover: var(--qd-surface-hover);
+  --sheet-border: var(--qd-border);
+  --sheet-text: var(--qd-text);
+  --sheet-muted: var(--qd-text-secondary);
+  --sheet-focus: var(--qd-accent);
+  min-width: 0
 }
 .billing-sheet-scroll {
   position: relative;
   max-height: 560px;
   overflow: auto;
   border: 1px solid var(--sheet-border);
-  border-radius: 8px;
+  border-radius: var(--qd-radius-md);
   scrollbar-color: var(--sheet-muted) var(--sheet-header);
   scrollbar-width: thin;
   &:focus-visible { outline: 2px solid var(--sheet-focus); outline-offset: 2px; }
@@ -228,14 +219,14 @@ export default {
   .empty-cell { padding: 24px; text-align: start; }
   .copy-cell ::v-deep textarea { margin-top: 4px; color: var(--sheet-muted); font-size: 12px; }
   .sheet-remove { width: 36px; height: 36px; padding: 0; color: var(--sheet-muted); }
-  .sheet-remove:hover, .sheet-remove:focus { color: #ff4d4f; }
+  .sheet-remove:hover, .sheet-remove:focus { color: var(--qd-loss); }
 
   td ::v-deep .ant-input,
   td ::v-deep .ant-input-number {
     width: 100%;
     min-height: 32px;
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--qd-radius-sm);
     color: var(--sheet-text);
     background: transparent;
     box-shadow: none;
@@ -247,7 +238,7 @@ export default {
   td ::v-deep .ant-input-number:hover,
   td ::v-deep .ant-input:hover { border-color: var(--sheet-border); }
   td ::v-deep .ant-input:focus,
-  td ::v-deep .ant-input-number-focused { border-color: var(--sheet-focus); background: var(--sheet-surface); box-shadow: 0 0 0 1px var(--sheet-focus); }
+  td ::v-deep .ant-input-number-focused { border-color: var(--sheet-focus); background: var(--sheet-surface); box-shadow: var(--qd-focus-ring); }
   td ::v-deep .ant-input[disabled],
   td ::v-deep .ant-input-number-disabled { color: var(--sheet-muted); background: var(--sheet-header); border-color: transparent; }
   ::v-deep .ant-checkbox-wrapper { padding: 8px; margin: 0; line-height: 16px; }

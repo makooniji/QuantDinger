@@ -28,7 +28,7 @@ test('referral rate settings expose and enforce the three-level limit', () => {
   assert.match(settingsSource, /@input="limitReferralRewardRates"/)
   assert.match(settingsSource, /tokens\.filter\(Boolean\)\.slice\(0, 3\)/)
   assert.match(settingsSource, /tokens\.length > 3/)
-  assert.match(settingsSource, /color: var\(--qd-text-muted, #6b7280\) !important/)
+  assert.match(settingsSource, /color: var\(--qd-text-muted\) !important/)
 })
 
 test('billing settings keep receiving addresses editable and hide fixed token identifiers', () => {
@@ -65,8 +65,8 @@ test('billing settings keep receiving addresses editable and hide fixed token id
 test('brand identity shows every field without an advanced fold', () => {
   assert.match(settingsSource, /if \(this\.activeGroupKey === 'brand'\)/)
   assert.match(settingsSource, /key: `brand-\$\{item\.key\}`/)
-  assert.match(settingsSource, /background: #121212/)
-  assert.doesNotMatch(settingsSource, /background: #11151a/)
+  assert.match(settingsSource, /class="settings-page[^"]*\bqd-ui\b/)
+  assert.doesNotMatch(settingsSource, /background: #(121212|11151a)/)
 })
 
 test('referral activity reveals dependent settings only when enabled', () => {
