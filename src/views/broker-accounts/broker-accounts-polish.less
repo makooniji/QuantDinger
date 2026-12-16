@@ -1,36 +1,37 @@
 .broker-accounts {
-  --ba-page: #f5f7fa;
-  --ba-surface: #ffffff;
-  --ba-surface-muted: #f7f8fa;
-  --ba-surface-hover: #f0f2f5;
-  --ba-border: #e2e6ec;
-  --ba-border-strong: #d4dae3;
-  --ba-text: #182338;
-  --ba-text-secondary: #647087;
-  --ba-text-muted: #8a94a6;
-  --ba-success: #2f9e62;
-  --ba-radius-sm: 4px;
-  --ba-radius-md: 6px;
-  --ba-radius-lg: 8px;
+  --ba-page: var(--qd-canvas);
+  --ba-surface: var(--qd-surface);
+  --ba-surface-muted: var(--qd-surface-subtle);
+  --ba-surface-hover: var(--qd-surface-hover);
+  --ba-border: var(--qd-border);
+  --ba-border-strong: var(--qd-border-strong);
+  --ba-text: var(--qd-text);
+  --ba-text-secondary: var(--qd-text-secondary);
+  --ba-text-muted: var(--qd-text-secondary);
+  --ba-success: var(--qd-gain);
+  --ba-radius-sm: var(--qd-radius-sm);
+  --ba-radius-md: var(--qd-radius-md);
+  --ba-radius-lg: var(--qd-radius);
 
   background: var(--ba-page) !important;
   font-size: 13px;
 
   .ba-header {
+    align-items: center;
     min-height: 36px;
     margin-bottom: 12px;
     gap: 14px;
   }
 
   .ba-header-text {
-    gap: 14px;
+    gap: 2px;
   }
 
   .ba-title {
     gap: 8px;
     color: var(--ba-text);
     font-size: 18px;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: -0.01em;
 
     .anticon {
@@ -52,7 +53,7 @@
       padding: 0 12px;
       border-radius: var(--ba-radius-md);
       font-size: 12px;
-      font-weight: 550;
+      font-weight: 600;
     }
   }
 
@@ -75,7 +76,7 @@
     border-color: var(--ba-border);
     color: var(--ba-text);
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .ba-rail-group {
@@ -118,7 +119,7 @@
     &.active {
       color: var(--ba-text);
       background: var(--ba-surface);
-      box-shadow: inset 2px 0 0 var(--primary-color, #ff5a24);
+      box-shadow: inset 2px 0 0 var(--qd-accent);
     }
   }
 
@@ -136,13 +137,13 @@
 
     strong {
       font-size: 12px;
-      font-weight: 650;
+      font-weight: 600;
     }
 
     small {
       gap: 5px;
       color: var(--ba-text-muted);
-      font-size: 10px;
+      font-size: 11px;
     }
 
     i {
@@ -182,7 +183,7 @@
     gap: 7px;
     color: var(--ba-text);
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .crypto-card-title-icon {
@@ -240,7 +241,7 @@
   .crypto-item-name {
     color: var(--ba-text);
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .crypto-item-alias {
@@ -251,13 +252,13 @@
   .crypto-item-line {
     margin-top: 4px;
     color: var(--ba-text-muted);
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .crypto-item-time,
   .crypto-item-attribute-label {
     color: var(--ba-text-muted);
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .crypto-item-attributes {
@@ -269,7 +270,7 @@
   .bp-badge-row .ant-tag {
     padding: 0 6px;
     border-radius: var(--ba-radius-sm);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 18px;
   }
@@ -331,7 +332,7 @@
   .bp-status-name {
     color: var(--ba-text);
     font-size: 17px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .bp-status-line {
@@ -397,13 +398,13 @@
     }
 
     &.accent {
-      border-color: color-mix(in srgb, var(--primary-color, #ff5a24) 34%, var(--ba-border));
+      border-color: color-mix(in srgb, var(--qd-accent) 34%, var(--ba-border));
     }
   }
 
   .metric-label {
     color: var(--ba-text-muted);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
@@ -414,13 +415,13 @@
     margin-top: 6px;
     color: var(--ba-text);
     font-size: 17px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .metric-sub {
     margin-top: 3px;
     color: var(--ba-text-muted);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.4;
   }
 
@@ -483,17 +484,6 @@
 }
 
 .broker-accounts.theme-dark {
-  --ba-page: #090909;
-  --ba-surface: #111111;
-  --ba-surface-muted: #0d0d0d;
-  --ba-surface-hover: #181818;
-  --ba-border: rgba(255, 255, 255, 0.1);
-  --ba-border-strong: rgba(255, 255, 255, 0.17);
-  --ba-text: rgba(255, 255, 255, 0.9);
-  --ba-text-secondary: rgba(255, 255, 255, 0.62);
-  --ba-text-muted: rgba(255, 255, 255, 0.4);
-  --ba-success: #55b985;
-
   .ba-header-actions > .ant-btn:not(.ant-btn-primary):not([disabled]) {
     background: var(--ba-surface);
     border-color: var(--ba-border-strong);
@@ -527,7 +517,7 @@
     &.active {
       color: var(--ba-text) !important;
       background: var(--ba-surface-hover) !important;
-      box-shadow: inset 2px 0 0 var(--primary-color, #ff5a24) !important;
+      box-shadow: inset 2px 0 0 var(--qd-accent) !important;
     }
   }
 

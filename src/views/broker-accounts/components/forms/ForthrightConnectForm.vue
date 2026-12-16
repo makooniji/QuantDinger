@@ -29,10 +29,10 @@ export default {
 }
 </script>
 <style scoped>
-.connection-hint { color: var(--text-secondary, #8c8c8c); line-height: 1.6; margin: 0 0 20px; }
+.connection-hint { color: var(--qd-text-secondary); line-height: 1.6; margin: 0 0 20px; }
 .forthright-form ::v-deep .ant-radio-group {
   display: inline-flex;
-  border-radius: 6px;
+  border-radius: var(--qd-radius-md);
   isolation: isolate;
 }
 .forthright-form ::v-deep .ant-radio-button-wrapper {

@@ -98,20 +98,19 @@ export default {
 }
 </script>
 <style scoped>
-.forthright-unlock { --unlock-border: #e8e8e8; --unlock-muted: #707070; --unlock-text: #262626; color: var(--unlock-text); margin: 20px 0; padding: 18px 20px; border: 1px solid var(--unlock-border); border-radius: 10px; background: transparent; }
-.forthright-unlock.is-dark { --unlock-border: #303030; --unlock-muted: #999; --unlock-text: rgba(255, 255, 255, .9); }
+.forthright-unlock { --unlock-border: var(--qd-border); --unlock-muted: var(--qd-text-secondary); --unlock-text: var(--qd-text); color: var(--unlock-text); margin: 20px 0; padding: 18px 20px; border: 1px solid var(--unlock-border); border-radius: var(--qd-radius); background: transparent; }
 .unlock-summary { display: flex; align-items: center; gap: 12px; }
-.unlock-icon { font-size: 22px; color: var(--primary-color, #3157ff); }
-.is-unlocked .unlock-icon { color: #52a66c; }
+.unlock-icon { font-size: 22px; color: var(--qd-accent); }
+.is-unlocked .unlock-icon { color: var(--qd-gain); }
 .unlock-copy { flex: 1; min-width: 0; }
 .unlock-copy strong { color: var(--unlock-text); font-size: 14px; font-weight: 600; }
 .unlock-copy p { margin: 5px 0 0; color: var(--unlock-muted); font-size: 12px; line-height: 1.6; }
 .unlock-controls { margin: 18px 0 0 34px; max-width: 420px; }
 .unlock-controls label { display: block; margin-bottom: 8px; font-size: 12px; color: var(--unlock-muted); }
 .unlock-entry { display: flex; gap: 10px; }
-.unlock-entry input { flex: 1; min-width: 0; height: 38px; border-radius: 6px; letter-spacing: 2px; }
-.unlock-entry button { height: 38px; border-radius: 6px; }
-.unlock-error { margin: 12px 0 0 34px; color: #d95d5d; font-size: 12px; line-height: 1.6; }
+.unlock-entry input { flex: 1; min-width: 0; height: 38px; border-radius: var(--qd-radius-md); letter-spacing: 2px; }
+.unlock-entry button { height: 38px; border-radius: var(--qd-radius-md); }
+.unlock-error { margin: 12px 0 0 34px; color: var(--qd-loss); font-size: 12px; line-height: 1.6; }
 @media (max-width: 600px) {
   .forthright-unlock { padding: 14px; }
   .unlock-summary { flex-wrap: wrap; }

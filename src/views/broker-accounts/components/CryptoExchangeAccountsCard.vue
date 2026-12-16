@@ -32,8 +32,8 @@
           :class="{ 'is-requested': Number(item.id) === preferredCredentialId }"
         >
           <div class="crypto-item-top">
-            <div class="crypto-item-icon" :style="{ background: iconBg(item.exchange_id) }">
-              {{ exchangeInitial(item.exchange_id) }}
+            <div class="crypto-item-icon">
+              <ProviderLogo :provider="item.exchange_id || ''" :size="22" />
             </div>
             <div class="crypto-item-meta">
               <div class="crypto-item-name">
@@ -69,6 +69,7 @@
               <a-icon type="edit" /> {{ $t('brokerAccounts.cryptoSection.editName') }}
             </a-button>
             <a-popconfirm
+              overlay-class-name="qd-ui"
               :title="$t('brokerAccounts.cryptoSection.confirmDelete', { name: item.name || exchangeDisplayName(item.exchange_id) })"
               :ok-text="$t('brokerAccounts.confirm')"
               :cancel-text="$t('brokerAccounts.cancel')"
@@ -211,6 +212,7 @@
 import { listExchangeCredentials, deleteExchangeCredential } from '@/api/credentials'
 import { getAccountSnapshot } from '@/api/strategy'
 import ExchangeAccountModal from '@/components/ExchangeAccountModal/ExchangeAccountModal.vue'
+import ProviderLogo from '@/components/ProviderLogo/ProviderLogo.vue'
 import RenameCredentialModal from '@/components/RenameCredentialModal/RenameCredentialModal.vue'
 import { filterCryptoExchangeCredentials, getExchangeDisplayName } from '@/utils/exchangeCredential'
 import {
@@ -241,18 +243,9 @@ const DISPLAY_NAMES = {
   htx: 'HTX'
 }
 
-const ICON_COLORS = {
-  binance: '#F0B90B',
-  okx: '#000',
-  bitget: '#00D1FF',
-  bybit: '#F7A600',
-  gate: '#17E1A4',
-  htx: '#1B2C3B'
-}
-
 export default {
   name: 'CryptoExchangeAccountsCard',
-  components: { ExchangeAccountModal, RenameCredentialModal },
+  components: { ExchangeAccountModal, ProviderLogo, RenameCredentialModal },
   props: {
     preferredCredentialId: { type: Number, default: 0 },
     isDarkTheme: { type: Boolean, default: false },
@@ -331,7 +324,7 @@ export default {
     },
     snapshotModalWrapClass () {
       const base = 'exchange-account-snapshot-modal'
-      return this.isDarkTheme ? `${base} ${base}--dark` : base
+      return this.isDarkTheme ? `${base} ${base}--dark qd-ui` : `${base} qd-ui`
     },
     positionColumns () {
       return [
@@ -403,13 +396,6 @@ export default {
     },
     credentialScopeKey (item) {
       return getCredentialScopeKey(item)
-    },
-    exchangeInitial (id) {
-      const name = this.exchangeDisplayName(id)
-      return name.charAt(0).toUpperCase()
-    },
-    iconBg (id) {
-      return ICON_COLORS[id] || 'var(--primary-color, #1890ff)'
     },
     formatTime (raw) {
       if (raw === null || raw === undefined || raw === '') return ''
@@ -580,27 +566,26 @@ export default {
 
 <style lang="less" scoped>
 .crypto-card {
-  background: #fff;
-  border-radius: 12px;
+  background: var(--qd-surface);
+  border-radius: var(--qd-radius);
   padding: 18px 20px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: none;
   margin-bottom: 16px;
 }
 .crypto-card.theme-dark {
-  background: #111;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 
   ::v-deep .ant-btn:not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link) {
-    background: #181818;
-    border-color: #3a3a3a;
-    color: rgba(255, 255, 255, 0.76);
+    background: var(--qd-surface-subtle);
+    border-color: var(--qd-border);
+    color: var(--qd-text);
   }
 
   ::v-deep .ant-btn:not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link):hover,
   ::v-deep .ant-btn:not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link):focus {
-    border-color: var(--primary-color, #1890ff);
-    color: var(--primary-color, #1890ff);
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, #181818);
+    border-color: var(--qd-accent);
+    color: var(--qd-accent);
+    background: var(--qd-tint);
   }
 }
 .crypto-card-header {
@@ -612,23 +597,19 @@ export default {
 }
 .crypto-card-title {
   font-size: 16px;
-  font-weight: 700;
-  color: #1f1f1f;
+  font-weight: 600;
+  color: var(--qd-text);
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.crypto-card-title-icon { color: var(--primary-color, #1890ff); font-size: 18px; }
+.crypto-card-title-icon { color: var(--qd-accent); font-size: 18px; }
 .crypto-card-subtitle {
   margin-top: 4px;
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   max-width: 600px;
   line-height: 1.55;
-}
-.crypto-card.theme-dark {
-  .crypto-card-title { color: rgba(255, 255, 255, 0.92); }
-  .crypto-card-subtitle { color: rgba(255, 255, 255, 0.55); }
 }
 .crypto-card-actions {
   display: flex;
@@ -640,40 +621,31 @@ export default {
 .crypto-empty {
   text-align: center;
   padding: 32px 16px;
-  color: #8c8c8c;
-  i { font-size: 28px; color: #d9d9d9; display: block; margin-bottom: 10px; }
-}
-.crypto-card.theme-dark .crypto-empty {
-  color: rgba(255, 255, 255, 0.5);
-  i { color: rgba(255, 255, 255, 0.25); }
+  color: var(--qd-text-muted);
+  i { font-size: 28px; color: var(--qd-text-muted); display: block; margin-bottom: 10px; }
 }
 .crypto-empty-text { font-size: 13px; margin-bottom: 6px; }
-.crypto-empty-hint { font-size: 12px; color: #a0a8b5; }
-.crypto-card.theme-dark .crypto-empty-hint { color: rgba(255, 255, 255, 0.38); }
+.crypto-empty-hint { font-size: 12px; color: var(--qd-text-muted); }
 .crypto-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 12px;
 }
-.crypto-item.is-requested { box-shadow: inset 3px 0 var(--primary-color, #1890ff); }
+.crypto-item.is-requested { box-shadow: inset 3px 0 var(--qd-accent); }
 .crypto-item {
   display: flex;
   flex-direction: column;
   gap: 0;
   padding: 14px 16px;
-  border: 1px solid #eef0f3;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #ffffff 0%, #fafbfd 100%);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface);
   transition: border-color 0.2s, box-shadow 0.2s;
   min-width: 0;
 }
 .crypto-item:hover {
-  border-color: rgba(24, 144, 255, 0.35);
-  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.08);
-}
-.crypto-card.theme-dark .crypto-item {
-  background: #181818;
-  border-color: #303030;
+  border-color: var(--qd-outline);
+  box-shadow: none;
 }
 .crypto-item-top {
   display: flex;
@@ -685,10 +657,9 @@ export default {
   flex: 0 0 38px;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
-  color: #fff;
-  font-weight: 700;
-  font-size: 16px;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -700,29 +671,26 @@ export default {
 .crypto-item-name {
   font-size: 13px;
   font-weight: 600;
-  color: #1f1f1f;
+  color: var(--qd-text);
   line-height: 1.45;
   word-break: break-word;
 }
-.crypto-card.theme-dark .crypto-item-name { color: rgba(255, 255, 255, 0.92); }
-.crypto-item-sep { color: #bfbfbf; margin: 0 2px; }
-.crypto-item-alias { color: #595959; font-weight: 500; }
-.crypto-card.theme-dark .crypto-item-alias { color: rgba(255, 255, 255, 0.7); }
+.crypto-item-sep { color: var(--qd-text-muted); margin: 0 2px; }
+.crypto-item-alias { color: var(--qd-text-secondary); font-weight: 500; }
 .crypto-item-line {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   font-size: 11px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
 }
 .crypto-item-hint {
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   word-break: break-all;
 }
-.crypto-item-time { color: #bfbfbf; font-size: 11px; }
-.crypto-card.theme-dark .crypto-item-time { color: rgba(255, 255, 255, 0.4); }
+.crypto-item-time { color: var(--qd-text-muted); font-size: 11px; }
 .crypto-item-attributes {
   display: flex;
   flex-wrap: wrap;
@@ -736,7 +704,7 @@ export default {
   min-width: 0;
 }
 .crypto-item-attribute-label {
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -749,47 +717,24 @@ export default {
   line-height: 20px;
 }
 .credential-tag--live {
-  border-color: #b7eb8f;
-  background: #f6ffed;
-  color: #389e0d;
+  border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+  background: var(--qd-surface-subtle);
+  color: var(--qd-gain);
 }
 .credential-tag--demo {
-  border-color: #ffd591;
-  background: #fff7e6;
-  color: #d46b08;
+  border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+  background: var(--qd-surface-hover);
+  color: var(--qd-warning);
 }
 .credential-tag--testnet {
-  border-color: #91d5ff;
-  background: #e6f7ff;
-  color: #096dd9;
+  border-color: var(--qd-accent);
+  background: var(--qd-surface-hover);
+  color: var(--qd-accent);
 }
 .credential-tag--scope {
-  border-color: #d9d9d9;
-  background: #fafafa;
-  color: #434343;
-}
-.crypto-card.theme-dark {
-  .crypto-item-attribute-label { color: rgba(255, 255, 255, 0.48); }
-  .credential-tag--live {
-    border-color: rgba(82, 196, 26, 0.45);
-    background: rgba(82, 196, 26, 0.13);
-    color: #95de64;
-  }
-  .credential-tag--demo {
-    border-color: rgba(250, 173, 20, 0.45);
-    background: rgba(250, 173, 20, 0.13);
-    color: #ffc53d;
-  }
-  .credential-tag--testnet {
-    border-color: rgba(24, 144, 255, 0.45);
-    background: rgba(24, 144, 255, 0.14);
-    color: #69c0ff;
-  }
-  .credential-tag--scope {
-    border-color: #434343;
-    background: #242424;
-    color: rgba(255, 255, 255, 0.78);
-  }
+  border-color: var(--qd-border);
+  background: var(--qd-surface-subtle);
+  color: var(--qd-text-secondary);
 }
 .crypto-item-footer {
   display: flex;
@@ -797,35 +742,22 @@ export default {
   gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--qd-border);
 }
 .crypto-card.theme-dark .crypto-item-footer {
-  border-top-color: #303030;
+  border-top-color: var(--qd-border);
 }
 .crypto-view-account-btn {
-  border-color: var(--primary-color, #1677ff);
-  background: color-mix(in srgb, var(--primary-color, #1677ff) 10%, #ffffff);
-  color: var(--primary-color-active, #0958d9);
+  border-color: var(--qd-accent);
+  background: var(--qd-tint);
+  color: var(--primary-color-active);
   font-weight: 600;
 }
 .crypto-view-account-btn:hover,
 .crypto-view-account-btn:focus {
-  border-color: var(--primary-color-active, #0958d9);
-  background: var(--primary-color, #1677ff);
-  color: #fff;
-}
-.crypto-card.theme-dark {
-  .crypto-view-account-btn {
-    border-color: color-mix(in srgb, var(--primary-color, #1890ff) 55%, transparent);
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 16%, transparent);
-    color: var(--primary-color-hover, #9ecbff);
-  }
-  .crypto-view-account-btn:hover,
-  .crypto-view-account-btn:focus {
-    border-color: var(--primary-color, #1890ff);
-    background: var(--primary-color-active, #1f6feb);
-    color: #fff;
-  }
+  border-color: var(--primary-color-active);
+  background: var(--qd-accent);
+  color: var(--qd-on-primary);
 }
 .snapshot-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 150px; }
 .snapshot-modal-hint { margin-bottom: 10px; }
@@ -837,7 +769,7 @@ export default {
 }
 .snapshot-fetched-at {
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   margin-bottom: 8px;
 }
 .snapshot-tabs {
@@ -874,124 +806,124 @@ export default {
   .ant-modal-content,
   .ant-modal-header,
   .ant-modal-body {
-    background: #1f1f1f;
-    color: rgba(255, 255, 255, 0.86);
+    background: var(--qd-surface-hover);
+    color: var(--qd-text);
   }
 
   .ant-modal-header {
-    border-bottom-color: #303030;
+    border-bottom-color: var(--qd-border);
   }
 
   .ant-modal-title {
-    color: rgba(255, 255, 255, 0.92);
+    color: var(--qd-text);
   }
 
   .ant-modal-close {
-    color: rgba(255, 255, 255, 0.56);
+    color: var(--qd-text-secondary);
 
     &:hover {
-      color: rgba(255, 255, 255, 0.86);
+      color: var(--qd-text);
     }
   }
 
   .snapshot-fetched-at {
-    color: rgba(255, 255, 255, 0.56);
+    color: var(--qd-text-secondary);
   }
 
   .ant-alert-info {
-    background: #102437;
-    border-color: #164a72;
+    background: var(--qd-tint);
+    border-color: var(--qd-accent);
   }
 
   .ant-alert-warning {
-    background: rgba(250, 173, 20, 0.12);
-    border-color: rgba(250, 173, 20, 0.38);
+    background: var(--qd-warning-soft);
+    border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
   }
 
   .ant-alert-error {
-    background: rgba(255, 77, 79, 0.12);
-    border-color: rgba(255, 77, 79, 0.38);
+    background: var(--qd-loss-soft);
+    border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
   }
 
   .ant-alert-message,
   .ant-alert-description {
-    color: rgba(255, 255, 255, 0.86);
+    color: var(--qd-text);
   }
 
   .ant-tabs-bar {
-    border-bottom-color: #3a3a3a;
+    border-bottom-color: var(--qd-border);
   }
 
   .ant-tabs-nav .ant-tabs-tab {
-    color: rgba(255, 255, 255, 0.58);
+    color: var(--qd-text-secondary);
 
     &:hover {
-      color: #69c0ff;
+      color: var(--qd-accent);
     }
   }
 
   .ant-tabs-nav .ant-tabs-tab-active {
-    color: var(--primary-color-hover, #40a9ff);
+    color: var(--qd-accent);
   }
 
   .ant-tabs-ink-bar {
-    background: var(--primary-color, #1890ff);
+    background: var(--qd-accent);
   }
 
   .ant-table,
   .ant-table-content,
   .ant-table-body,
   .ant-table-placeholder {
-    background: #1f1f1f;
-    color: rgba(255, 255, 255, 0.82);
+    background: var(--qd-surface-hover);
+    color: var(--qd-text);
   }
 
   .ant-table-thead > tr > th {
-    background: #141414;
-    color: rgba(255, 255, 255, 0.78);
-    border-bottom-color: #3a3a3a;
+    background: var(--qd-surface-subtle);
+    color: var(--qd-text);
+    border-bottom-color: var(--qd-border);
   }
 
   .ant-table-tbody > tr > td {
-    background: #1f1f1f;
-    color: rgba(255, 255, 255, 0.84);
-    border-bottom-color: #3a3a3a;
+    background: var(--qd-surface-hover);
+    color: var(--qd-text);
+    border-bottom-color: var(--qd-border);
   }
 
   .ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td,
   .ant-table-tbody > tr.ant-table-row-hover > td,
   .ant-table-tbody > tr.ant-table-row-selected > td {
-    background: #262626 !important;
-    color: rgba(255, 255, 255, 0.92);
+    background: var(--qd-surface-hover) !important;
+    color: var(--qd-text);
   }
 
   .ant-table-placeholder {
-    border-top-color: #3a3a3a;
-    border-bottom-color: #3a3a3a;
+    border-top-color: var(--qd-border);
+    border-bottom-color: var(--qd-border);
   }
 
   .ant-empty-description {
-    color: rgba(255, 255, 255, 0.56);
+    color: var(--qd-text-secondary);
   }
 
   .ant-pagination,
   .ant-pagination-item a,
   .ant-pagination-jump-prev,
   .ant-pagination-jump-next {
-    color: rgba(255, 255, 255, 0.68);
+    color: var(--qd-text-secondary);
   }
 
   .ant-pagination-item,
   .ant-pagination-prev .ant-pagination-item-link,
   .ant-pagination-next .ant-pagination-item-link,
   .ant-pagination-options .ant-select-selection {
-    border-color: #3a3a3a;
-    background: #1f1f1f;
-    color: rgba(255, 255, 255, 0.78);
+    border-color: var(--qd-border);
+    background: var(--qd-surface-hover);
+    color: var(--qd-text);
   }
 
   .ant-pagination-item-active {
-    border-color: var(--primary-color, #1890ff);
+    border-color: var(--qd-accent);
   }
 }
 </style>

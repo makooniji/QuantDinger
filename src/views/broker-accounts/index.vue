@@ -1,5 +1,5 @@
 <template>
-  <div class="broker-accounts qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }">
+  <div class="broker-accounts qd-ui qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }">
     <div class="ba-header qd-page-heading">
       <div class="ba-header-text qd-page-heading__copy">
         <div class="ba-title qd-page-heading__title">
@@ -474,7 +474,7 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #f7f9fc;
+  background: var(--qd-surface-subtle);
 }
 
 .ba-header {
@@ -497,8 +497,8 @@ export default {
 .ba-title {
   flex: 0 0 auto;
   font-size: 20px;
-  font-weight: 750;
-  color: #182338;
+  font-weight: 600;
+  color: var(--qd-accent);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -506,7 +506,7 @@ export default {
 
   .anticon {
     font-size: 19px;
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
   }
 }
 
@@ -515,7 +515,7 @@ export default {
   overflow: hidden;
   font-size: 12px;
   line-height: 1.45;
-  color: #64748b;
+  color: var(--qd-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -532,18 +532,18 @@ export default {
   flex: 1 1 auto;
   display: grid;
   grid-template-columns: 294px minmax(0, 1fr);
-  background: #fff;
-  border: 1px solid #e5eaf1;
-  border-radius: 14px;
-  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.055);
+  background: var(--qd-surface);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  box-shadow: none;
   overflow: hidden;
 }
 
 .ba-rail {
   min-height: 0;
   overflow-y: auto;
-  border-right: 1px solid #e9edf3;
-  background: #fbfcfe;
+  border-right: 1px solid var(--qd-border);
+  background: var(--qd-surface-subtle);
   scrollbar-width: thin;
 }
 
@@ -553,10 +553,10 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e9edf3;
-  color: #253147;
+  border-bottom: 1px solid var(--qd-border);
+  color: var(--qd-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ba-rail-group {
@@ -566,7 +566,7 @@ export default {
 .ba-rail-group--crypto {
   margin-top: 6px;
   padding-top: 16px;
-  border-top: 1px solid #e9edf3;
+  border-top: 1px solid var(--qd-border);
 }
 
 .ba-rail-label {
@@ -575,12 +575,12 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #7b8799;
+  color: var(--qd-text-muted);
   font-size: 12px;
   font-weight: 600;
 
   strong {
-    color: var(--primary-color-active, #389e0d);
+    color: var(--primary-color-active);
     font-size: 12px;
   }
 }
@@ -593,21 +593,21 @@ export default {
   align-items: center;
   gap: 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--qd-radius);
   background: transparent;
-  color: #344158;
+  color: var(--qd-text-secondary);
   text-align: left;
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 
   &:hover {
-    background: #f1f5f9;
+    background: var(--qd-surface-subtle);
   }
 
   &.active {
-    background: color-mix(in srgb, var(--primary-color, #52c41a) 10%, #fff);
-    color: var(--primary-color-active, #389e0d);
-    box-shadow: inset 3px 0 0 var(--primary-color, #52c41a);
+    background: var(--qd-tint);
+    color: var(--primary-color-active);
+    box-shadow: inset 3px 0 0 var(--qd-accent);
   }
 }
 
@@ -628,16 +628,16 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e6eaf0;
-  border-radius: 9px;
-  border-color: color-mix(in srgb, var(--brand-color, #7c8798) 26%, #e6eaf0);
-  background: color-mix(in srgb, var(--brand-color, #7c8798) 12%, #fff);
-  color: var(--brand-color, #7c8798);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  border-color: var(--qd-border-strong);
+  background: var(--qd-text-muted);
+  color: var(--brand-color);
   font-size: 17px;
 }
 
 .ba-provider-icon--broker {
-  color: #2563eb;
+  color: var(--qd-accent);
 }
 
 .ba-provider-copy {
@@ -650,7 +650,7 @@ export default {
     overflow: hidden;
     color: inherit;
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -659,7 +659,7 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #929cad;
+    color: var(--qd-text-muted);
     font-size: 11px;
   }
 
@@ -667,10 +667,10 @@ export default {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #c3cad4;
+    background: var(--qd-border-strong);
 
     &.connected {
-      background: var(--primary-color, #52c41a);
+      background: var(--qd-accent);
     }
   }
 }
@@ -680,7 +680,7 @@ export default {
   min-height: 0;
   padding: 20px 22px 24px;
   overflow-y: auto;
-  background: #fff;
+  background: var(--qd-surface);
   scrollbar-width: thin;
 }
 
@@ -700,64 +700,18 @@ export default {
 }
 
 .broker-accounts.theme-dark {
-  background: #080808;
-
-  .ba-title {
-    color: rgba(255, 255, 255, 0.93);
-  }
-
-  .ba-subtitle {
-    color: rgba(255, 255, 255, 0.48);
-  }
 
   .ba-workbench {
-    background: #111;
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+    box-shadow: none;
   }
 
   .ba-rail {
-    background: #0d0d0d;
-    border-right-color: rgba(255, 255, 255, 0.1);
+    border-right-color: var(--qd-border);
   }
 
   .ba-rail-heading,
   .ba-rail-group--crypto {
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .ba-rail-heading {
-    color: rgba(255, 255, 255, 0.86);
-  }
-
-  .ba-rail-label {
-    color: rgba(255, 255, 255, 0.42);
-  }
-
-  .ba-provider-row {
-    color: rgba(255, 255, 255, 0.72);
-
-    &:hover {
-      background: #181818;
-    }
-
-    &.active {
-      background: color-mix(in srgb, var(--primary-color, #52c41a) 13%, #111);
-      color: var(--primary-color, #73d13d);
-    }
-  }
-
-  .ba-provider-icon {
-    background: #181818;
-    border-color: rgba(255, 255, 255, 0.12);
-  }
-
-  .ba-provider-copy small {
-    color: rgba(255, 255, 255, 0.4);
-  }
-
-  .ba-detail {
-    background: #111;
+    border-color: var(--qd-border);
   }
 }
 
@@ -821,7 +775,7 @@ export default {
   .ba-rail {
     max-height: 360px;
     border-right: 0;
-    border-bottom: 1px solid #e9edf3;
+    border-bottom: 1px solid var(--qd-border);
   }
 
   .ba-detail {

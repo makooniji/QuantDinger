@@ -251,13 +251,12 @@ export default {
   > label {
     flex: 0 0 auto;
     margin: 0;
-    color: #475569;
+    color: var(--qd-text-secondary);
     font-weight: 500;
     line-height: 32px;
   }
   .ant-select { flex: 1; min-width: 220px; max-width: 560px; }
 }
-.theme-dark .bp-account-selector > label { color: rgba(255, 255, 255, 0.72); }
 .broker-panel {
   display: flex;
   flex-direction: column;
@@ -271,19 +270,17 @@ export default {
   gap: 16px;
   padding: 4px 0 20px;
   border: 0;
-  border-bottom: 1px solid #e8edf3;
+  border-bottom: 1px solid var(--qd-border);
   border-radius: 0;
   background: transparent;
   &.is-connected {
-    border-bottom-color: #e8edf3;
+    border-bottom-color: var(--qd-border);
     background: transparent;
   }
 }
 .theme-dark .bp-status-card {
   background: transparent;
-  border-color: #30343a;
   &.is-connected {
-    border-color: #30343a;
     background: transparent;
   }
 }
@@ -296,8 +293,8 @@ export default {
 .bp-status-icon {
   width: 54px;
   height: 54px;
-  border-radius: 14px;
-  background: rgba(24, 144, 255, 0.08);
+  border-radius: var(--qd-radius);
+  background: var(--qd-tint);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,24 +307,22 @@ export default {
 }
 .bp-status-name {
   font-size: 21px;
-  font-weight: 750;
-  color: #1f1f1f;
+  font-weight: 600;
+  color: var(--qd-text);
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.theme-dark .bp-status-name { color: rgba(255, 255, 255, 0.92); }
 .bp-status-line {
   margin-top: 6px;
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #595959;
+  color: var(--qd-text-secondary);
 }
-.theme-dark .bp-status-line { color: rgba(255, 255, 255, 0.65); }
 .bp-status-text { font-weight: 500; }
-.bp-status-account { color: var(--primary-color, #1890ff); font-variant-numeric: tabular-nums; }
+.bp-status-account { color: var(--qd-accent); font-variant-numeric: tabular-nums; }
 .bp-badge-row {
   margin-top: 10px;
   display: flex;
@@ -342,15 +337,15 @@ export default {
   flex-shrink: 0;
 }
 .bp-inner-tabs {
-  ::v-deep .ant-tabs-bar { border-bottom-color: #ececec; }
-  ::v-deep .ant-tabs-ink-bar { background: var(--primary-color, #1677ff); }
+  ::v-deep .ant-tabs-bar { border-bottom-color: var(--qd-border); }
+  ::v-deep .ant-tabs-ink-bar { background: var(--qd-accent); }
   ::v-deep .ant-tabs-tab {
-    color: #475569 !important;
+    color: var(--qd-text-secondary) !important;
     background: transparent !important;
   }
   ::v-deep .ant-tabs-tab-active,
   ::v-deep .ant-tabs-tab:hover {
-    color: var(--primary-color-active, #0958d9) !important;
+    color: var(--primary-color-active) !important;
     background: transparent !important;
   }
   ::v-deep .ant-tabs-tab-active span,
@@ -358,25 +353,25 @@ export default {
     color: inherit;
   }
 }
-.theme-dark .bp-inner-tabs ::v-deep .ant-tabs-bar { border-bottom-color: #303030; }
-.theme-dark .bp-inner-tabs ::v-deep .ant-tabs-ink-bar { background: var(--primary-color, #1890ff); }
+.theme-dark .bp-inner-tabs ::v-deep .ant-tabs-bar { border-bottom-color: var(--qd-border); }
+.theme-dark .bp-inner-tabs ::v-deep .ant-tabs-ink-bar { background: var(--qd-accent); }
 .theme-dark .bp-inner-tabs ::v-deep .ant-tabs-tab {
   background: transparent !important;
-  color: rgba(255, 255, 255, 0.58) !important;
+  color: var(--qd-text-secondary) !important;
 }
 .theme-dark .bp-inner-tabs ::v-deep .ant-tabs-tab span {
   color: inherit;
 }
 .theme-dark .bp-inner-tabs ::v-deep .ant-tabs-tab:hover {
   background: transparent !important;
-  color: var(--primary-color, #1890ff) !important;
+  color: var(--qd-accent) !important;
 }
 .theme-dark .bp-inner-tabs ::v-deep .ant-tabs-tab-active {
   background: transparent !important;
-  color: var(--primary-color, #1890ff) !important;
+  color: var(--qd-accent) !important;
 }
 .theme-dark .bp-inner-tabs ::v-deep .ant-tabs-tab-disabled {
-  color: rgba(255, 255, 255, 0.25) !important;
+  color: var(--qd-text-muted) !important;
 }
 .bp-form-wrapper {
   padding: 8px 4px 16px;
@@ -387,35 +382,26 @@ export default {
 .bp-form-helper {
   font-size: 12px;
   line-height: 1.6;
-  color: #8c8c8c;
-  background: rgba(24, 144, 255, 0.04);
-  border: 1px dashed rgba(24, 144, 255, 0.2);
-  border-radius: 8px;
+  color: var(--qd-text-muted);
+  background: var(--qd-tint);
+  border: 1px dashed var(--qd-outline);
+  border-radius: var(--qd-radius-md);
   padding: 10px 12px;
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  i { color: var(--primary-color, #1890ff); margin-top: 2px; }
-  a { color: var(--primary-color, #1890ff); }
-}
-.theme-dark .bp-form-helper {
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 8%, transparent);
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 30%, transparent);
-  color: rgba(255, 255, 255, 0.55);
-  a { color: var(--primary-color, #1890ff); }
+  i { color: var(--qd-accent); margin-top: 2px; }
+  a { color: var(--qd-accent); }
 }
 .theme-dark .bp-form-wrapper {
-  ::v-deep .broker-form .ant-form-item-label > label {
-    color: rgba(255, 255, 255, 0.62);
-  }
 
   ::v-deep .broker-form .ant-input,
   ::v-deep .broker-form .ant-input-password,
   ::v-deep .broker-form textarea.ant-input,
   ::v-deep .broker-form .ant-select-selection {
-    background: #141414 !important;
-    border-color: #303030 !important;
-    color: rgba(255, 255, 255, 0.86) !important;
+    background: var(--qd-surface-subtle) !important;
+    border-color: var(--qd-border) !important;
+    color: var(--qd-text) !important;
   }
 
   ::v-deep .broker-form .ant-input-password .ant-input {
@@ -424,20 +410,11 @@ export default {
   }
 
   ::v-deep .broker-form .ant-input::placeholder {
-    color: rgba(255, 255, 255, 0.28);
+    color: var(--qd-text-muted);
   }
 
   ::v-deep .broker-form .ant-select-arrow,
   ::v-deep .broker-form .ant-select-selection-selected-value,
-  ::v-deep .broker-form .ant-radio-button-wrapper {
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  ::v-deep .broker-form .ant-radio-button-wrapper {
-    background: #141414;
-    border-color: #303030;
-  }
-
   ::v-deep .broker-form.forthright-form .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
     background: var(--primary-color, #1890ff);
     border-color: var(--primary-color, #1890ff);
@@ -445,7 +422,7 @@ export default {
   }
 
   ::v-deep .broker-form .ant-input-password-icon {
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--qd-text-secondary);
   }
 }
 .bp-cloud-alert { margin-bottom: 0; }

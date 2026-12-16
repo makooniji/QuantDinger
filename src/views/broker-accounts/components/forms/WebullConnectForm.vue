@@ -74,7 +74,7 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.broker-form { ::v-deep .ant-form-item-label > label { font-size: 12px; color: #595959; } }
+.broker-form { ::v-deep .ant-form-item-label > label { font-size: 12px; color: var(--qd-text-secondary); } }
 .form-actions { display: flex; justify-content: flex-end; }
 .square-radio-group ::v-deep .ant-radio-button-wrapper { border-radius: 0 !important; }
 </style>

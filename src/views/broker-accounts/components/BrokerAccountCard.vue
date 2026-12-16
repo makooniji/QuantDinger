@@ -137,65 +137,28 @@ export default {
 }
 .metric-card {
   padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid #eef0f3;
-  background: linear-gradient(165deg, #ffffff 0%, #f9fbff 100%);
-  &.accent { border-color: rgba(24, 144, 255, 0.25); background: linear-gradient(165deg, rgba(24, 144, 255, 0.04) 0%, #fff 100%); }
-  &.positive { border-color: rgba(82, 196, 26, 0.3); }
-  &.negative { border-color: rgba(245, 34, 45, 0.3); }
+  border-radius: var(--qd-radius);
+  border: 1px solid var(--qd-border);
+  background: var(--qd-surface);
 }
-.metric-label { font-size: 11px; color: #8c8c8c; text-transform: uppercase; letter-spacing: 0.3px; }
+.metric-label { font-size: 11px; color: var(--qd-text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
 .metric-help { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 4px 0; margin: -4px 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.metric-help:focus-visible { outline: 2px solid var(--primary-color, #1890ff); outline-offset: 2px; border-radius: 4px; }
+.metric-help:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; border-radius: var(--qd-radius-sm); }
 .metric-value {
   margin-top: 8px;
   font-size: 20px;
-  font-weight: 700;
-  color: #1f1f1f;
+  font-weight: 600;
+  color: var(--qd-text);
   font-variant-numeric: tabular-nums;
 }
-.metric-card.positive .metric-value { color: #389e0d; }
-.metric-card.negative .metric-value { color: #cf1322; }
-.metric-card.accent .metric-value { color: var(--primary-color, #1890ff); }
-.metric-sub { margin-top: 4px; font-size: 11px; color: #8c8c8c; }
-.account-grid.theme-dark {
-  .metric-card {
-    background: #181818;
-    border-color: #303030;
-
-    &.accent {
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, #181818);
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 45%, transparent);
-    }
-
-    &.positive {
-      background: color-mix(in srgb, #52c41a 9%, #181818);
-      border-color: rgba(82, 196, 26, 0.35);
-    }
-
-    &.negative {
-      background: color-mix(in srgb, #f5222d 9%, #181818);
-      border-color: rgba(245, 34, 45, 0.35);
-    }
-  }
-
-  .metric-label,
-  .metric-sub {
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .metric-value {
-    color: rgba(255, 255, 255, 0.9);
-  }
-}
+.metric-card.positive .metric-value { color: var(--qd-gain); }
+.metric-card.negative .metric-value { color: var(--qd-loss); }
+.metric-sub { margin-top: 4px; font-size: 11px; color: var(--qd-text-muted); }
 .bp-empty {
   padding: 32px;
   text-align: center;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   font-size: 13px;
   i { font-size: 22px; display: block; margin-bottom: 8px; }
-}
-.bp-empty.theme-dark {
-  color: rgba(255, 255, 255, 0.5);
 }
 </style>
