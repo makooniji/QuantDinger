@@ -233,7 +233,13 @@
               <a-tag color="red">{{ $t('strategyCenter.positionOwnership.shortfall') }}</a-tag>
             </a-tooltip>
           </span>
-          <a-button v-else class="ownership-recheck" type="link" size="small" :disabled="ownershipLoading || !!ownershipRepairKey" @click="repairOwnership(record, 'recheck')">
+          <a-button
+            v-else
+            class="ownership-recheck"
+            type="link"
+            size="small"
+            :disabled="ownershipLoading || !!ownershipRepairKey"
+            @click="repairOwnership(record, 'recheck')">
             {{ $t('strategyCenter.positionOwnership.recheck') }}
           </a-button>
         </template>
