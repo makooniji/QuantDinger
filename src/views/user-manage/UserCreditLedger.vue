@@ -221,8 +221,8 @@ export default {
     .ledger-number { width: 18%; text-align: end; }
     .ledger-change { font-weight: 600; }
     .ledger-after span { display: none; }
-    .credit { color: var(--qd-positive); }
-    .debit { color: var(--qd-negative); }
+    .credit { color: var(--qd-gain); }
+    .debit { color: var(--qd-loss); }
     .ledger-feature { margin-inline-start: 8px; font-size: 12px; }
     .ledger-note, details { margin-top: 4px; }
     summary { cursor: pointer; width: fit-content; }

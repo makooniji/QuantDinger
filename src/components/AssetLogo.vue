@@ -48,8 +48,8 @@ export default {
   overflow: hidden;
   border-radius: 8px;
   color: var(--qd-text-muted, #8c8c8c);
-  background: var(--qd-panel, #fff);
-  box-shadow: inset 0 0 0 1px var(--qd-border-soft, #e8e8e8);
+  background: var(--qd-surface, #fff);
+  box-shadow: inset 0 0 0 1px var(--qd-border, #e8e8e8);
 
   &.has-logo { background: #fff; box-shadow: none; }
   img {

@@ -4482,7 +4482,7 @@ export default {
 .referral-settings-form { margin-top: 16px; }
 .referral-dependent-settings {
   padding-top: 14px;
-  border-top: 1px solid var(--qd-border-color);
+  border-top: 1px solid var(--qd-border);
 }
 .referral-disabled-note {
   display: flex;
