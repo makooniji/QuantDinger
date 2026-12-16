@@ -31,7 +31,7 @@ test('editor toolbar exposes one compact accessible collapse action', () => {
   assert.match(button, /<a-icon type="double-left"/)
   assert.match(collapseGroup, /code-panel-collapse/)
   assert.doesNotMatch(actionGroup, /code-panel-collapse/)
-  assert.match(indicatorIdeSource, /\.panel-title__collapse ::v-deep \.ant-btn:not\(\.ant-btn-primary\),\s*\.panel-title-actions ::v-deep \.ant-btn:not\(\.ant-btn-primary\)/)
+  assert.match(indicatorIdeSource, /\.panel-title__collapse ::v-deep \.ant-btn-sm,\s*\.panel-title-icon-actions ::v-deep \.ant-btn-sm/)
   assert.doesNotMatch(indicatorIdeSource, /code-panel-icon-toggle/)
 })
 

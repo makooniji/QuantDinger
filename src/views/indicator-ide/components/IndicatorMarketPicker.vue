@@ -5,7 +5,7 @@
     :footer="null"
     :width="860"
     :get-container="getContainer"
-    :wrap-class-name="dark ? 'ide-market-picker-wrap ide-market-picker-wrap--dark' : 'ide-market-picker-wrap'"
+    :wrap-class-name="dark ? 'qd-ui ide-market-picker-wrap ide-market-picker-wrap--dark' : 'qd-ui ide-market-picker-wrap'"
     @cancel="$emit('close')"
   >
     <div class="ide-market-picker">
@@ -112,7 +112,7 @@
             class="ide-market-picker-item"
             :class="{ 'ide-market-picker-item--strategy': isStrategyMode }"
           >
-            <div class="ide-market-picker-item__cover" :style="coverStyle(item)">
+            <div class="ide-market-picker-item__cover">
               <img v-if="item.preview_image" v-indicator-preview="item.preview_image" :alt="item.name" />
               <span v-else>{{ initials(item.name) }}</span>
             </div>
@@ -205,13 +205,6 @@
 import indicatorPreview from '@/utils/indicatorPreview'
 import request from '@/utils/request'
 import { loadEnabledMarketOptions } from '@/utils/marketModules'
-
-const COVER_GRADIENTS = [
-  'linear-gradient(135deg, #14291c 0%, #1f6b3f 100%)',
-  'linear-gradient(135deg, #1b2440 0%, #3458a8 100%)',
-  'linear-gradient(135deg, #34234f 0%, #7652a8 100%)',
-  'linear-gradient(135deg, #3b2a16 0%, #a66c24 100%)'
-]
 
 export default {
   directives: { indicatorPreview },
@@ -505,9 +498,6 @@ export default {
       if (/[一-龥]/.test(value)) return value.slice(0, 2)
       const words = value.split(/\s+/).filter(Boolean)
       return (words.length > 1 ? `${words[0][0]}${words[1][0]}` : value.slice(0, 2)).toUpperCase()
-    },
-    coverStyle (item) {
-      return { background: COVER_GRADIENTS[Number(item.id || 0) % COVER_GRADIENTS.length] }
     }
   }
 }
@@ -522,7 +512,7 @@ export default {
 
   .ant-modal-content {
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
   }
 
   .ant-modal-close {
@@ -530,7 +520,7 @@ export default {
     right: 14px;
     width: 36px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
 
     .ant-modal-close-x {
       width: 36px;
@@ -545,14 +535,14 @@ export default {
 }
 
 .ide-market-picker {
-  color: #1f2937;
+  color: var(--qd-text);
 
   &__header {
     display: flex;
     align-items: flex-end;
     gap: 24px;
     padding: 22px 72px 18px 24px;
-    border-bottom: 1px solid #edf0f3;
+    border-bottom: 1px solid var(--qd-border);
   }
 
   &__heading {
@@ -563,15 +553,15 @@ export default {
 
     h2 {
       margin: 0 0 3px;
-      color: #111827;
+      color: var(--qd-text);
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.25;
     }
 
     p {
       margin: 0;
-      color: #7b8492;
+      color: var(--qd-text-muted);
       font-size: 12px;
       line-height: 1.45;
     }
@@ -584,9 +574,9 @@ export default {
     flex: 0 0 38px;
     align-items: center;
     justify-content: center;
-    border-radius: 7px;
-    background: rgba(82, 196, 26, 0.12);
-    color: #52c41a;
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-gain-soft);
+    color: var(--qd-accent-text);
     font-size: 18px;
   }
 
@@ -610,7 +600,7 @@ export default {
   }
 
   &__sort { flex: 0 1 120px; min-width: 100px; }
-  &__toolbar .ant-select-selection--single { height: 34px; border-radius: 6px; }
+  &__toolbar .ant-select-selection--single { height: 34px; border-radius: var(--qd-radius-md); }
   &__toolbar .ant-select-selection__rendered { line-height: 32px; }
 
   &__filter-grid {
@@ -621,7 +611,7 @@ export default {
     margin-top: 12px;
 
     label { flex: 1 1 140px; min-width: 0; }
-    label > span { display: block; margin-bottom: 5px; color: #7b8492; font-size: 12px; }
+    label > span { display: block; margin-bottom: 5px; color: var(--qd-text-muted); font-size: 12px; }
     .ant-select { width: 100%; }
   }
 
@@ -632,7 +622,7 @@ export default {
     min-width: 200px;
 
     .ant-input-affix-wrapper { flex: 1; min-width: 0; }
-    .ant-input, .ant-btn { height: 34px; border-radius: 6px; }
+    .ant-input, .ant-btn { height: 34px; border-radius: var(--qd-radius-md); }
     .ant-btn { flex-shrink: 0; box-shadow: none; }
   }
 
@@ -641,7 +631,7 @@ export default {
     flex-wrap: wrap;
     justify-content: flex-end;
     padding: 14px 24px;
-    border-top: 1px solid #edf0f3;
+    border-top: 1px solid var(--qd-border);
   }
 
   &__summary {
@@ -649,23 +639,23 @@ export default {
     align-items: center;
     justify-content: space-between;
     padding: 10px 24px;
-    color: #8b93a1;
+    color: var(--qd-text-muted);
     font-size: 12px;
-    background: #fafbfc;
+    background: var(--qd-surface-subtle);
   }
 
   &__indicator-only {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #52c41a;
+    color: var(--qd-accent-text);
     font-weight: 600;
   }
 
   &__strategy-types {
     display: inline-flex;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
 
     .ant-radio-button-wrapper {
       border-radius: 0;
@@ -701,11 +691,11 @@ export default {
   align-items: center;
   min-height: 92px;
   padding: 13px 10px;
-  border-bottom: 1px solid #edf0f3;
+  border-bottom: 1px solid var(--qd-border);
   transition: background 0.16s ease;
 
   &:hover {
-    background: #f7faf7;
+    background: var(--qd-surface-subtle);
   }
 
   &--strategy {
@@ -720,10 +710,12 @@ export default {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border-radius: 7px;
-    color: #fff;
+    border-radius: var(--qd-radius-md);
+    border: 1px solid var(--qd-border);
+    background: var(--qd-tint);
+    color: var(--qd-accent-text);
     font-size: 17px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: 0.04em;
 
     img {
@@ -740,7 +732,7 @@ export default {
       display: -webkit-box;
       overflow: hidden;
       margin: 5px 0 7px;
-      color: #747e8c;
+      color: var(--qd-text-secondary);
       font-size: 12px;
       line-height: 1.45;
       -webkit-box-orient: vertical;
@@ -756,9 +748,9 @@ export default {
     h3 {
       overflow: hidden;
       margin: 0;
-      color: #202733;
+      color: var(--qd-text);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -766,7 +758,7 @@ export default {
     .ant-tag {
       margin: 0;
       flex-shrink: 0;
-      font-size: 10px;
+      font-size: 11px;
       line-height: 18px;
     }
   }
@@ -774,7 +766,7 @@ export default {
   &__meta {
     display: flex;
     gap: 14px;
-    color: #98a1ad;
+    color: var(--qd-text-muted);
     font-size: 11px;
 
     span {
@@ -784,7 +776,7 @@ export default {
     }
 
     .anticon-star {
-      color: #faad14;
+      color: var(--qd-warning);
     }
   }
 
@@ -798,9 +790,9 @@ export default {
   &__metric {
     min-width: 0;
     padding: 5px 8px;
-    border: 1px solid #e6e9e6;
-    border-radius: 5px;
-    background: #f7f9f7;
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface-subtle);
 
     span,
     strong {
@@ -811,25 +803,25 @@ export default {
     }
 
     span {
-      color: #8b93a1;
-      font-size: 10px;
+      color: var(--qd-text-muted);
+      font-size: 11px;
       line-height: 1.25;
     }
 
     strong {
       margin-top: 2px;
-      color: #2d3743;
+      color: var(--qd-text);
       font-size: 12px;
       font-variant-numeric: tabular-nums;
       line-height: 1.3;
     }
 
     strong.positive {
-      color: #389e0d;
+      color: var(--qd-gain);
     }
 
     strong.negative {
-      color: #cf3c3c;
+      color: var(--qd-loss);
     }
   }
 
@@ -840,9 +832,9 @@ export default {
     align-items: center;
     gap: 6px;
     padding: 0 10px;
-    border: 1px dashed #dfe3df;
-    border-radius: 5px;
-    color: #98a1ad;
+    border: 1px dashed var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    color: var(--qd-text-muted);
     font-size: 11px;
   }
 
@@ -854,138 +846,27 @@ export default {
 
     .ant-btn {
       height: 32px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
     }
   }
 
   &__vip-free.ant-tag {
     margin: 0;
     padding: 0 7px;
-    border-radius: 4px;
-    font-size: 10px;
+    border-radius: var(--qd-radius-sm);
+    font-size: 11px;
     font-weight: 600;
     line-height: 20px;
   }
 
   &__price {
-    color: #f59e0b;
+    color: var(--qd-warning);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     text-align: center;
 
     &.free {
-      color: #52c41a;
-    }
-  }
-}
-
-.ide-market-picker-wrap--dark {
-  .ant-modal-content,
-  .ant-modal-body {
-    background: #171817;
-  }
-
-  .ant-modal-close {
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .ide-market-picker {
-    color: rgba(255, 255, 255, 0.86);
-
-    &__header,
-    &__pagination,
-    .ide-market-picker-item {
-      border-color: #303330;
-    }
-
-    &__heading h2,
-    .ide-market-picker-item__title-row h3 {
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    &__heading p,
-    .ide-market-picker-item__body p {
-      color: rgba(255, 255, 255, 0.46);
-    }
-
-    &__summary {
-      color: rgba(255, 255, 255, 0.42);
-      background: #1d1f1d;
-    }
-
-    &__filter-grid label > span { color: rgba(255, 255, 255, 0.55); }
-
-    &__search {
-      .ant-input-affix-wrapper { background: transparent; }
-      .ant-input-clear-icon { color: rgba(255, 255, 255, 0.5); }
-      .ant-input {
-        border-color: #3b3e3b;
-        background: #202220;
-        color: rgba(255, 255, 255, 0.88);
-      }
-
-      .ant-input::placeholder {
-        color: rgba(255, 255, 255, 0.32);
-      }
-    }
-  }
-
-  .ant-select-selection,
-  .ant-pagination-item,
-  .ant-pagination-item-link {
-    background: #202220;
-    border-color: #3b3e3b;
-    color: rgba(255, 255, 255, 0.88);
-  }
-  .ant-select-arrow,
-  .ant-pagination-item a { color: rgba(255, 255, 255, 0.65); }
-  .ant-pagination-item-active { border-color: var(--primary-color, #1890ff); }
-  .ant-pagination-item-active a { color: var(--primary-color, #1890ff); }
-  .ant-select-dropdown { background: #202220; }
-  .ant-select-dropdown-menu-item { color: rgba(255, 255, 255, 0.88); }
-  .ant-select-dropdown-menu-item-active,
-  .ant-select-dropdown-menu-item-selected { background: #303330; }
-
-  .ide-market-picker-item {
-    &:hover {
-      background: rgba(82, 196, 26, 0.055);
-    }
-
-    &__meta {
-      color: rgba(255, 255, 255, 0.36);
-    }
-
-    &__metric {
-      border-color: #303330;
-      background: rgba(255, 255, 255, 0.025);
-
-      span {
-        color: rgba(255, 255, 255, 0.38);
-      }
-
-      strong {
-        color: rgba(255, 255, 255, 0.82);
-      }
-
-      strong.positive {
-        color: #52c41a;
-      }
-
-      strong.negative {
-        color: #ff6b6b;
-      }
-    }
-
-    &__no-performance {
-      border-color: #343734;
-      color: rgba(255, 255, 255, 0.34);
-      background: rgba(255, 255, 255, 0.018);
-    }
-
-    &__action .ant-btn-default[disabled] {
-      border-color: #353835;
-      background: #232523;
-      color: rgba(255, 255, 255, 0.34);
+      color: var(--qd-accent-text);
     }
   }
 }
