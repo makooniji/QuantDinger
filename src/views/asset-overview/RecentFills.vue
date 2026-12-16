@@ -91,7 +91,7 @@ export default {
 <style scoped>
 .sources {display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .sources select,.sources>button {
-  min-width:0;min-height:34px;padding:5px 10px;border-radius:var(--qd-radius-sm,6px);
+  min-width:0;min-height:34px;padding:5px 10px;border-radius:var(--qd-radius-md);
   background:var(--sheet);color:var(--ink);font:inherit;border:1px solid var(--edge);cursor:pointer
 }
 .sources select {width:min(290px,100%);text-overflow:ellipsis}
@@ -101,7 +101,7 @@ export default {
 .sources>button:enabled:hover,.sources select:hover {border-color:var(--brand)}
 .sources :focus-visible {outline:2px solid var(--action);outline-offset:2px}
 p {margin:8px 0;line-height:1.5;color:var(--sub);font-size:13px}
-.warn {color:color-mix(in srgb,#dc9109 55%,var(--ink))}
+.warn {color:var(--qd-warning)}
 .fill-row {
   display:grid;grid-template-columns:1.5fr 1.25fr 1fr 1fr;gap:12px;align-items:center;
   font-variant-numeric:tabular-nums;border-top:1px solid var(--edge);padding:12px 0;overflow-wrap:anywhere

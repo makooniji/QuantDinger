@@ -92,9 +92,9 @@ small,p {font-size:13px;color:var(--sub);margin:0;font-weight:400}
 .approve,.item {display:flex;align-items:center;gap:8px;cursor:pointer}
 .approve input {flex-shrink:0;width:17px;height:17px}
 button {background:none;border:0;color:var(--action);cursor:pointer;font:inherit;min-height:38px}
-.read {background:var(--brand);color:var(--qd-on-primary,#fff);border-radius:7px}
+.read {background:var(--qd-accent-fill);color:var(--qd-on-primary);border-radius:7px}
 .read:disabled {opacity:.5;cursor:default}
-article {background:var(--ground);border-radius:8px;padding:0 12px 12px}
+article {background:var(--ground);border-radius:var(--qd-radius-md);padding:0 12px 12px}
 .item {flex-wrap:wrap;min-height:44px}
 .item span {color:var(--red);font-size:12px}
 .item select {color:var(--action);background:var(--sheet);font:inherit;border:1px solid var(--edge);border-radius:6px;min-height:32px}

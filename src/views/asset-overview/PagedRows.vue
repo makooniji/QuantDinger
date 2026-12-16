@@ -87,7 +87,7 @@ export default {
 .paged-rows {min-width:0;scroll-margin-top:12px}
 .page-controls,.page-status {display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:var(--sub);padding:14px 0 2px;flex-wrap:wrap}
 .page-controls {border-top:1px solid var(--edge);font-variant-numeric:tabular-nums}
-button {background:var(--sheet);color:var(--action);font:inherit;font-weight:500;min-height:34px;border:1px solid var(--edge);border-radius:8px;padding:6px 14px;cursor:pointer}
-button:disabled {color:var(--sub);opacity:.5;cursor:default}
-button:enabled:hover {border-color:var(--brand);background:var(--wash)}
+:is(.page-controls,.page-status) button {background:var(--sheet);color:var(--action);font:inherit;font-weight:500;min-height:34px;border:1px solid var(--edge);border-radius:var(--qd-radius-md);padding:6px 14px;cursor:pointer}
+:is(.page-controls,.page-status) button:disabled {color:var(--sub);opacity:.5;cursor:default}
+:is(.page-controls,.page-status) button:enabled:hover {border-color:var(--brand);background:var(--wash)}
 </style>

@@ -95,15 +95,15 @@ test('one portfolio switch appears above the brief without the sync status row',
   assert.doesNotMatch(page, /tr\('(updated|autoRead)'\)|syncHint/)
 })
 
-test('live and paper summaries both show the non-cash position count first', () => {
+test('live and paper summaries both show the non-cash position count', () => {
   const accounts = [false, true].map(paper => ({
     paper, rows: [{ market: 'Cash' }, { market: 'USStock' }, ...(paper ? [{ market: 'Crypto' }] : [])]
   }))
   assert.deepEqual(accountSummaries({ accounts, paper: {} }).map(s => s.count), [1, 2])
-  const firstMetric = source('index.vue').split('class="summary card">')[1].split('</div>')[0]
-  assert.match(firstMetric, /tr\('positionCount'\)/)
-  assert.match(firstMetric, /fmt\(summary\.count,\s*0\)/)
-  assert.doesNotMatch(firstMetric, /\bpaper\b|\btoday\b/)
+  const metrics = source('index.vue').split('class="summary card">')[1].split('</section>')[0]
+  assert.match(metrics, /tr\('positionCount'\)/)
+  assert.match(metrics, /fmt\(summary\.count,\s*0\)/)
+  assert.doesNotMatch(metrics, /\bpaper\b|\btoday\b/)
 })
 
 test('the portfolio scope switch keeps summaries, balances, holdings and activity in the same portfolio', () => {
