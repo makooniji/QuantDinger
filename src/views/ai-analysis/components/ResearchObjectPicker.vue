@@ -4,7 +4,7 @@
     :footer="null"
     width="520px"
     centered
-    wrap-class-name="research-object-modal copilot-modal"
+    wrap-class-name="qd-ui research-object-modal copilot-modal"
     @cancel="$emit('close')">
     <div slot="title" class="object-picker-title"><a-icon type="folder-open" /><span>{{ $t('researchComposer.add') }}</span></div>
     <div class="research-object-picker">
@@ -126,40 +126,40 @@ export default {
 
 <style lang="less">
 .research-object-modal.copilot-modal {
-  .ant-modal-content { border: 1px solid var(--qd-border); border-radius: 16px; overflow: hidden; }
-  .ant-modal-header { padding: 20px; background: var(--qd-panel); border-bottom: 0; }
-  .ant-modal-close { width: 56px; height: 56px; color: var(--qd-text-muted); }
+  .ant-modal-content { border: 1px solid var(--qd-border); border-radius: var(--qd-radius); overflow: hidden; }
+  .ant-modal-header { padding: 20px; background: var(--qd-surface); border-bottom: 0; }
+  .ant-modal-close { width: 56px; height: 56px; color: var(--qd-text-secondary); }
   .ant-modal-body { padding: 0 16px 12px; }
   .object-picker-title { display: flex; align-items: center; gap: 10px; color: var(--qd-text); font-size: 16px; font-weight: 600; }
-  .object-picker-title .anticon { color: var(--qd-text-muted); font-size: 18px; }
+  .object-picker-title .anticon { color: var(--qd-text-secondary); font-size: 18px; }
   .research-object-picker {
   color: var(--qd-text);
-  .ant-input { height: 40px; background: var(--qd-panel-soft); border-radius: 8px; border-color: var(--qd-border-soft); }
+  .ant-input { height: 40px; background: var(--qd-surface-subtle); border-radius: var(--qd-radius-md); border-color: var(--qd-border); }
   .ant-tabs-bar { margin: 12px 0 8px; border: 0; }
   .ant-tabs-nav-container { font-size: 13px; }
-  .ant-tabs-nav { display: flex; width: 100%; background: var(--qd-panel-soft); border-radius: 8px; padding: 4px; }
+  .ant-tabs-nav { display: flex; width: 100%; background: var(--qd-surface-subtle); border-radius: var(--qd-radius-md); padding: 4px; }
   .ant-tabs-nav > div:first-child { display: flex; width: 100%; }
-  .ant-tabs-nav .ant-tabs-tab { flex: 1; margin: 0; padding: 6px 12px; text-align: center; border-radius: 6px; color: var(--qd-text-muted); }
-  .ant-tabs-nav .ant-tabs-tab-active { background: var(--qd-panel); color: var(--qd-accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .ant-tabs-nav .ant-tabs-tab { flex: 1; margin: 0; padding: 6px 12px; text-align: center; border-radius: var(--qd-radius-md); color: var(--qd-text-secondary); }
+  .ant-tabs-nav .ant-tabs-tab-active { background: var(--qd-surface); color: var(--qd-accent); box-shadow: var(--qd-shadow-raised); }
   .ant-tabs-ink-bar { display: none !important; }
   .object-results { max-height: ~"min(336px, 48vh)"; min-height: 112px; overflow: auto; padding: 4px; scrollbar-gutter: stable; }
   .object-results button {
     display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px; margin: 0 0 4px;
-    background: transparent; color: inherit; border: 1px solid transparent; border-radius: 8px; text-align: left; cursor: pointer;
-    &:hover:not(:disabled), &:focus-visible { background: var(--qd-panel-soft); border-color: var(--qd-border); outline: none; }
+    background: transparent; color: inherit; border: 1px solid transparent; border-radius: var(--qd-radius-md); text-align: left; cursor: pointer;
+    &:hover:not(:disabled), &:focus-visible { background: var(--qd-surface-subtle); border-color: var(--qd-border); outline: none; }
     &:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: -2px; }
-    &.is-selected { background: var(--qd-panel-soft); cursor: default; }
-    .object-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--qd-border-soft); border-radius: 8px; color: var(--qd-text-muted); background: var(--qd-panel); font-size: 16px; }
+    &.is-selected { background: var(--qd-surface-subtle); cursor: default; }
+    .object-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-md); color: var(--qd-text-secondary); background: var(--qd-surface); font-size: 16px; }
     .object-copy { flex: 1; min-width: 0; }
     strong, small { display: block; }
     strong { font-size: 14px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
-    small { color: var(--qd-text-muted); font-size: 12px; line-height: 16px; margin-top: 2px; }
-    .object-action { flex: none; display: flex; align-items: center; gap: 4px; min-width: 24px; justify-content: center; color: var(--qd-text-muted); }
+    small { color: var(--qd-text-secondary); font-size: 12px; line-height: 16px; margin-top: 2px; }
+    .object-action { flex: none; display: flex; align-items: center; gap: 4px; min-width: 24px; justify-content: center; color: var(--qd-text-secondary); }
     .object-action small { margin: 0; }
     &.is-selected .object-action, &.is-selected .object-action small { color: var(--qd-accent); }
   }
-  .object-picker-count { padding: 10px 8px 0; border-top: 1px solid var(--qd-border-soft); color: var(--qd-text-muted); font-size: 12px; }
-  .picker-state { padding: 32px 8px; text-align: center; color: var(--qd-text-muted); }
+  .object-picker-count { padding: 10px 8px 0; border-top: 1px solid var(--qd-border); color: var(--qd-text-secondary); font-size: 12px; }
+  .picker-state { padding: 32px 8px; text-align: center; color: var(--qd-text-secondary); }
   }
 }
 </style>

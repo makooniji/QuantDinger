@@ -90,10 +90,10 @@ export default {
 <style scoped lang="less">
 .ai-token-usage {
   min-width: 0;
-  color: var(--qd-text, #1f2937);
-  ::v-deep .ant-btn { background: var(--qd-surface, #fff); border-color: var(--qd-border, #e2e8f0); color: var(--qd-text, #1f2937); }
-  ::v-deep .ant-table-row-expand-icon { background: var(--qd-surface, #fff); border-color: var(--qd-border, #e2e8f0); color: var(--qd-text, #1f2937); }
-  ::v-deep .ant-table-expanded-row td { background: var(--qd-surface-subtle, #f7f9fc) !important; color: var(--qd-text, #1f2937); }
+  color: var(--qd-text);
+  ::v-deep .ant-btn { background: var(--qd-surface); border-color: var(--qd-border); color: var(--qd-text); }
+  ::v-deep .ant-table-row-expand-icon { background: var(--qd-surface); border-color: var(--qd-border); color: var(--qd-text); }
+  ::v-deep .ant-table-expanded-row td { background: var(--qd-surface-subtle) !important; color: var(--qd-text); }
   ::v-deep .ant-table td { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   ::v-deep .ant-pagination.ai-usage-pagination {
     --usage-page-control-height: 32px;
@@ -103,7 +103,7 @@ export default {
     flex-wrap: wrap;
     row-gap: 8px;
     max-width: calc(100% - 32px);
-    color: var(--qd-text, #1f2937);
+    color: var(--qd-text);
     &.mini { --usage-page-control-height: 24px; }
     .ant-pagination-options {
       display: inline-flex;
@@ -128,19 +128,19 @@ export default {
       line-height: calc(var(--usage-page-control-height) - 2px);
     }
     .ant-pagination-total-text,
-    .ant-pagination-options-quick-jumper { color: var(--qd-text-secondary, #64748b); }
+    .ant-pagination-options-quick-jumper { color: var(--qd-text-secondary); }
     .ant-pagination-options-quick-jumper input,
     .ant-select-selection {
-      background: var(--qd-surface, #fff);
-      color: var(--qd-text, #1f2937);
-      border-color: var(--qd-border, #e2e8f0);
+      background: var(--qd-surface);
+      color: var(--qd-text);
+      border-color: var(--qd-border);
     }
     .ant-pagination-options-quick-jumper input:hover,
     .ant-pagination-options-quick-jumper input:focus,
     .ant-select-selection:hover,
-    .ant-select-focused .ant-select-selection { border-color: var(--primary-color, #1890ff); }
+    .ant-select-focused .ant-select-selection { border-color: var(--qd-accent); }
     .ant-select-arrow,
-    .ant-pagination-item-ellipsis { color: var(--qd-text-secondary, #64748b); }
+    .ant-pagination-item-ellipsis { color: var(--qd-text-secondary); }
   }
 }
 p { margin: 12px 0; }

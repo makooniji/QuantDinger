@@ -9,14 +9,14 @@ const componentPath = fileURLToPath(
 const source = fs.readFileSync(componentPath, 'utf8')
 
 test('logical-asset search results have complete dark theme coverage', () => {
-  assert.match(source, /body\.realdark \.watchlist-asset-modal[\s\S]*?background:\s*#1b1d20/)
+  assert.match(source, /wrap-class-name="qd-ui watchlist-asset-modal"/)
   assert.ok(!source.includes('initialExchange'))
   assert.ok(!source.includes('initialMarketType'))
 })
 
-test('selected add-symbol result has an explicit dark-theme override', () => {
+test('selected add-symbol result is outlined with the accent token in both themes', () => {
   assert.match(
     source,
-    /body\.realdark \.watchlist-asset-modal[\s\S]*?\.watchlist-result\.selected\s*\{\s*background:/
+    /\.watchlist-result\.selected[^{]*\{ border-color: var\(--qd-accent\); outline: 2px solid var\(--qd-accent\)/
   )
 })

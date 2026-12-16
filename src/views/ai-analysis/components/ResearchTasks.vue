@@ -161,8 +161,8 @@ export default {
 <style scoped lang="less">
 @import '../../../components/ai-assistant.less';
 .research-tasks {
-  --rt-bg: #fff; --rt-subtle: #f5f7fa; --rt-line: #e2e8f0; --rt-text: #27303f; --rt-muted: #7b8798;
-  display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; height: 100%; overflow: auto; background: var(--rt-bg); color: var(--rt-text); border-radius: 12px;
+  --rt-bg: var(--qd-surface); --rt-subtle: var(--qd-surface-subtle); --rt-line: var(--qd-border); --rt-text: var(--qd-text); --rt-muted: var(--qd-text-secondary);
+  display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; height: 100%; overflow: auto; background: var(--rt-bg); color: var(--rt-text); border-radius: var(--qd-radius);
   &__header, &__history, &__options, &__progress, &__links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   &__header { padding: 14px 18px; border-bottom: 1px solid var(--rt-line); strong { flex: 1; } }
   &__history { padding: 12px 18px; .ant-select { flex: 1; min-width: 0; } }
@@ -172,19 +172,16 @@ export default {
   &__compose { flex-shrink: 0; padding: 12px 18px 18px; border-top: 1px solid var(--rt-line); > .ant-select { width: 100%; } }
   &__options { margin: 12px 0 8px; justify-content: space-between; font-size: 12px; label { display: inline-flex; align-items: center; gap: 8px; } .ant-input-number { width: 84px; } }
   &__muted { color: var(--rt-muted); font-size: 12px; }
-  &__error { border-left: 3px solid #d89614; background: var(--rt-subtle); padding: 12px; line-height: 1.7; }
+  &__error { border-left: 3px solid var(--qd-warning); background: var(--rt-subtle); padding: 12px; line-height: 1.7; }
   &__goal { span { color: var(--rt-muted); font-size: 12px; } h3 { font-size: 17px; color: inherit; line-height: 1.6; } }
   &__progress { justify-content: space-between; font-size: 13px; padding: 12px 0; border-bottom: 1px solid var(--rt-line); margin-bottom: 18px; }
-  &__proposal, &__result { padding: 16px; margin-top: 16px; border: 1px solid var(--rt-line); border-radius: 10px; h4 { color: inherit; } p { line-height: 1.7; margin-top: 10px; } }
+  &__proposal, &__result { padding: 16px; margin-top: 16px; border: 1px solid var(--rt-line); border-radius: var(--qd-radius); h4 { color: inherit; } p { line-height: 1.7; margin-top: 10px; } }
   &__change { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; code { overflow-wrap: anywhere; } }
   &__initial { margin-bottom: 18px; summary { color: var(--rt-muted); cursor: pointer; } }
   ::v-deep .ant-select-selection, ::v-deep .ant-input-number { background: var(--rt-bg); border-color: var(--rt-line); color: var(--rt-text); }
   ::v-deep .ant-checkbox-wrapper { color: var(--rt-text); }
   ::v-deep .ant-btn { background: var(--rt-bg); border-color: var(--rt-line); color: var(--rt-text); }
 }
-.research-answer { font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; color: var(--rt-text); ::v-deep h1, ::v-deep h2, ::v-deep h3, ::v-deep h4 { color: inherit; font-size: 1.1em; margin: 18px 0 10px; } ::v-deep pre, ::v-deep .qd-markdown-table-wrap { overflow-x: auto; max-width: 100%; } ::v-deep pre { background: var(--rt-subtle); padding: 12px; border-radius: 8px; } }
+.research-answer { font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; color: var(--rt-text); ::v-deep h1, ::v-deep h2, ::v-deep h3, ::v-deep h4 { color: inherit; font-size: 1.1em; margin: 18px 0 10px; } ::v-deep pre, ::v-deep .qd-markdown-table-wrap { overflow-x: auto; max-width: 100%; } ::v-deep pre { background: var(--rt-subtle); padding: 12px; border-radius: var(--qd-radius-md); } }
 @media (max-width: 600px) { .research-tasks { &__body { padding: 12px; } &__header { padding: 10px; gap: 6px; strong { font-size: 12px; } } &__welcome { margin: 20px auto; } &__compose { padding: 10px; } } }
-</style>
-<style>
-body.dark .research-tasks, body.realdark .research-tasks { --rt-bg: #191919; --rt-subtle: #242424; --rt-line: #353535; --rt-text: #e5e5e5; --rt-muted: #9da5b2; }
 </style>

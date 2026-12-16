@@ -19,7 +19,7 @@
   &:hover { filter: brightness(1.08); }
   &:active { filter: brightness(0.94); }
   @media (prefers-reduced-motion: reduce) { transition: none; }
-  &:focus-visible { outline: 2px solid var(--primary-color, #3154e8); outline-offset: 3px; }
+  &:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 3px; }
 
 }
 
@@ -33,7 +33,7 @@
     min-height: 52px;
     padding: 12px;
     border: 1px solid var(--qd-border);
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
     background: var(--assistant-prompt-bg, transparent);
     color: inherit;
     font: inherit;
@@ -44,6 +44,6 @@
     overflow-wrap: anywhere;
     cursor: pointer;
     &:hover { border-color: var(--qd-border-strong); }
-    &:focus-visible { outline: 2px solid var(--primary-color, #52c41a); outline-offset: 3px; }
+    &:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 3px; }
   }
 }

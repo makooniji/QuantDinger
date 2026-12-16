@@ -49,9 +49,9 @@ export default {
 
 <style scoped>
 .ai-message-footer {
-  --amf-text: var(--qd-text, #27303f);
-  --amf-muted: var(--qd-text-secondary, #667085);
-  --amf-hover: var(--qd-surface-subtle, #f1f4f8);
+  --amf-text: var(--qd-text);
+  --amf-muted: var(--qd-text-secondary);
+  --amf-hover: var(--qd-surface-hover);
   display: flex;
   align-items: center;
   gap: 4px 8px;
@@ -68,7 +68,7 @@ export default {
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--qd-radius-md);
   background: transparent;
   color: inherit;
   font-size: 16px;
@@ -80,23 +80,11 @@ export default {
   background: var(--amf-hover);
 }
 .ai-message-footer__copy:focus-visible {
-  outline: 2px solid var(--primary-color, #1890ff);
+  outline: 2px solid var(--qd-accent);
   outline-offset: 2px;
 }
 .ai-message-footer__copy[aria-disabled="true"] { cursor: wait; }
 @media (pointer: coarse) {
   .ai-message-footer__copy { width: 40px; height: 40px; }
-}
-</style>
-
-<style>
-body.dark .ai-message-footer,
-body.realdark .ai-message-footer,
-.theme-dark .ai-message-footer,
-.is-dark .ai-message-footer,
-.custom-factor-modal--dark .ai-message-footer {
-  --amf-text: var(--qd-text, #e8eaed);
-  --amf-muted: var(--qd-text-secondary, #aab1bc);
-  --amf-hover: var(--qd-surface-subtle, #242424);
 }
 </style>

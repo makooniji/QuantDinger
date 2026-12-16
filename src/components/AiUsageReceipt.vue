@@ -3,7 +3,7 @@
     <span v-if="!compact">{{ tokenLabel }}</span>
     <span v-if="!compact">{{ $t('aiToken.receiptCredits', { count: credits }) }}</span>
     <span v-if="!compact && usage.pending">{{ $t('aiToken.receiptPending') }}</span>
-    <a-popover :trigger="compact ? ['hover', 'focus', 'click'] : 'click'" :visible="detailsVisible" overlay-class-name="ai-usage-popover" :title="$t('aiToken.details')" @visibleChange="detailsVisible = $event">
+    <a-popover :trigger="compact ? ['hover', 'focus', 'click'] : 'click'" :visible="detailsVisible" overlay-class-name="qd-ui ai-usage-popover" :title="$t('aiToken.details')" @visibleChange="detailsVisible = $event">
       <template slot="content">
         <div v-for="bucket in buckets" :key="bucket" class="ai-usage-popover__row">
           <span>{{ $t('aiToken.' + bucket) }}</span>
@@ -41,17 +41,17 @@ export default {
 .ai-usage-receipt { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 10px 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .ai-usage-receipt button { padding: 0; border: 0; background: transparent; color: var(--qd-accent); cursor: pointer; font: inherit; }
 .ai-usage-receipt button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.ai-usage-receipt--compact { gap: 4px 12px; margin: 0; color: var(--qd-text-muted, var(--text-secondary)); }
+.ai-usage-receipt--compact { gap: 4px 12px; margin: 0; color: var(--qd-text-secondary); }
 .ai-usage-receipt--compact button { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
-.ai-usage-receipt--compact button:hover { color: var(--qd-text, inherit); }
+.ai-usage-receipt--compact button:hover { color: var(--qd-text); }
 </style>
 
 <style lang="less">
 .ai-usage-popover {
-  --ai-usage-surface: #fff;
-  --ai-usage-text: #1f2937;
-  --ai-usage-secondary: #5f6b7a;
-  --ai-usage-border: #e2e8f0;
+  --ai-usage-surface: var(--qd-surface);
+  --ai-usage-text: var(--qd-text);
+  --ai-usage-secondary: var(--qd-text-secondary);
+  --ai-usage-border: var(--qd-border);
   max-width: calc(100vw - 24px);
   .ant-popover-inner {
     background: var(--ai-usage-surface) !important;
@@ -94,12 +94,5 @@ export default {
     border-bottom-color: var(--ai-usage-surface);
     border-left-color: var(--ai-usage-surface);
   }
-}
-body.dark .ai-usage-popover,
-body.realdark .ai-usage-popover {
-  --ai-usage-surface: #1c1c1c;
-  --ai-usage-text: #e8eaed;
-  --ai-usage-secondary: #aab1bc;
-  --ai-usage-border: #303030;
 }
 </style>

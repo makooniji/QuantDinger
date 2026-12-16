@@ -12,7 +12,7 @@
       :title="preview ? preview.name : ''"
       :footer="null"
       :width="720"
-      :wrap-class-name="'document-attachment-modal' + (dark ? ' theme-dark' : '')"
+      :wrap-class-name="'qd-ui document-attachment-modal' + (dark ? ' theme-dark' : '')"
       @cancel="preview = null">
       <pre class="pasted-text-preview">{{ preview ? preview.text : '' }}</pre>
     </a-modal>
@@ -31,13 +31,13 @@ export default {
 <style lang="less" scoped>
 .pasted-text-cards { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .pasted-text-cards--sent { margin-bottom: 8px; }
-.pasted-text-card { display: flex; align-items: center; min-width: 0; max-width: 100%; border: 1px solid var(--qd-border); border-radius: 8px; background: var(--qd-panel-soft); color: var(--qd-text); }
-.pasted-text-open { display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.pasted-text-open > .anticon { flex: none; font-size: 16px; color: var(--qd-text-muted); }
+.pasted-text-card { display: flex; align-items: center; min-width: 0; max-width: 100%; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-md); background: var(--qd-surface-subtle); color: var(--qd-text); }
+.pasted-text-open { display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 10px; border: 0; border-radius: var(--qd-radius-md); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.pasted-text-open > .anticon { flex: none; font-size: 16px; color: var(--qd-text-secondary); }
 .pasted-text-label { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .pasted-text-open strong { min-width: 0; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 20px; }
-.pasted-text-open small { flex: none; color: var(--qd-text-muted); font-size: 12px; line-height: 20px; white-space: nowrap; }
-.pasted-text-remove { flex: none; width: 32px; height: 32px; margin-right: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--qd-text-muted); cursor: pointer; }
+.pasted-text-open small { flex: none; color: var(--qd-text-secondary); font-size: 12px; line-height: 20px; white-space: nowrap; }
+.pasted-text-remove { flex: none; width: 32px; height: 32px; margin-right: 4px; border: 0; border-radius: var(--qd-radius-md); background: transparent; color: var(--qd-text-secondary); cursor: pointer; }
 button:hover { color: var(--qd-accent); }
 button:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 @media (pointer: coarse) { .pasted-text-open, .pasted-text-remove { min-height: 42px; } }

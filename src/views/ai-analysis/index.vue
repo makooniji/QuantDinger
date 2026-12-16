@@ -36,16 +36,12 @@ export default {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: #f4f4f4;
+  background: var(--qd-surface-hover);
 }
 
 .professional-analysis-page.embedded {
   height: 100%;
   background: transparent;
-}
-
-.professional-analysis-page.theme-dark {
-  background: #080808;
 }
 
 </style>

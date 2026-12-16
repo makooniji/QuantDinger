@@ -19,5 +19,5 @@ test('dark scheduled reports use neutral surfaces instead of navy panels', () =>
   assert.match(noticeSource, /--qd-report-bg: #171717/)
   assert.match(noticeSource, /--qd-report-panel-bg: #242424/)
   assert.doesNotMatch(noticeSource, /--qd-report-bg: #0f1218/)
-  assert.match(reportSource, /--report-bg: #121312/)
+  assert.match(reportSource, /--report-bg: var\(--qd-surface\)/)
 })
