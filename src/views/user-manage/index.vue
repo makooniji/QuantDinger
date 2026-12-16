@@ -1,5 +1,5 @@
 <template>
-  <div class="user-manage-page qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }">
+  <div class="user-manage-page qd-workspace-page qd-page-frame qd-ui" :class="{ 'theme-dark': isDarkTheme }">
     <!-- Tabs -->
     <a-tabs :activeKey="activeTab" @change="handleTabChange" class="manage-tabs">
       <!-- Tab 1: User Management -->
@@ -125,6 +125,7 @@
               {{ selectedCountText }}
             </span>
             <a-popconfirm
+              overlay-class-name="qd-ui"
               :title="batchBanConfirmText"
               :ok-text="$t('userManage.batchBan') || 'Batch ban'"
               :cancel-text="$t('common.cancel') || 'Cancel'"
@@ -309,12 +310,12 @@
                 </a-tooltip>
                 <a-tooltip :title="$t('userManage.adjustCredits') || 'Adjust Credits'">
                   <a-button type="link" size="small" @click="showCreditsModal(record)">
-                    <a-icon type="wallet" style="color: #722ed1" />
+                    <a-icon type="wallet" style="color: var(--qd-text-secondary)" />
                   </a-button>
                 </a-tooltip>
                 <a-tooltip :title="$t('userManage.setVip') || 'Set VIP'">
                   <a-button type="link" size="small" @click="showVipModal(record)">
-                    <a-icon type="crown" style="color: #faad14" />
+                    <a-icon type="crown" style="color: var(--qd-warning)" />
                   </a-button>
                 </a-tooltip>
                 <a-tooltip :title="$t('userManage.resetPassword') || 'Reset Password'">
@@ -324,16 +325,17 @@
                 </a-tooltip>
                 <a-tooltip :title="$t('systemOverview.viewUserStrategies') || 'View strategies'">
                   <a-button type="link" size="small" @click.stop="filterStrategiesByUser(record.id)">
-                    <a-icon type="bar-chart" style="color: var(--primary-color, #1890ff)" />
+                    <a-icon type="bar-chart" style="color: var(--qd-accent-text)" />
                   </a-button>
                 </a-tooltip>
                 <a-tooltip :title="$t('common.delete') || 'Delete'">
                   <a-popconfirm
+                    overlay-class-name="qd-ui"
                     :title="$t('userManage.confirmDelete') || 'Are you sure to delete this user?'"
                     @confirm="handleDelete(record.id)"
                   >
                     <a-button type="link" size="small" :disabled="record.id === currentUserId">
-                      <a-icon type="delete" style="color: #ff4d4f" />
+                      <a-icon type="delete" style="color: var(--qd-loss)" />
                     </a-button>
                   </a-popconfirm>
                 </a-tooltip>
@@ -527,7 +529,7 @@
             <template slot="userInfo" slot-scope="text, record">
               <a-tooltip :title="(record.nickname || record.username || '-')">
                 <span class="user-cell">
-                  <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), fontSize: '11px', marginRight: '6px' }">
+                  <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), color: 'var(--qd-text)', fontSize: '11px', marginRight: '6px' }">
                     {{ (record.nickname || record.username || '?').charAt(0).toUpperCase() }}
                   </a-avatar>
                   <span class="user-name">{{ truncate(record.nickname || record.username || '-', 8) }}</span>
@@ -626,7 +628,7 @@
 
             <!-- Positions Column -->
             <template slot="positionInfo" slot-scope="text, record">
-              <a-badge :count="record.position_count" :numberStyle="{ backgroundColor: record.position_count > 0 ? '#52c41a' : '#d9d9d9' }" />
+              <a-badge :count="record.position_count" :numberStyle="{ backgroundColor: record.position_count > 0 ? 'var(--qd-gain)' : 'var(--qd-text-muted)' }" />
             </template>
 
             <!-- Trades Column -->
@@ -656,7 +658,7 @@
 
             <!-- Leverage Column -->
             <template slot="leverageInfo" slot-scope="text">
-              <span v-if="text > 1" style="color: #fa8c16; font-weight: 600">{{ text }}x</span>
+              <span v-if="text > 1" style="color: var(--qd-warning); font-weight: 600">{{ text }}x</span>
               <span v-else>{{ text || 1 }}x</span>
             </template>
 
@@ -746,7 +748,7 @@
               <a-icon type="dollar" />
             </div>
             <div class="summary-info">
-              <div class="summary-value">{{ formatNumber(orderSummary.total_revenue) }} <span style="font-size: 13px; color: #999;">{{ orderSummary.revenue_currency || 'USD' }}</span></div>
+              <div class="summary-value">{{ formatNumber(orderSummary.total_revenue) }} <span style="font-size: 13px; color: var(--qd-text-secondary);">{{ orderSummary.revenue_currency || 'USD' }}</span></div>
               <div class="summary-label">{{ $t('adminOrders.totalRevenue') || 'Total Revenue' }}</div>
             </div>
           </div>
@@ -813,7 +815,7 @@
             <template slot="orderUserInfo" slot-scope="text, record">
               <a-tooltip :title="(record.nickname || record.username || '-') + ' (' + (record.user_email || '') + ')'">
                 <span class="user-cell">
-                  <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), fontSize: '11px', marginRight: '6px' }">
+                  <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), color: 'var(--qd-text)', fontSize: '11px', marginRight: '6px' }">
                     {{ (record.nickname || record.username || '?').charAt(0).toUpperCase() }}
                   </a-avatar>
                   <span class="user-name">{{ truncate(record.nickname || record.username || '-', 10) }}</span>
@@ -905,6 +907,7 @@
              grant the membership. -->
         <a-modal
           v-model="manualConfirmModal.visible"
+          wrap-class-name="qd-ui"
           :title="$t('adminOrders.manualConfirmTitle') || 'Manual confirm on-chain order'"
           :ok-text="$t('adminOrders.manualConfirmOk') || 'Confirm & grant'"
           :cancel-text="$t('common.cancel') || 'Cancel'"
@@ -1026,7 +1029,7 @@
           >
             <template slot="rewardWithdrawalUser" slot-scope="text, record">
               <span class="user-cell">
-                <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), fontSize: '11px', marginRight: '6px' }">
+                <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), color: 'var(--qd-text)', fontSize: '11px', marginRight: '6px' }">
                   {{ (record.nickname || record.username || '?').charAt(0).toUpperCase() }}
                 </a-avatar>
                 <span class="user-name">{{ record.nickname || record.username || '-' }}</span>
@@ -1136,7 +1139,7 @@
             <div class="summary-info">
               <div class="summary-value">
                 {{ aiStatsSummary.correct_count || 0 }}
-                <span style="font-size: 13px; color: #999;">/ {{ aiStatsSummary.total_memory || 0 }}</span>
+                <span style="font-size: 13px; color: var(--qd-text-secondary);">/ {{ aiStatsSummary.total_memory || 0 }}</span>
               </div>
               <div class="summary-label">{{ $t('adminAiStats.accuracy') || 'Correct / Verified' }}</div>
             </div>
@@ -1182,7 +1185,7 @@
             <template slot="aiUserInfo" slot-scope="text, record">
               <a-tooltip :title="(record.nickname || record.username || '-') + ' (' + (record.email || '') + ')'">
                 <span class="user-cell">
-                  <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), fontSize: '11px', marginRight: '6px' }">
+                  <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), color: 'var(--qd-text)', fontSize: '11px', marginRight: '6px' }">
                     {{ (record.nickname || record.username || '?').charAt(0).toUpperCase() }}
                   </a-avatar>
                   <span class="user-name">{{ truncate(record.nickname || record.username || '-', 10) }}</span>
@@ -1192,7 +1195,7 @@
 
             <!-- Analysis Count -->
             <template slot="analysisCountInfo" slot-scope="text">
-              <span style="font-weight: 600; color: var(--primary-color, #1890ff);">{{ text || 0 }}</span>
+              <span style="font-weight: 600; color: var(--qd-accent-text);">{{ text || 0 }}</span>
             </template>
 
             <!-- Correct/Incorrect -->
@@ -1205,9 +1208,9 @@
             <!-- Feedback -->
             <template slot="feedbackInfo" slot-scope="text, record">
               <a-tooltip :title="($t('adminAiStats.helpful') || 'Helpful') + ' / ' + ($t('adminAiStats.notHelpful') || 'Not Helpful')">
-                <span style="color: #52c41a;"><a-icon type="like" /> {{ record.helpful || 0 }}</span>
+                <span style="color: var(--qd-gain);"><a-icon type="like" /> {{ record.helpful || 0 }}</span>
                 <span class="text-muted"> / </span>
-                <span style="color: #ff4d4f;"><a-icon type="dislike" /> {{ record.not_helpful || 0 }}</span>
+                <span style="color: var(--qd-loss);"><a-icon type="dislike" /> {{ record.not_helpful || 0 }}</span>
               </a-tooltip>
             </template>
 
@@ -1237,7 +1240,7 @@
             <!-- User Column -->
             <template slot="recentUserInfo" slot-scope="text, record">
               <span class="user-cell">
-                <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), fontSize: '11px', marginRight: '6px' }">
+                <a-avatar size="small" :style="{ backgroundColor: getUserColor(record.user_id), color: 'var(--qd-text)', fontSize: '11px', marginRight: '6px' }">
                   {{ (record.nickname || record.username || '?').charAt(0).toUpperCase() }}
                 </a-avatar>
                 <span class="user-name">{{ truncate(record.nickname || record.username || '-', 8) }}</span>
@@ -1479,6 +1482,7 @@ import { getAdminReferralWithdrawals, reviewAdminReferralWithdrawal } from '@/ap
 import { baseMixin } from '@/store/app-mixin'
 import { mapGetters } from 'vuex'
 import * as echarts from 'echarts'
+import { chartNeutrals, designToken } from '@/utils/designTokens'
 import { getExchangeDisplayName } from '@/utils/exchangeCredential'
 
 export default {
@@ -1646,7 +1650,7 @@ export default {
         Boolean((this.orderSearchKeyword || '').trim())
     },
     userManageModalWrapClass () {
-      return this.isDarkTheme ? 'user-manage-modal user-manage-modal-dark' : 'user-manage-modal'
+      return this.isDarkTheme ? 'user-manage-modal qd-ui user-manage-modal-dark' : 'user-manage-modal qd-ui'
     },
     currentUserId () {
       return this.userInfo?.id
@@ -2537,7 +2541,7 @@ export default {
     },
 
     getUserColor (userId) {
-      const colors = ['var(--primary-color, #1890ff)', '#722ed1', '#13c2c2', '#fa8c16', '#eb2f96', '#52c41a', '#2f54eb', '#faad14']
+      const colors = Array.from({ length: 8 }, (_, i) => `color-mix(in srgb, var(--qd-series-${i + 1}) 24%, var(--qd-surface))`)
       return colors[(userId || 0) % colors.length]
     },
 
@@ -2566,17 +2570,16 @@ export default {
     },
 
     _chartTextColor () {
-      return this.isDarkTheme ? '#c9d1d9' : '#1e293b'
+      return chartNeutrals(this.isDarkTheme).text
     },
     _chartAxisColor () {
-      return this.isDarkTheme ? '#3a3a3a' : '#e5e7eb'
+      return chartNeutrals(this.isDarkTheme).grid
     },
     _chartTooltipBg () {
-      return this.isDarkTheme ? 'rgba(20,20,20,0.92)' : 'rgba(255,255,255,0.96)'
+      return chartNeutrals(this.isDarkTheme).tooltip
     },
     _chartPrimaryColor () {
-      if (typeof window === 'undefined') return '#1890ff'
-      return window.getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#1890ff'
+      return designToken('accent', '#2454d6')
     },
 
     renderCharts () {
@@ -3485,7 +3488,7 @@ export default {
         paid: 'green',
         confirmed: 'green',
         pending: 'orange',
-        expired: 'grey',
+        expired: 'default',
         cancelled: 'default',
         failed: 'red'
       }
@@ -3563,12 +3566,12 @@ export default {
     }
 
     ::v-deep .ant-tabs-ink-bar {
-      background: var(--primary-color, #1890ff);
+      background: var(--qd-accent);
     }
 
     ::v-deep .ant-tabs-tab-active,
     ::v-deep .ant-tabs-tab:hover {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
     }
   }
 
@@ -3579,9 +3582,9 @@ export default {
     gap: 20px;
     margin-bottom: 16px;
     padding: 16px 18px;
-    border: 1px solid rgba(82, 196, 26, 0.22);
-    border-radius: 12px;
-    background: #f8fff3;
+    border: 1px solid color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+    border-radius: var(--qd-radius);
+    background: var(--qd-surface-subtle);
   }
 
   .strategy-contract-copy {
@@ -3597,21 +3600,21 @@ export default {
       flex: none;
       align-items: center;
       justify-content: center;
-      border-radius: 10px;
-      background: rgba(82, 196, 26, 0.12);
-      color: #52c41a;
+      border-radius: var(--qd-radius);
+      background: var(--qd-gain-soft);
+      color: var(--qd-gain);
       font-size: 19px;
     }
 
     .strategy-contract-title {
-      color: #1e293b;
+      color: var(--qd-text);
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     p {
       margin: 3px 0 0;
-      color: #64748b;
+      color: var(--qd-text-secondary);
       font-size: 12px;
       line-height: 1.55;
     }
@@ -3622,12 +3625,12 @@ export default {
     flex: none;
     align-items: center;
     gap: 12px;
-    color: #64748b;
+    color: var(--qd-text-secondary);
     font-size: 12px;
 
     strong {
       margin-left: 3px;
-      color: #1e293b;
+      color: var(--qd-text);
       font-size: 14px;
     }
   }
@@ -3651,8 +3654,8 @@ export default {
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
 
       &:hover {
-        border-color: color-mix(in srgb, var(--primary-color, #1890ff) 28%, var(--qd-border));
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+        border-color: color-mix(in srgb, var(--qd-accent) 28%, var(--qd-border));
+        box-shadow: none;
       }
 
       .summary-icon {
@@ -3662,10 +3665,10 @@ export default {
         justify-content: center;
         width: 42px;
         height: 42px;
-        border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 20%, transparent);
-        border-radius: 10px;
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 9%, transparent);
-        color: var(--primary-color, #1890ff);
+        border: 1px solid color-mix(in srgb, var(--qd-accent) 20%, transparent);
+        border-radius: var(--qd-radius);
+        background: color-mix(in srgb, var(--qd-accent) 9%, transparent);
+        color: var(--qd-accent);
 
         .anticon {
           color: currentColor;
@@ -3676,30 +3679,30 @@ export default {
       .summary-icon-primary,
       .summary-icon-v2,
       .summary-icon-capital {
-        border-color: color-mix(in srgb, var(--primary-color, #1890ff) 20%, transparent);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 9%, transparent);
-        color: var(--primary-color, #1890ff);
+        border-color: color-mix(in srgb, var(--qd-accent) 20%, transparent);
+        background: color-mix(in srgb, var(--qd-accent) 9%, transparent);
+        color: var(--qd-accent);
       }
 
       .summary-icon-success,
       .summary-icon-running,
       .summary-icon-profit {
-        border-color: color-mix(in srgb, #16a37a 20%, transparent);
-        background: color-mix(in srgb, #16a37a 9%, transparent);
-        color: #168460;
+        border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+        background: var(--qd-gain-soft);
+        color: var(--qd-gain);
       }
 
       .summary-icon-warning {
-        border-color: color-mix(in srgb, #d48806 22%, transparent);
-        background: color-mix(in srgb, #d48806 9%, transparent);
-        color: #ad6800;
+        border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+        background: var(--qd-warning-soft);
+        color: var(--qd-warning);
       }
 
       .summary-icon-danger,
       .summary-icon-loss {
-        border-color: color-mix(in srgb, #e5484d 20%, transparent);
-        background: color-mix(in srgb, #e5484d 9%, transparent);
-        color: #cf3036;
+        border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
+        background: var(--qd-loss-soft);
+        color: var(--qd-loss);
       }
 
       .summary-info {
@@ -3708,8 +3711,8 @@ export default {
 
         .summary-value {
           font-size: 22px;
-          font-weight: 700;
-          color: #1e293b;
+          font-weight: 600;
+          color: var(--qd-text);
           line-height: 1.3;
 
           .roi-badge {
@@ -3717,14 +3720,14 @@ export default {
             font-weight: 600;
             margin-left: 6px;
             padding: 1px 6px;
-            border-radius: 4px;
-            background: rgba(0, 0, 0, 0.04);
+            border-radius: var(--qd-radius-sm);
+            background: var(--qd-surface-hover);
           }
         }
 
         .summary-sub {
           font-size: 12px;
-          color: #64748b;
+          color: var(--qd-text-secondary);
           margin-top: 2px;
           white-space: nowrap;
           overflow: hidden;
@@ -3737,14 +3740,14 @@ export default {
 
           span + span::before {
             margin-right: 8px;
-            color: #cbd5e1;
+            color: var(--qd-text-muted);
             content: '·';
           }
         }
 
         .summary-label {
           font-size: 13px;
-          color: #94a3b8;
+          color: var(--qd-text-muted);
           margin-top: 2px;
         }
       }
@@ -3775,10 +3778,10 @@ export default {
         align-items: center;
         height: 32px;
         padding: 0 10px;
-        border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 24%, transparent);
-        border-radius: 4px;
-        color: var(--primary-color, #1890ff);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 8%, transparent);
+        border: 1px solid color-mix(in srgb, var(--qd-accent) 24%, transparent);
+        border-radius: var(--qd-radius-sm);
+        color: var(--qd-accent);
+        background: color-mix(in srgb, var(--qd-accent) 8%, transparent);
         font-size: 13px;
         font-weight: 600;
         white-space: nowrap;
@@ -3820,13 +3823,13 @@ export default {
     gap: 8px;
     margin: -4px 0 12px;
     padding: 8px 12px;
-    background: rgba(24, 144, 255, 0.06);
-    border: 1px solid rgba(24, 144, 255, 0.15);
-    border-radius: 8px;
+    background: var(--qd-tint);
+    border: 1px solid var(--qd-outline);
+    border-radius: var(--qd-radius-md);
 
     .active-filters-label {
       font-size: 12px;
-      color: #64748b;
+      color: var(--qd-text-secondary);
       margin-right: 4px;
     }
   }
@@ -3864,13 +3867,13 @@ export default {
   }
 
   .reward-withdrawal-count {
-    color: #64748b;
+    color: var(--qd-text-secondary);
     font-size: 13px;
     white-space: nowrap;
   }
 
   .summary-currency {
-    color: #94a3b8;
+    color: var(--qd-text-muted);
     font-size: 12px;
     font-weight: 600;
   }
@@ -3889,7 +3892,7 @@ export default {
 
   .section-card-title {
     margin-bottom: 12px;
-    color: #1e3a5f;
+    color: var(--qd-text);
     font-weight: 600;
     font-size: 15px;
     display: flex;
@@ -3901,12 +3904,12 @@ export default {
 
   .section-card-title-icon {
     flex-shrink: 0;
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
   }
 
   .user-table-card {
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-radius: var(--qd-radius);
+    box-shadow: none;
     min-width: 0;
     overflow: hidden;
 
@@ -3915,14 +3918,14 @@ export default {
     }
 
     .text-muted {
-      color: #94a3b8;
+      color: var(--qd-text-muted);
     }
 
     .danger-link {
-      color: #ff4d4f;
+      color: var(--qd-loss);
 
       &:hover {
-        color: #ff7875;
+        color: var(--qd-loss);
       }
     }
   }
@@ -3944,19 +3947,19 @@ export default {
   }
 
   .email-masked {
-    color: #8c8c8c;
+    color: var(--qd-text-muted);
     font-family: ui-monospace, 'Cascadia Mono', 'Source Han Sans SC', monospace;
     letter-spacing: 0.5px;
   }
 
   // PnL colors
   .text-profit {
-    color: #52c41a;
+    color: var(--qd-gain);
     font-weight: 600;
   }
 
   .text-loss {
-    color: #ff4d4f;
+    color: var(--qd-loss);
     font-weight: 600;
   }
 
@@ -3982,8 +3985,8 @@ export default {
   }
 
   .virtual-ledger-label {
-    color: #1677ff;
-    font-size: 10px;
+    color: var(--qd-accent);
+    font-size: 11px;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
@@ -4013,24 +4016,24 @@ export default {
       flex-shrink: 0;
 
       &.dot-running {
-        background: #52c41a;
-        box-shadow: 0 0 6px rgba(82, 196, 26, 0.5);
+        background: var(--qd-gain);
+        box-shadow: none;
         animation: pulse-green 2s infinite;
       }
 
       &.dot-stopped {
-        background: #d9d9d9;
+        background: var(--qd-border-strong);
       }
     }
 
     .status-running {
-      color: #52c41a;
+      color: var(--qd-gain);
       font-weight: 500;
       font-size: 13px;
     }
 
     .status-stopped {
-      color: #999;
+      color: var(--qd-text-muted);
       font-size: 13px;
     }
   }
@@ -4059,7 +4062,7 @@ export default {
   }
 
   .indicator-name {
-    color: #722ed1;
+    color: var(--qd-accent);
     font-size: 12px;
   }
 
@@ -4074,7 +4077,7 @@ export default {
     > strong {
       display: block;
       overflow: hidden;
-      color: #1e293b;
+      color: var(--qd-text);
       font-size: 13px;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -4089,7 +4092,7 @@ export default {
 
     ::v-deep .ant-tag {
       margin-right: 0;
-      font-size: 10px;
+      font-size: 11px;
       line-height: 18px;
     }
   }
@@ -4098,10 +4101,10 @@ export default {
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
     cursor: pointer;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .universe-cell {
@@ -4110,14 +4113,14 @@ export default {
 
     strong {
       overflow: hidden;
-      color: #1e293b;
+      color: var(--qd-text);
       font-size: 12px;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     span {
-      color: #64748b;
+      color: var(--qd-text-secondary);
       font-size: 11px;
     }
   }
@@ -4132,10 +4135,10 @@ export default {
       align-items: center;
       gap: 4px;
       padding: 2px 6px;
-      border: 1px solid #e2e8f0;
-      border-radius: 5px;
-      color: #64748b;
-      font-size: 10px;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      color: var(--qd-text-secondary);
+      font-size: 11px;
     }
 
     .virtual-ledger-label {
@@ -4149,8 +4152,8 @@ export default {
     font-size: 11px;
 
     small {
-      color: #64748b;
-      font-size: 10px;
+      color: var(--qd-text-secondary);
+      font-size: 11px;
     }
   }
 
@@ -4159,216 +4162,11 @@ export default {
   .hash-text {
     font-family: 'Roboto Mono', 'Courier New', monospace;
     font-size: 12px;
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
     cursor: pointer;
 
     &:hover {
       text-decoration: underline;
-    }
-  }
-
-  // Order status tag styles - ensure expired status is visible
-  ::v-deep .ant-tag {
-    &.ant-tag-grey {
-      background-color: #f5f5f5;
-      border-color: #d9d9d9;
-      color: #595959;
-    }
-  }
-
-  // Dark theme
-  &.theme-dark {
-    background: #080808;
-
-    .strategy-contract-banner {
-      border-color: rgba(82, 196, 26, 0.2);
-      background: #0d160b;
-    }
-
-    .strategy-contract-copy {
-      .strategy-contract-title { color: #f3f4f6; }
-      p { color: #7f8b9c; }
-    }
-
-    .strategy-contract-status {
-      color: #7f8b9c;
-
-      strong { color: #e5e7eb; }
-    }
-
-    .reward-withdrawal-count {
-      color: #8b949e;
-    }
-
-    .manage-tabs {
-      ::v-deep .ant-tabs-bar {
-        border-bottom-color: #2a2a2a;
-      }
-      ::v-deep .ant-tabs-tab {
-        color: #8b949e;
-        &:hover {
-          color: #c9d1d9;
-        }
-      }
-      ::v-deep .ant-tabs-tab-active {
-        color: var(--primary-color, #1890ff);
-      }
-    }
-
-    .summary-cards .summary-card {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #111;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
-
-      &:hover {
-        border-color: color-mix(in srgb, var(--primary-color, #1890ff) 30%, #30343b);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-      }
-
-      .summary-icon-success,
-      .summary-icon-running,
-      .summary-icon-profit {
-        color: #45c49a;
-      }
-
-      .summary-icon-warning {
-        color: #e6a843;
-      }
-
-      .summary-icon-danger,
-      .summary-icon-loss {
-        color: #ff6b70;
-      }
-
-      .summary-info {
-        .summary-value {
-          color: #e0e6ed;
-
-          .roi-badge {
-            background: rgba(255, 255, 255, 0.08);
-          }
-        }
-        .summary-sub {
-          color: #8b949e;
-        }
-        .summary-label {
-          color: #6e7681;
-        }
-      }
-    }
-
-    .strategy-source-cell > strong,
-    .universe-cell strong {
-      color: #e5e7eb;
-    }
-
-    .universe-cell span,
-    .activity-cell small {
-      color: #7f8b9c;
-    }
-
-    .runtime-cell span {
-      border-color: rgba(255, 255, 255, 0.1);
-      background: #0d0d0d;
-      color: #aab4c2;
-    }
-
-    .source-id-link {
-      color: #52c41a;
-    }
-
-    .user-table-card {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #111;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-
-      ::v-deep .ant-card-body {
-        background: #111;
-      }
-
-      ::v-deep .ant-table {
-        background: #111;
-        color: #c9d1d9;
-
-        .ant-table-thead > tr > th {
-          background: #0d0d0d;
-          color: #e0e6ed;
-          border-bottom-color: #2a2a2a;
-        }
-
-        .ant-table-tbody > tr > td {
-          border-bottom-color: #2a2a2a;
-        }
-
-        .ant-table-tbody > tr:hover > td {
-          background: #171717;
-        }
-
-        .ant-table-fixed-left .ant-table-thead > tr > th,
-        .ant-table-fixed-right .ant-table-thead > tr > th {
-          background: #252525 !important;
-        }
-
-        .ant-table-fixed-left .ant-table-tbody > tr > td,
-        .ant-table-fixed-right .ant-table-tbody > tr > td {
-          background: #1c1c1c;
-        }
-
-        .ant-table-fixed-left .ant-table-tbody > tr:hover > td,
-        .ant-table-fixed-right .ant-table-tbody > tr:hover > td {
-          background: #252525;
-        }
-      }
-
-      .text-muted {
-        color: #6e7681;
-      }
-
-      h4 {
-        color: #e0e6ed !important;
-      }
-    }
-
-    .section-card-title {
-      color: #e0e6ed;
-    }
-
-    // Charts grid in dark theme
-    .charts-grid {
-      .chart-card {
-        background: #1c1c1c;
-        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-
-        ::v-deep .ant-card-body {
-          background: #1c1c1c;
-        }
-      }
-
-      .chart-card-hint {
-        color: #6e7681;
-      }
-
-      .chart-empty-hint {
-        color: #6e7681;
-      }
-
-      .recent-list .recent-row {
-        border-bottom-color: #2a2a2a;
-
-        .recent-meta {
-          .recent-name { color: #e0e6ed; }
-          .recent-sub  { color: #6e7681; }
-        }
-        .recent-time { color: #6e7681; }
-      }
-    }
-
-    .summary-cards.user-kpi-cards {
-      .summary-card .summary-info .summary-value .delta {
-        &.delta-up   { background: rgba(82, 196, 26, 0.2);  color: #73d13d; }
-        &.delta-down { background: rgba(255, 77, 79, 0.2);  color: #ff7875; }
-        &.delta-flat { background: rgba(255, 255, 255, 0.08); color: #c9d1d9; }
-      }
     }
   }
 
@@ -4385,7 +4183,7 @@ export default {
     cursor: pointer;
     overflow-wrap: anywhere;
     font-weight: 600;
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
     &:hover { text-decoration: underline; }
     &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   }
@@ -4394,27 +4192,27 @@ export default {
   .current-vip-info {
     margin-bottom: 16px;
     padding: 12px 16px;
-    background: #f5f5f5;
-    border-radius: 8px;
+    background: var(--qd-surface-subtle);
+    border-radius: var(--qd-radius-md);
     display: flex;
     align-items: center;
     gap: 12px;
 
     .label {
-      color: #666;
+      color: var(--qd-text-secondary);
     }
 
     .value {
       font-weight: 600;
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
       font-size: 18px;
 
       &.active {
-        color: #52c41a;
+        color: var(--qd-gain);
       }
 
       &.expired {
-        color: #999;
+        color: var(--qd-text-muted);
       }
     }
   }
@@ -4436,14 +4234,14 @@ export default {
         border-radius: 999px;
         line-height: 1.4;
 
-        &.delta-up    { background: rgba(82, 196, 26, 0.15);  color: #389e0d; }
-        &.delta-down  { background: rgba(255, 77, 79, 0.15);  color: #cf1322; }
-        &.delta-flat  { background: rgba(0, 0, 0, 0.05);      color: #595959; }
+        &.delta-up    { background: var(--qd-gain-soft);  color: var(--qd-gain); }
+        &.delta-down  { background: var(--qd-loss-soft);  color: var(--qd-loss); }
+        &.delta-flat  { background: var(--qd-surface-hover);      color: var(--qd-text-secondary); }
       }
     }
 
     .summary-card .summary-info .summary-sub.sub-warn {
-      color: #d48806;
+      color: var(--qd-warning);
       font-weight: 500;
     }
 
@@ -4503,7 +4301,7 @@ export default {
 
     .chart-card-hint {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--qd-text-muted);
       white-space: nowrap;
     }
 
@@ -4524,14 +4322,14 @@ export default {
       align-items: center;
       justify-content: center;
       gap: 8px;
-      color: #94a3b8;
+      color: var(--qd-text-muted);
       font-size: 13px;
       padding: 32px 12px;
       min-height: 200px;
       text-align: center;
     }
     .chart-empty-hint-soft {
-      color: #52c41a;
+      color: var(--qd-gain);
     }
 
     .recent-list {
@@ -4548,7 +4346,7 @@ export default {
         align-items: center;
         gap: 10px;
         padding: 6px 0;
-        border-bottom: 1px dashed rgba(0, 0, 0, 0.06);
+        border-bottom: 1px dashed var(--qd-border);
 
         &:last-child {
           border-bottom: none;
@@ -4561,7 +4359,7 @@ export default {
           .recent-name {
             font-size: 13px;
             font-weight: 600;
-            color: #1e3a5f;
+            color: var(--qd-text);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -4569,7 +4367,7 @@ export default {
 
           .recent-sub {
             font-size: 11px;
-            color: #94a3b8;
+            color: var(--qd-text-muted);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -4578,12 +4376,12 @@ export default {
 
         .recent-time {
           font-size: 11px;
-          color: #94a3b8;
+          color: var(--qd-text-muted);
           white-space: nowrap;
           flex-shrink: 0;
         }
         .recent-time-warn {
-          color: #d48806;
+          color: var(--qd-warning);
           font-weight: 600;
         }
       }
@@ -4601,6 +4399,11 @@ export default {
     .chart-card {
       grid-column: auto !important;
     }
+  }
+
+  /* Two charts side by side leave no room for the axes on a phone. */
+  @media (max-width: 640px) {
+    .charts-grid.charts-grid-2col { grid-template-columns: 1fr !important; }
   }
 
   @media (max-width: 1200px) {
@@ -4725,6 +4528,9 @@ export default {
     .toolbar .toolbar-left {
       flex-direction: column;
 
+      /* the shared toolbar rule sets a 148px basis, which becomes height in a column */
+      > * { flex: 0 0 auto !important; }
+
       .ant-btn {
         width: 100%;
       }
@@ -4744,8 +4550,8 @@ export default {
 /* ---- Manual confirm (admin rescue) -------------------------------- */
 .manual-confirm-btn {
   padding: 0 4px;
-  color: #d4380d;
-  &:hover { color: #fa541c; }
+  color: var(--qd-loss);
+  &:hover { color: var(--qd-loss); }
 }
 
 .manual-tag {
@@ -4755,9 +4561,9 @@ export default {
 
 /* Summary block inside the manual-confirm modal. */
 .mc-summary {
-  background: #fafafa;
-  border: 1px solid #f0f0f0;
-  border-radius: 6px;
+  background: var(--qd-surface-subtle);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
   padding: 12px 14px;
   font-size: 13px;
 
@@ -4772,122 +4578,26 @@ export default {
   }
 
   .mc-label {
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--qd-text-secondary);
     min-width: 64px;
     flex-shrink: 0;
   }
 
-  .mc-amount { font-weight: 700; color: #d4380d; }
-  .mc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 12px; color: rgba(0, 0, 0, 0.78); }
-}
-
-.theme-dark .mc-summary {
-  background: #141414;
-  border-color: #303030;
-  .mc-label { color: rgba(255, 255, 255, 0.55); }
-  .mc-amount { color: #ff7875; }
-  .mc-mono { color: rgba(255, 255, 255, 0.78); }
+  .mc-amount { font-weight: 600; color: var(--qd-loss); }
+  .mc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace; font-size: 12px; color: var(--qd-text); }
 }
 
 </style>
 
 <style lang="less">
-.user-manage-modal-dark {
-  .ant-modal-content,
-  .ant-modal-header,
-  .ant-modal-body,
-  .ant-modal-footer {
-    background: #1c1c1c;
-  }
-
-  .ant-modal-header {
-    border-bottom-color: #2a2a2a;
-  }
-
-  .ant-modal-title {
-    color: #e0e6ed;
-  }
-
-  .ant-modal-close {
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .ant-modal-footer {
-    border-top-color: #2a2a2a;
-  }
-
-  .ant-form-item-label > label,
-  .current-vip-info .label {
-    color: #c9d1d9;
-  }
-
-  .ant-input,
-  .ant-input-password,
-  .ant-input-affix-wrapper,
-  .ant-input-number,
-  .ant-input-number-input,
-  .ant-select-selection,
-  .ant-calendar-picker-input {
-    background: #141414 !important;
-    border-color: #303030 !important;
-    color: #e0e6ed !important;
-  }
-
-  .ant-input::placeholder,
-  .ant-input-password input::placeholder,
-  .ant-input-number-input::placeholder {
-    color: #6e7681;
-  }
-
-  .ant-input-number-handler-wrap {
-    background: #1f1f1f;
-    border-left-color: #303030;
-  }
-
-  .ant-input-number-handler {
-    border-color: #303030;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .ant-input-prefix,
-  .ant-input-affix-wrapper .ant-input-prefix,
-  .ant-input-password-icon,
-  .ant-input-password .anticon,
-  .ant-calendar-picker-icon,
-  .anticon {
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .current-vip-info {
-    background: #141414 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-
-    .label {
-      color: rgba(255, 255, 255, 0.68) !important;
-    }
-
-    .value {
-      color: var(--primary-color, #1890ff) !important;
-    }
-  }
-}
-
 .user-credits-modal {
-  --credits-panel: #fff;
-  --credits-surface: #f7f9fc;
-  --credits-border: #e2e8f0;
-  --credits-text: #1f2937;
-  --credits-secondary: #5f6b7a;
+  --credits-panel: var(--qd-surface);
+  --credits-surface: var(--qd-surface);
+  --credits-border: var(--qd-border);
+  --credits-text: var(--qd-text);
+  --credits-secondary: var(--qd-text-secondary);
 
-  &.user-manage-modal-dark {
-    --credits-panel: #1c1c1c;
-    --credits-surface: #242424;
-    --credits-border: #30343b;
-    --credits-text: #e8eaed;
-    --credits-secondary: #aab1bc;
-  }
-
-  .ant-modal-content { overflow: hidden; border-radius: 12px; }
+  .ant-modal-content { overflow: hidden; border-radius: var(--qd-radius); }
   .ant-modal-header { padding: 20px 24px; }
   .ant-modal-body { padding: 24px; color: var(--credits-text); }
   .ant-modal-header, .ant-modal-footer { border-color: var(--credits-border); }
@@ -4920,7 +4630,7 @@ export default {
     margin-bottom: 24px;
     padding: 16px 20px;
     border: 1px solid var(--credits-border);
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
     background: var(--credits-surface);
 
     .label { color: var(--credits-secondary); font-size: 13px; line-height: 20px; }
@@ -4932,7 +4642,7 @@ export default {
     .ant-form-item:last-child { margin-bottom: 0; }
     .ant-form-item-label { padding-bottom: 8px; line-height: 20px; }
     .ant-form-item-label > label { color: var(--credits-text); font-size: 13px; font-weight: 500; }
-    .ant-input, .ant-input-number { height: 40px; border-radius: 6px; }
+    .ant-input, .ant-input-number { height: 40px; border-radius: var(--qd-radius-md); }
     .ant-input-number-input { height: 38px; font-variant-numeric: tabular-nums; }
     .ant-input::placeholder, .ant-input-number-input::placeholder { color: var(--credits-secondary) !important; opacity: 1; }
   }
@@ -4940,12 +4650,12 @@ export default {
   .ant-modal-footer {
     padding: 16px 24px;
 
-    .ant-btn { min-width: 80px; border-radius: 6px; }
+    .ant-btn { min-width: 80px; border-radius: var(--qd-radius-md); }
     .ant-btn:not(.ant-btn-primary) { color: var(--credits-text); background: var(--credits-panel); border-color: var(--credits-border); }
-    .ant-btn:not(.ant-btn-primary):hover { background: var(--credits-surface); border-color: var(--primary-color, #1890ff); }
+    .ant-btn:not(.ant-btn-primary):hover { background: var(--credits-surface); border-color: var(--qd-accent); }
   }
 
-  .ant-btn:focus-visible, .ant-modal-close:focus-visible { outline: 2px solid var(--primary-color, #1890ff); outline-offset: 2px; }
+  .ant-btn:focus-visible, .ant-modal-close:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 }
 
 @media (max-width: 576px) {
@@ -4957,7 +4667,7 @@ export default {
   }
 
   .user-manage-modal .ant-modal-content {
-    border-radius: 10px;
+    border-radius: var(--qd-radius);
   }
 
   .user-manage-modal .ant-modal-body {
