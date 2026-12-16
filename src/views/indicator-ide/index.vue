@@ -7629,7 +7629,7 @@ export default {
   border: 1px solid var(--qd-border);
   border-radius: var(--qd-radius);
   background: var(--qd-surface);
-  box-shadow: none;
+  box-shadow: var(--qd-shadow-raised);
   transition: width .18s ease, height .18s ease, box-shadow .18s ease;
   &.is-minimized {
     width: 244px;
@@ -7641,7 +7641,6 @@ export default {
   &.is-dragging,
   &.is-resizing {
     user-select: none;
-    box-shadow: none;
     transition: none;
   }
 }
