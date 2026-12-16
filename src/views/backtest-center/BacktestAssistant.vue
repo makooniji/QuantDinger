@@ -14,7 +14,7 @@
             <button type="button" class="backtest-context-help" :aria-label="$t('backtestChat.contextInfo')"><a-icon type="info-circle" /></button>
           </a-tooltip>
         </div>
-        <a-popover v-model="compareOpen" trigger="click" placement="bottomRight" :overlay-class-name="'backtest-compare-popup' + (isDark ? ' is-dark' : '')">
+        <a-popover v-model="compareOpen" trigger="click" placement="bottomRight" :overlay-class-name="'backtest-compare-popup qd-ui' + (isDark ? ' is-dark' : '')">
           <div slot="content" class="backtest-compare-picker">
             <div class="backtest-compare-heading">
               {{ $t('backtestChat.compareAction') }}
@@ -119,10 +119,10 @@ export default {
 .backtest-review-current > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .backtest-context-help { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 28px; padding: 0; border: 0; background: transparent; color: inherit; cursor: help; }
 .backtest-compare-anchor { display: inline-flex; flex-shrink: 0; }
-.backtest-compare-button { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; height: 32px; padding: 0 8px; border: 1px solid var(--ra-line); border-radius: 6px; color: var(--ra-muted); background: transparent; font-size: 12px; cursor: pointer; }
-.backtest-compare-button:hover, .backtest-compare-button.is-selected { color: var(--primary-color); background: var(--ra-subtle); }
+.backtest-compare-button { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; height: 32px; padding: 0 8px; border: 1px solid var(--ra-line); border-radius: var(--qd-radius-md); color: var(--ra-muted); background: transparent; font-size: 12px; cursor: pointer; }
+.backtest-compare-button:hover, .backtest-compare-button.is-selected { color: var(--qd-accent); background: var(--ra-subtle); }
 .backtest-compare-button:disabled { opacity: .5; cursor: not-allowed; }
-.backtest-compare-button:focus-visible, .backtest-context-help:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.backtest-compare-button:focus-visible, .backtest-context-help:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 .backtest-review-evidence { margin: 12px 0 8px; color: var(--ra-muted); font-size: 11px; }
 .backtest-review-evidence summary { cursor: pointer; }
 .backtest-review-evidence p { margin: 6px 0; }
@@ -132,8 +132,8 @@ export default {
 .backtest-compare-picker { width: min(300px, calc(100vw - 64px)); }
 .backtest-compare-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
 .backtest-compare-picker .ant-select { width: 100%; }
-.backtest-compare-popup.is-dark .ant-popover-inner, .backtest-compare-popup.is-dark .ant-popover-arrow { background: #242424; border-color: #333; }
-.backtest-compare-popup.is-dark .ant-popover-inner-content, .backtest-compare-popup.is-dark .ant-select-selection { color: #e3e5e8; }
-.backtest-compare-popup.is-dark .ant-select-selection { background: #191919; border-color: #333; }
-.backtest-compare-popup.is-dark .ant-select-arrow { color: #a2a8b0; }
+.backtest-compare-popup.is-dark .ant-popover-inner, .backtest-compare-popup.is-dark .ant-popover-arrow { background: var(--qd-surface-hover); border-color: var(--qd-border); }
+.backtest-compare-popup.is-dark .ant-popover-inner-content, .backtest-compare-popup.is-dark .ant-select-selection { color: var(--qd-text); }
+.backtest-compare-popup.is-dark .ant-select-selection { background: var(--qd-surface-subtle); border-color: var(--qd-border); }
+.backtest-compare-popup.is-dark .ant-select-arrow { color: var(--qd-text-secondary); }
 </style>

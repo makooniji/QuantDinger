@@ -173,11 +173,11 @@ h2 { margin: 4px 0 16px; font-size: 19px; color: var(--evo-heading); }
 .curve-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--evo-muted); font-size: 12px; }
 .curve-controls button { border: 0; background: transparent; padding: 4px 0; color: var(--evo-accent); cursor: pointer; }
 .curve-legend { display: flex; flex-wrap: wrap; gap: 4px 8px; max-height: 96px; overflow: auto; margin: 8px 0 12px; }
-.curve-legend button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--evo-text); font-size: 12px; cursor: pointer; }
+.curve-legend button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid transparent; border-radius: var(--qd-radius-sm); background: transparent; color: var(--evo-text); font-size: 12px; cursor: pointer; }
 .curve-legend button:hover { background: var(--evo-surface); border-color: var(--evo-border); }
 .curve-legend button[aria-pressed="false"] { opacity: .45; color: var(--evo-muted); text-decoration: line-through; }
 .curve-legend button[aria-pressed="false"] i { filter: grayscale(1); }
-.curve-legend i { width: 14px; height: 3px; border-radius: 2px; }
+.curve-legend i { width: 14px; height: 3px; border-radius: var(--qd-radius-sm); }
 .curve-controls button:focus-visible, .curve-legend button:focus-visible { outline: 2px solid var(--evo-accent); outline-offset: 1px; }
 .research-chart { width: 100%; height: 260px; }
 .research-table-wrap { overflow: auto; border-top: 1px solid var(--evo-border); }
