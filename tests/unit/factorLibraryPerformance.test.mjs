@@ -61,9 +61,8 @@ test('factor detail separates model features from strategy signals', () => {
 test('factor filters use visible chips and compact themed scrollbars', () => {
   assert.match(factorLibrarySource, /factor-library-filter-chip--active/)
   assert.match(factorLibrarySource, /familyCounts\[option\.value\]/)
-  assert.match(factorLibrarySource, /--factor-library-accent: var\(--primary-color, #1890ff\)/)
-  assert.match(factorLibrarySource, /factor-library-filter-chip--active \{[\s\S]*?border-color: color-mix\(in srgb, var\(--factor-library-accent\)/)
-  assert.match(factorLibrarySource, /factor-library-modal--dark \{[\s\S]*?factor-library-notice \{[\s\S]*?background: color-mix\(in srgb, var\(--factor-library-accent\)/)
+  assert.match(factorLibrarySource, /factor-library-filter-chip--active \{[\s\S]*?border-color: color-mix\(in srgb, var\(--qd-accent\)/)
+  assert.match(factorLibrarySource, /factor-library-notice \{[^}]*?background: var\(--qd-tint\)/)
   assert.doesNotMatch(factorLibrarySource, /rgba\(250, 84, 28, 0\.24\)/)
   assert.match(factorLibrarySource, /scrollbar-width: thin/)
   assert.doesNotMatch(factorLibrarySource, /class="factor-library-family-select"/)
@@ -73,7 +72,7 @@ test('factor filters use visible chips and compact themed scrollbars', () => {
 test('dark factor details use dark surfaces and parameter names stay horizontal', () => {
   assert.match(
     factorLibrarySource,
-    /factor-library-modal--dark \{[\s\S]*?\.factor-library-tools,[\s\S]*?\.factor-detail__heading,[\s\S]*?\.factor-detail__section \{[\s\S]*?background: #1b1b1b;/
+    /\.factor-detail__heading \{[^}]*background: var\(--qd-surface\);/
   )
   assert.match(factorLibrarySource, /\.factor-param-grid \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/)
   assert.match(
@@ -86,18 +85,22 @@ test('dark factor details use dark surfaces and parameter names stay horizontal'
 test('custom factor editor keeps every nested surface readable in dark mode', () => {
   assert.match(
     factorLibrarySource,
-    /custom-factor-modal--dark \{[\s\S]*?\.custom-factor-form,[\s\S]*?\.custom-factor-ai,[\s\S]*?\.custom-factor-example,[\s\S]*?\.custom-factor-rule \{[\s\S]*?background: #1b1b1b;/
+    /\.custom-factor-form \{[^}]*background: var\(--qd-surface\);[\s\S]*?\.custom-factor-rule \{[^}]*background: var\(--qd-surface\);/
   )
   assert.match(
     factorLibrarySource,
-    /custom-factor-modal--dark \{[\s\S]*?\.custom-factor-tabs \.ant-tabs-nav \.ant-tabs-tab-active \{[\s\S]*?background: #2a2a2a;/
+    /\.ant-tabs-nav \.ant-tabs-tab-active \{ color: var\(--qd-text\); background: var\(--qd-surface\);/
+  )
+  // The selected direction is filled by the shared rule in themeColor.js, in both themes.
+  assert.match(factorLibrarySource, /class="custom-factor-form__direction"[\s\S]*?<a-radio-group v-model="customForm\.directionHint" button-style="solid">/)
+  assert.doesNotMatch(factorLibrarySource, /custom-factor-form__direction \.ant-radio-button-wrapper-checked/)
+  const themeColorSource = fs.readFileSync(new URL('../../src/components/SettingDrawer/themeColor.js', import.meta.url), 'utf8')
+  assert.match(
+    themeColorSource,
+    /\.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[^}]*background-color: var\(--primary-color-fill\) !important;[^}]*color: var\(--qd-on-primary, #fff\) !important;/
   )
   assert.match(
     factorLibrarySource,
-    /custom-factor-form__direction \.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\)[\s\S]*?background: var\(--primary-color/
-  )
-  assert.match(
-    factorLibrarySource,
-    /custom-factor-rule[\s\S]*?summary > \.anticon:first-child \{ color: var\(--primary-color, #52c41a\);/
+    /custom-factor-rule[\s\S]*?summary > \.anticon:first-child \{ color: var\(--qd-accent\);/
   )
 })

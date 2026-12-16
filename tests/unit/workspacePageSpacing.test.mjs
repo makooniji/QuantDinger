@@ -37,7 +37,7 @@ test('workspace frame owns consistent desktop and compact gutters', () => {
 
 test('indicator IDE remains edge-to-edge outside the shared page frame', () => {
   const source = read('src/views/indicator-ide/index.vue')
-  const root = source.match(/<template>[\s\S]*?<div[^>]+class="indicator-ide"[^>]*>/)?.[0]
+  const root = source.match(/<template>[\s\S]*?<div[^>]+class="indicator-ide qd-ui"[^>]*>/)?.[0]
 
   assert.ok(root)
   assert.doesNotMatch(root, /qd-page-frame/)
@@ -52,8 +52,8 @@ test('strategy IDE presents the editor as one edge-to-edge workspace', () => {
   assert.match(page, /\.script-panel\s*\{[\s\S]*?border: 0;[\s\S]*?border-radius: 0;/)
   assert.match(page, /\.strategy-ai-workspace\s*\{[\s\S]*?border: 0;[\s\S]*?border-radius: 0;/)
   assert.match(editor, /\.editor-layout--split\s*\{[\s\S]*?gap: 0;/)
-  assert.match(editor, /\.side-tabs--split\s*\{[\s\S]*?border-right: 1px solid #e8e8e8;[\s\S]*?border-radius: 0;/)
-  assert.match(editor, /\.editor-layout--split \.code-section\s*\{[\s\S]*?border-right: 1px solid #e8e8e8;[\s\S]*?border-radius: 0;/)
+  assert.match(editor, /\.side-tabs--split\s*\{[\s\S]*?border-right: 1px solid var\(--qd-border\);[\s\S]*?border-radius: 0;/)
+  assert.match(editor, /\.editor-layout--split \.code-section\s*\{[\s\S]*?border-right: 1px solid var\(--qd-border\);[\s\S]*?border-radius: 0;/)
 })
 
 test('AI research does not add a second outer gutter inside the shared frame', () => {

@@ -1,5 +1,5 @@
 <template>
-  <div class="executor-page qd-workspace-page" :class="{ 'theme-dark': isDarkTheme, 'is-embedded': embedded }">
+  <div class="executor-page qd-workspace-page qd-ui" :class="{ 'theme-dark': isDarkTheme, 'is-embedded': embedded }">
     <header v-if="!embedded" class="executor-header">
       <div>
         <div class="executor-kicker">{{ t('executorStrategies.kicker') }}</div>
@@ -1421,8 +1421,8 @@ export default {
 .executor-page {
   min-height: calc(100vh - 64px);
   padding: 16px 20px;
-  background: #f4f6f8;
-  color: #1f2933;
+  background: var(--qd-surface-subtle);
+  color: var(--qd-text);
   overflow-x: hidden;
 }
 
@@ -1440,18 +1440,18 @@ export default {
   flex: 0 0 24px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--qd-border);
   border-radius: 50%;
-  color: #667085;
-  background: #f8fafc;
+  color: var(--qd-text-secondary);
+  background: var(--qd-surface-subtle);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .panel-step {
-  border-color: var(--primary-color, #1890ff);
-  color: #fff;
-  background: var(--primary-color, #1890ff);
+  border-color: var(--qd-accent);
+  color: var(--qd-on-primary);
+  background: var(--qd-accent-fill);
 }
 
 .executor-header {
@@ -1463,21 +1463,21 @@ export default {
 }
 
 .executor-kicker {
-  color: var(--primary-color, #1890ff);
+  color: var(--qd-accent);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
 .executor-header h1 {
   margin: 2px 0 3px;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .executor-header p {
   margin: 0;
-  color: #667085;
+  color: var(--qd-text-secondary);
 }
 
 .executor-header-actions {
@@ -1516,11 +1516,11 @@ export default {
 .executor-catalog,
 .executor-config-panel,
 .executor-preview-panel {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background: var(--qd-surface);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
   padding: 12px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  box-shadow: none;
 }
 
 .is-embedded .executor-config-panel,
@@ -1544,7 +1544,7 @@ export default {
   gap: 8px;
   margin-bottom: 9px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .panel-title--between {
@@ -1559,12 +1559,12 @@ export default {
 
 .safe-mode-pill {
   padding: 4px 8px;
-  border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--qd-accent) 34%, transparent);
   border-radius: 999px;
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 8%, #fff);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--qd-accent);
+  background: var(--qd-tint);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .catalog-item {
@@ -1576,17 +1576,17 @@ export default {
   min-height: 54px;
   padding: 7px 9px;
   margin-bottom: 0;
-  border: 1px solid #edf0f3;
-  border-radius: 8px;
-  background: #f8fafc;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface-subtle);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.16s, background 0.16s;
 }
 
 .catalog-item.active {
-  border-color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 8%, #fff);
+  border-color: var(--qd-accent);
+  background: var(--qd-tint);
 }
 
 .catalog-item.disabled {
@@ -1600,15 +1600,15 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  background: #fff;
-  color: var(--primary-color, #1890ff);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface);
+  color: var(--qd-accent);
 }
 
 .theme-accent-tag {
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, transparent);
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 8%, #fff);
+  border-color: color-mix(in srgb, var(--qd-accent) 34%, transparent);
+  color: var(--qd-accent);
+  background: var(--qd-tint);
 }
 
 .catalog-copy {
@@ -1623,7 +1623,7 @@ export default {
 .catalog-copy small {
   overflow: hidden;
   margin-top: 1px;
-  color: #667085;
+  color: var(--qd-text-secondary);
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1652,9 +1652,9 @@ export default {
 
 .section-title {
   margin: 10px 0 6px;
-  color: var(--primary-color, #1890ff);
+  color: var(--qd-accent);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -1665,15 +1665,15 @@ export default {
 .field-block label {
   display: block;
   margin-bottom: 4px;
-  color: #475467;
+  color: var(--qd-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .field-hint {
   display: block;
   margin-top: 4px;
-  color: #667085;
+  color: var(--qd-text-secondary);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -1683,10 +1683,10 @@ export default {
   gap: 10px;
   margin: 10px 0 14px;
   padding: 12px;
-  border: 1px solid #d8dee6;
-  border-radius: 10px;
-  background: #f8fafc;
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--primary-color, #1890ff) 72%, transparent);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface-subtle);
+  box-shadow: inset 3px 0 0 var(--qd-outline);
 }
 
 .trigger-contract-card__icon {
@@ -1696,22 +1696,22 @@ export default {
   height: 32px;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 30%, transparent);
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 9%, #fff);
+  border-radius: var(--qd-radius);
+  border: 1px solid color-mix(in srgb, var(--qd-accent) 30%, transparent);
+  color: var(--qd-accent);
+  background: var(--qd-tint);
 }
 
-.trigger-contract-card strong { color: #1f2937; font-size: 13px; }
-.trigger-contract-card p { margin: 4px 0 8px; color: #667085; font-size: 11px; line-height: 1.5; }
+.trigger-contract-card strong { color: var(--qd-text); font-size: 13px; }
+.trigger-contract-card p { margin: 4px 0 8px; color: var(--qd-text-secondary); font-size: 11px; line-height: 1.5; }
 .trigger-contract-card__tags { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .risk-layer-card {
   margin: 6px 0 10px;
   padding: 12px;
-  border: 1px solid #d8dee6;
-  border-radius: 10px;
-  background: #fff;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface);
 }
 
 .risk-layer-card__header {
@@ -1731,7 +1731,7 @@ export default {
 .risk-layer-card__header small,
 .trailing-config__intro small {
   margin-top: 3px;
-  color: #667085;
+  color: var(--qd-text-secondary);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -1743,34 +1743,34 @@ export default {
 .risk-scope-badge {
   flex: 0 0 auto;
   padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--qd-accent) 34%, transparent);
   border-radius: 999px;
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 9%, #fff);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--qd-accent);
+  background: var(--qd-tint);
+  font-size: 11px;
+  font-weight: 600;
   line-height: 18px;
   white-space: nowrap;
 }
 
 .risk-scope-badge--stop {
-  border-color: rgba(255, 77, 79, 0.28);
-  color: #cf1322;
-  background: #fff1f0;
+  border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
+  color: var(--qd-loss);
+  background: var(--qd-surface-subtle);
 }
 
 .profit-exit-mode {
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(71, 84, 103, 0.14);
+  border-top: 1px solid var(--qd-border);
 }
 
 .profit-exit-mode > label {
   display: block;
   margin-bottom: 6px;
-  color: #344054;
+  color: var(--qd-text-secondary);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .profit-exit-mode /deep/ .ant-radio-group {
@@ -1794,19 +1794,19 @@ export default {
 .trailing-config {
   margin-top: 10px;
   padding: 10px;
-  border-radius: 8px;
-  background: #f8fafc;
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface-subtle);
 }
 
 .equity-risk-card {
-  background: #f8fafc;
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--primary-color, #1890ff) 72%, transparent);
+  background: var(--qd-surface-subtle);
+  box-shadow: inset 3px 0 0 var(--qd-outline);
 }
 
 .equity-trailing-toggle {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid rgba(71, 84, 103, 0.18);
+  border-top: 1px solid var(--qd-border);
 }
 
 .martingale-budget-notice {
@@ -1820,9 +1820,9 @@ export default {
   justify-content: space-between;
   margin: 4px 0 10px;
   padding: 10px;
-  border: 1px solid #ffe58f;
-  border-radius: 8px;
-  background: #fffbe6;
+  border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface-hover);
 }
 
 .restart-after-stop-card strong,
@@ -1832,7 +1832,7 @@ export default {
 
 .restart-after-stop-card small {
   margin-top: 2px;
-  color: #667085;
+  color: var(--qd-text-secondary);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -1844,12 +1844,12 @@ export default {
 }
 
 .dca-market-notice {
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 32%, transparent);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 7%, #fff);
+  border-color: color-mix(in srgb, var(--qd-accent) 32%, transparent);
+  background: var(--qd-tint);
 
   /deep/ .ant-alert-icon,
   /deep/ .ant-alert-message {
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
   }
 }
 
@@ -1878,9 +1878,9 @@ export default {
   justify-content: space-between;
   margin-bottom: 8px;
   padding: 9px 10px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #f8fafc;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface-subtle);
 }
 
 .anchor-setting label,
@@ -1889,14 +1889,14 @@ export default {
 }
 
 .anchor-setting label {
-  color: #344054;
+  color: var(--qd-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .anchor-setting small {
   margin-top: 2px;
-  color: #667085;
+  color: var(--qd-text-secondary);
   font-size: 11px;
 }
 
@@ -1960,7 +1960,7 @@ export default {
 .is-embedded .executor-config-panel,
 .is-embedded .executor-preview-panel {
   padding: 14px;
-  border-radius: 8px;
+  border-radius: var(--qd-radius-md);
   box-shadow: none;
 }
 
@@ -1977,22 +1977,22 @@ export default {
   min-height: 44px;
   gap: 9px;
   padding: 10px 12px;
-  border-color: #e5e7eb;
-  background: #fff;
+  border-color: var(--qd-border);
+  background: var(--qd-surface);
 }
 
 .is-embedded .catalog-icon {
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
-  border-radius: 6px;
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, transparent);
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-accent);
+  background: color-mix(in srgb, var(--qd-accent) 10%, transparent);
 }
 
 .is-embedded .catalog-item.active {
-  border-color: var(--primary-color, #1890ff);
-  background: #fff;
+  border-color: var(--qd-accent);
+  background: var(--qd-surface);
   box-shadow: none;
 }
 
@@ -2004,12 +2004,12 @@ export default {
 .is-embedded .executor-preview-panel > .panel-title {
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--qd-border);
 }
 
 .is-embedded .section-title {
   margin: 18px 0 10px;
-  color: #344054;
+  color: var(--qd-text-secondary);
   font-size: 13px;
   text-transform: none;
 }
@@ -2049,7 +2049,7 @@ export default {
   margin: 0;
   padding: 14px 0;
   border: 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--qd-border);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -2071,7 +2071,7 @@ export default {
 
 .is-embedded .trailing-config {
   padding: 10px 0 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--qd-border);
   border-radius: 0;
   background: transparent;
 }
@@ -2081,15 +2081,15 @@ export default {
   margin: 0;
   padding: 13px 0;
   border: 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--qd-border);
   border-radius: 0;
   background: transparent;
 }
 
 .is-embedded .advanced-collapse {
   margin-top: 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
   overflow: hidden;
 }
 
@@ -2108,7 +2108,7 @@ export default {
 }
 
 .is-embedded .advanced-collapse /deep/ .ant-collapse-content {
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--qd-border);
   background: transparent;
 }
 
@@ -2129,7 +2129,7 @@ export default {
 
 .is-embedded .summary-cell {
   padding: 10px 12px;
-  background: #fff;
+  background: var(--qd-surface);
 }
 
 .is-embedded .executor-level-table {
@@ -2138,7 +2138,7 @@ export default {
 
 .is-embedded .executor-level-table /deep/ .ant-table-body {
   scrollbar-width: thin;
-  scrollbar-color: rgba(102, 112, 133, 0.42) transparent;
+  scrollbar-color: var(--qd-border-strong) transparent;
 }
 
 .is-embedded .executor-level-table /deep/ .ant-table-body::-webkit-scrollbar {
@@ -2152,15 +2152,15 @@ export default {
 
 .is-embedded .executor-level-table /deep/ .ant-table-body::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(102, 112, 133, 0.42);
+  background: var(--qd-scrim);
 }
 
 .executor-live-account {
   margin: 4px 0 16px;
   padding: 14px;
-  border: 1px solid #ffe0b2;
-  border-radius: 10px;
-  background: #fffaf2;
+  border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface-subtle);
 }
 
 .executor-live-account__row {
@@ -2180,8 +2180,8 @@ export default {
 
 .advanced-collapse /deep/ .ant-collapse-header {
   padding: 8px 0 !important;
-  color: #667085 !important;
-  font-weight: 700;
+  color: var(--qd-text-secondary) !important;
+  font-weight: 600;
 }
 
 .config-actions {
@@ -2193,8 +2193,8 @@ export default {
   z-index: 2;
   margin: 0 -12px -12px;
   padding: 10px 12px;
-  border-top: 1px solid #e5e7eb;
-  background: #fff;
+  border-top: 1px solid var(--qd-border);
+  background: var(--qd-surface);
 }
 
 .config-actions__status {
@@ -2202,13 +2202,13 @@ export default {
   gap: 6px;
   align-items: center;
   min-width: 0;
-  color: var(--primary-color, #1890ff);
+  color: var(--qd-accent);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .config-actions__status.has-error {
-  color: #d46b08;
+  color: var(--qd-warning);
 }
 
 .config-actions__status span {
@@ -2231,17 +2231,17 @@ export default {
 }
 
 .summary-cell {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
   padding: 12px;
-  background: #f8fafc;
+  background: var(--qd-surface-subtle);
 }
 
 .summary-cell span {
   display: block;
-  color: #667085;
+  color: var(--qd-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .summary-cell strong {
@@ -2264,216 +2264,6 @@ export default {
 
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.theme-dark.executor-page {
-  background: #080808;
-  color: #f3f4f6;
-}
-
-.theme-dark .executor-header h1,
-.theme-dark .panel-title,
-.theme-dark .catalog-copy strong,
-.theme-dark .summary-cell strong {
-  color: #f3f4f6;
-}
-
-.theme-dark .executor-header p,
-.theme-dark .field-block label,
-.theme-dark .summary-cell span,
-.theme-dark .catalog-copy small {
-  color: #9aa4b2;
-}
-
-.theme-dark .executor-catalog,
-.theme-dark .executor-config-panel,
-.theme-dark .executor-preview-panel {
-  background: #111111;
-  border-color: #2a2a2a;
-  box-shadow: none;
-}
-
-.theme-dark .catalog-item,
-.theme-dark .summary-cell {
-  background: #171717;
-  border-color: #2a2a2a;
-}
-
-.theme-dark .catalog-item.active {
-  background: #1b1b1b;
-  border-color: var(--primary-color, #1890ff);
-  box-shadow: inset 3px 0 0 var(--primary-color, #1890ff);
-}
-
-.theme-dark .catalog-icon {
-  background: #1b1b1b;
-}
-
-.theme-dark .anchor-setting {
-  border-color: #2a2a2a;
-  background: #171717;
-}
-
-.theme-dark .risk-layer-card {
-  border-color: #2a2a2a;
-  background: #171717;
-}
-
-.theme-dark .risk-layer-card__header strong,
-.theme-dark .trailing-config__intro strong {
-  color: #f3f4f6;
-}
-
-.theme-dark .equity-risk-card {
-  background: #171717;
-}
-
-.theme-dark .trailing-config {
-  background: #111111;
-}
-
-.theme-dark .profit-exit-mode {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.theme-dark .profit-exit-mode > label {
-  color: #f3f4f6;
-}
-
-.theme-dark .risk-scope-badge {
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, #111315);
-}
-
-.theme-dark .risk-scope-badge--stop {
-  border-color: rgba(255, 120, 117, 0.32);
-  color: #ff7875;
-  background: rgba(255, 77, 79, 0.1);
-}
-
-.theme-dark .trigger-contract-card {
-  border-color: #2a2a2a;
-  background: #171717;
-}
-
-.theme-dark .dca-market-notice {
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, #262a2f);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, #111315);
-}
-
-.theme-dark .trigger-contract-card__icon {
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, #262a2f);
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, #111315);
-}
-
-.theme-dark .trigger-contract-card strong { color: #f3f4f6; }
-.theme-dark .trigger-contract-card p { color: #9aa4b2; }
-
-.theme-dark .restart-after-stop-card {
-  border-color: #614700;
-  background: #2b2111;
-}
-
-.theme-dark .field-hint,
-.theme-dark .risk-layer-card__header small,
-.theme-dark .trailing-config__intro small,
-.theme-dark .restart-after-stop-card small {
-  color: #9aa4b2;
-}
-
-.theme-dark .anchor-setting label {
-  color: #f3f4f6;
-}
-
-.theme-dark .anchor-setting small {
-  color: #9aa4b2;
-}
-
-.theme-dark .config-actions {
-  border-color: #2a2a2a;
-  background: #111111;
-}
-
-.theme-dark .safe-mode-pill {
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, #262a2f);
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, #111315);
-}
-
-.theme-dark .theme-accent-tag {
-  border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, #262a2f);
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, #111315);
-}
-
-.theme-dark .compact-segmented /deep/ .ant-radio-button-wrapper {
-  border-color: #2a2a2a;
-  color: rgba(255, 255, 255, 0.72);
-  background: #1b1b1b;
-  box-shadow: none;
-}
-
-.theme-dark .compact-segmented /deep/ .ant-radio-button-wrapper:hover {
-  color: var(--primary-color, #1890ff);
-}
-
-.theme-dark .compact-segmented /deep/ .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  border-color: var(--primary-color, #1890ff);
-  color: #fff;
-  background: var(--primary-color, #1890ff);
-  box-shadow: -1px 0 0 0 var(--primary-color, #1890ff);
-}
-
-.theme-dark .compact-segmented /deep/ .ant-radio-button-wrapper-disabled {
-  border-color: #242424;
-  color: rgba(255, 255, 255, 0.3);
-  background: #141414;
-}
-
-.theme-dark /deep/ .ant-input,
-.theme-dark /deep/ .ant-input-number,
-.theme-dark /deep/ .ant-input-number-input,
-.theme-dark /deep/ .ant-select-selection {
-  border-color: #2a2a2a;
-  color: rgba(255, 255, 255, 0.82);
-  background: #0c0c0c;
-}
-
-.theme-dark.is-embedded .catalog-item,
-.theme-dark.is-embedded .summary-cell {
-  border-color: #2a2a2a;
-  background: #151515;
-}
-
-.theme-dark.is-embedded .catalog-item.active {
-  border-color: var(--primary-color, #1890ff);
-  background: #151515;
-  box-shadow: none;
-}
-
-.theme-dark.is-embedded .catalog-icon {
-  color: var(--primary-color, #1890ff);
-  background: color-mix(in srgb, var(--primary-color, #1890ff) 14%, transparent);
-}
-
-.theme-dark.is-embedded .executor-config-panel > .panel-title,
-.theme-dark.is-embedded .executor-preview-panel > .panel-title,
-.theme-dark.is-embedded .risk-layer-card,
-.theme-dark.is-embedded .anchor-setting,
-.theme-dark.is-embedded .restart-after-stop-card,
-.theme-dark.is-embedded .trailing-config,
-.theme-dark.is-embedded .advanced-collapse {
-  border-color: #2a2a2a;
-  background: transparent;
-  box-shadow: none;
-}
-
-.theme-dark.is-embedded .section-title {
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.theme-dark.is-embedded .advanced-collapse /deep/ .ant-collapse-content {
-  border-color: #2a2a2a;
 }
 
 @media (max-width: 1500px) {
