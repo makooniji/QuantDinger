@@ -1509,11 +1509,7 @@ export default {
         overflow: hidden;
         border-radius: var(--qd-radius-md);
         border: 1px solid var(--qd-outline);
-        background:
-          linear-gradient(var(--qd-tint) 1px, transparent 1px),
-          linear-gradient(90deg, var(--qd-tint) 1px, transparent 1px),
-          var(--qd-surface-subtle);
-        background-size: 100% 18px, 36px 100%, auto;
+        background: var(--qd-surface-subtle);
 
         .visual-line,
         .visual-zone {

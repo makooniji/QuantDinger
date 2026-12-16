@@ -39,7 +39,7 @@ test('theme accent text never overrides the filled radio foreground in first, ho
 
     const filled = rules.find(rule => rule.selector === '.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled)')
     assert.ok(filled, 'one shared checked rule covers first-child, hover and focus without raising specificity')
-    for (const [property, value] of [['background-color', color], ['color', '#fff']]) {
+    for (const [property, value] of [['background-color', 'var(--primary-color-fill)'], ['color', 'var(--qd-on-primary, #fff)']]) {
       const declaration = filled.nodes.find(node => node.prop === property)
       assert.equal(declaration?.value, value)
       assert.equal(declaration?.important, true)
@@ -50,7 +50,7 @@ test('theme accent text never overrides the filled radio foreground in first, ho
 test('selected radio labels inherit their wrapper color for both solid and tinted controls', () => {
   const theme = fs.readFileSync(new URL('../../src/components/SettingDrawer/themeColor.js', import.meta.url), 'utf8')
   const editor = fs.readFileSync(new URL('../../src/views/strategy-center/components/LiveStrategyEditor.vue', import.meta.url), 'utf8')
-  assert.match(theme, /\.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[\s\S]*?color: #fff !important;/)
+  assert.match(theme, /\.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[\s\S]*?color: var\(--qd-on-primary, #fff\) !important;/)
   assert.match(theme, /\.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) > span,[\s\S]*?:focus-within > span \{\s*color: inherit !important;/)
   assert.match(editor, /\.strategy-runtime-product \.ant-radio-button-wrapper-checked[^\{]*\{[^}]*color: var\(--primary-color, #52c41a\) !important;/)
 })

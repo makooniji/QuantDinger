@@ -299,9 +299,9 @@ body.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.
 }
 
 .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  box-shadow: -1px 0 0 0 ${color} !important;
-  background-color: ${color} !important;
-  color: #fff !important;
+  box-shadow: -1px 0 0 0 var(--primary-color-fill) !important;
+  background-color: var(--primary-color-fill) !important;
+  color: var(--qd-on-primary, #fff) !important;
 }
 
 .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) > span,

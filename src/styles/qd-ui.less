@@ -257,3 +257,23 @@ body .qd-ui.ant-popover {
   .ant-popover-message { color: var(--qd-text); }
   .ant-popover-arrow { border-color: var(--qd-surface-raised); background: var(--qd-surface-raised); }
 }
+
+/* Code editors: page surfaces around the editor's own syntax colours. */
+.qd-ui .CodeMirror {
+  &.cm-s-eclipse,
+  &.cm-s-monokai {
+    background: var(--qd-surface);
+    color: var(--qd-text);
+  }
+
+  .CodeMirror-gutters {
+    border-right: 1px solid var(--qd-border);
+    background: var(--qd-surface);
+  }
+
+  .CodeMirror-linenumber { color: var(--qd-text-muted); }
+  &.cm-s-monokai span.cm-comment { color: var(--qd-text-muted); }
+  .CodeMirror-cursor { border-left-color: var(--qd-text); }
+  .CodeMirror-activeline-background { background: var(--qd-surface-subtle); }
+  .CodeMirror-selected { background: var(--qd-tint); }
+}
