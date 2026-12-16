@@ -5350,9 +5350,7 @@ export default {
   min-height: 0;
   overflow: hidden;
   padding: 0;
-  background:
-    var(--qd-surface),
-    var(--qd-surface);
+  background: var(--qd-surface);
   color: var(--qd-text);
 }
 
@@ -5644,9 +5642,7 @@ export default {
 .chat-hero {
   padding: 9px 16px;
   border-bottom: 1px solid var(--qd-border);
-  background:
-    color-mix(in srgb, var(--qd-accent) 7%, transparent),
-    color-mix(in srgb, var(--qd-surface) 76%, transparent);
+  background: var(--qd-surface);
 }
 
 .hero-main {
@@ -7793,9 +7789,7 @@ export default {
 .copilot-workbench .chat-hero {
   min-height: 56px !important;
   padding: 8px 16px !important;
-  background:
-    var(--qd-surface),
-    var(--qd-surface) !important;
+  background: var(--qd-surface) !important;
 }
 
 .copilot-workbench .hero-main {

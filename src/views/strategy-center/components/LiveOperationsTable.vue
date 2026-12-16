@@ -975,7 +975,7 @@ export default {
 .financial-strip > div,.performance-strip > div { min-width: 0; padding: 11px 14px; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-md); background: var(--qd-surface); }
 .financial-strip > div { min-height: 84px; }
 .performance-strip > div { min-height: 72px; }
-.financial-strip span,.performance-strip span { display: block; margin-bottom: 4px; overflow: hidden; color: var(--qd-text-muted); font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.financial-strip span,.performance-strip span { display: block; margin-bottom: 4px; color: var(--qd-text-muted); font-size: 11px; font-weight: 500; overflow-wrap: anywhere; hyphens: auto; }
 .financial-strip strong,.performance-strip strong { display: block; overflow: hidden; color: var(--qd-text); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
 .financial-strip small,.performance-strip small { display: block; margin-top: 3px; color: var(--qd-text-muted); font-size: 11px; font-weight: 500; line-height: 1.3; }
 .financial-strip .primary-financial-card { border-color: var(--qd-outline); background: var(--qd-tint); }

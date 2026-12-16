@@ -825,7 +825,7 @@ export default {
     border: 1px solid var(--sc-border);
     border-radius: var(--sc-radius-sm, 6px);
     background: var(--sc-surface-subtle);
-    span { display: block; margin-bottom: 4px; overflow: hidden; color: var(--sc-muted); font-size: 11px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    span { display: block; margin-bottom: 4px; color: var(--sc-muted); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
     strong { display: block; overflow: hidden; color: var(--sc-text); font-size: 15px; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
   }
   .cost-positive { color: var(--sc-positive, @success-color); }
@@ -892,6 +892,8 @@ export default {
       text-align: left;
     }
     .trade-type-tag {
+      max-width: 100%;
+      white-space: normal;
       margin: 0 0 4px 0;
       font-weight: 600;
       border-radius: var(--qd-radius-md);

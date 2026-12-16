@@ -514,7 +514,6 @@ export default {
   .vip-free-tag {
     display: inline-flex;
     align-items: center;
-    max-width: 82px;
     padding: 4px 8px;
     border-radius: var(--qd-radius-sm);
     font-size: 12px;
@@ -726,6 +725,9 @@ export default {
       border-radius: var(--qd-radius-md);
 
       .kpi-cell {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         text-align: center;
         min-width: 0;
       }
@@ -734,9 +736,8 @@ export default {
         font-size: 11px;
         color: var(--qd-text-muted);
         line-height: 1.4;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
+        hyphens: auto;
       }
 
       .kpi-value {

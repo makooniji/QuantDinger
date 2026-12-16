@@ -1794,7 +1794,7 @@ export default {
 .benchmark-analysis-subheading { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--qd-border); color: var(--qd-text-secondary); font-size: var(--type-body); }
 .benchmark-analysis-grid--advanced { margin-top: 6px; }
 .benchmark-analysis-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; min-width: 0; padding: 7px 0; border-bottom: 1px solid var(--qd-border); }
-.benchmark-analysis-metric > span { overflow: hidden; color: var(--qd-text-secondary); font-size: var(--type-caption); text-overflow: ellipsis; white-space: nowrap; }
+.benchmark-analysis-metric > span { color: var(--qd-text-secondary); font-size: var(--type-caption); overflow-wrap: anywhere; hyphens: auto; }
 .benchmark-analysis-metric .anticon { margin-left: 4px; cursor: help; }
 .benchmark-analysis-metric strong { grid-row: 1 / 3; grid-column: 2; align-self: center; color: var(--qd-text); font-size: var(--type-metric); }
 .benchmark-analysis-meta /deep/ .analysis-accent-tag { border-color: color-mix(in srgb, var(--analysis-accent) 34%, transparent); color: var(--analysis-accent); background: color-mix(in srgb, var(--analysis-accent) 8%, transparent); }

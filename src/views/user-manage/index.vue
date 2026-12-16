@@ -2650,7 +2650,7 @@ export default {
       const textColor = this._chartTextColor()
       const primaryColor = this._chartPrimaryColor()
       inst.setOption({
-        grid: { left: 56, right: 56, top: 36, bottom: 36 },
+        grid: { left: 56, right: 56, top: 36, bottom: 56 },
         tooltip: {
           trigger: 'axis',
           backgroundColor: this._chartTooltipBg(),
@@ -2663,7 +2663,7 @@ export default {
             this.$t('userManage.legendTotal') || 'Cumulative'
           ],
           textStyle: { color: textColor },
-          top: 0
+          bottom: 0
         },
         xAxis: {
           type: 'category',
@@ -3729,14 +3729,13 @@ export default {
           font-size: 12px;
           color: var(--qd-text-secondary);
           margin-top: 2px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          line-height: 1.35;
         }
 
         .strategy-class-breakdown {
           display: flex;
-          gap: 8px;
+          flex-wrap: wrap;
+          gap: 0 8px;
 
           span + span::before {
             margin-right: 8px;
@@ -4534,11 +4533,6 @@ export default {
       .ant-btn {
         width: 100%;
       }
-    }
-
-    .summary-cards .summary-card .summary-sub {
-      white-space: normal;
-      line-height: 1.35;
     }
 
     ::v-deep .ant-pagination-options {

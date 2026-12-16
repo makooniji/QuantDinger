@@ -648,6 +648,9 @@ export default {
   box-shadow: var(--qd-focus-ring);
 }
 
+.universe-card--active .universe-card__code,
+.universe-card--active .universe-card__stats { color: var(--qd-text-secondary); }
+
 .universe-card__scope--watchlist {
   border-color: color-mix(in srgb, var(--qd-accent) 28%, transparent);
   color: var(--qd-accent);

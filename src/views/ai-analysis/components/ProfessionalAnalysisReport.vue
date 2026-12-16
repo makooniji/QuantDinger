@@ -1054,8 +1054,8 @@ export default {
 .report-preview article { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--report-border); border-radius: var(--qd-radius); background: var(--report-soft); }
 .report-preview article > .anticon { color: var(--qd-accent); font-size: 17px; }
 .report-preview article div { display: grid; min-width: 0; gap: 2px; }
-.report-preview article strong { overflow: hidden; color: var(--report-text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.report-preview article span { overflow: hidden; color: var(--report-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.report-preview article strong { color: var(--report-text); font-size: 12px; overflow-wrap: anywhere; }
+.report-preview article span { color: var(--report-muted); font-size: 11px; overflow-wrap: anywhere; }
 
 .executive-summary, .quality-panel, .report-section { padding: 16px; border: 1px solid var(--report-border); border-radius: var(--qd-radius); background: var(--report-soft); }
 .executive-summary p, .dimension-card p, .scenario-grid p, .claim-list p { margin: 8px 0 0; color: var(--report-text); line-height: 1.75; }
