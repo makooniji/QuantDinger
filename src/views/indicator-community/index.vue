@@ -1988,6 +1988,7 @@ export default {
 
   .admin-tabs {
     display: inline-block;
+    max-width: 100%;
     margin-bottom: 14px;
     padding: 4px;
     border: 1px solid var(--qd-border);
@@ -2048,6 +2049,7 @@ export default {
       margin-left: 6px;
       vertical-align: middle;
       transform: none;
+      animation: none; // its zoom shifts the count sideways, which also counts as overflow
     }
   }
 
