@@ -1046,6 +1046,7 @@ const locale = {
   "app.setting.themecolor.daybreak": "Bleu Aube (Par défaut)",
   "app.setting.themecolor.dust": "Rouge poussière",
   "app.setting.themecolor.geekblue": "Bleu Geek",
+  "app.setting.themecolor.cobalt": "Bleu cobalt",
   "app.setting.themecolor.green": "Vert polaire",
   "app.setting.themecolor.purple": "Violet doré",
   "app.setting.themecolor.sunset": "Orange coucher de soleil",

@@ -8,7 +8,7 @@ const isThemeColor = value => /^#[0-9a-f]{6}$/i.test(String(value || '').trim())
 export function normalizeThemeColor (value, fallback) {
   if (isThemeColor(value)) return String(value).trim().toUpperCase()
   if (isThemeColor(fallback)) return String(fallback).trim().toUpperCase()
-  return '#52C41A'
+  return '#2454D6'
 }
 
 export function getStoredThemeColor (fallback) {

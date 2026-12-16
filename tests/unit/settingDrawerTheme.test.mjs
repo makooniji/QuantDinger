@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
-import themeColor from '../../src/components/SettingDrawer/themeColor.js'
+import themeColor, { contrastRatio } from '../../src/components/SettingDrawer/themeColor.js'
 
 const componentPath = fileURLToPath(
   new URL('../../src/components/SettingDrawer/SettingDrawer.vue', import.meta.url)
@@ -70,4 +70,18 @@ test('setting drawer uses a responsive desktop width and keeps page style labels
   assert.match(source, /drawerWidth \(\) \{\s*return this\.isMobile \? '100%' : 380\s*\}/)
   assert.match(source, /> span:not\(\.appearance-preview\) \{[\s\S]*?font-weight: 600;[\s\S]*?white-space: nowrap;/)
   assert.doesNotMatch(source, /> span:not\(\.appearance-preview\) \{[\s\S]*?text-overflow: ellipsis;/)
+})
+
+test('every palette color yields a legible fill and accent text in both themes', async () => {
+  const config = fs.readFileSync(new URL('../../src/components/SettingDrawer/settingConfig.js', import.meta.url), 'utf8')
+  const palette = [...config.matchAll(/color: '(#[0-9A-F]{6})'/g)].map(match => match[1])
+  assert.ok(palette.includes('#2454D6') && palette.includes('#52C41A'))
+  for (const color of palette) {
+    const rules = await themeRules(color)
+    const read = (selector, prop) => rules.find(rule => rule.selector === selector).nodes.find(node => node.prop === prop).value
+    assert.ok(contrastRatio(read(':root', '--primary-color-fill'), '#ffffff') >= 4.5, color)
+    assert.ok(contrastRatio(read(':root', '--primary-color-on-light'), '#ffffff') >= 4.5, color)
+    assert.ok(contrastRatio(read('body.dark', '--primary-color-fill'), '#0e1116') >= 4.5, color)
+    assert.ok(contrastRatio(read(':root', '--primary-color-on-dark'), '#161a21') >= 4.5, color)
+  }
 })

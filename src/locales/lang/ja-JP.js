@@ -1046,6 +1046,7 @@ const locale = {
   "app.setting.themecolor.daybreak": "デイブレイクブルー（デフォルト）",
   "app.setting.themecolor.dust": "ダストレッド",
   "app.setting.themecolor.geekblue": "ギークブルー",
+  "app.setting.themecolor.cobalt": "コバルトブルー",
   "app.setting.themecolor.green": "ポーラーグリーン",
   "app.setting.themecolor.purple": "ゴールデンパープル",
   "app.setting.themecolor.sunset": "サンセットオレンジ",

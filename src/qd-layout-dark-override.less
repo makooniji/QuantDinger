@@ -21,27 +21,6 @@
  * the header and sidebar when the theme changes.
  */
 
-/* Dark header with a highlighted top edge. */
-.basic-layout-wrapper.dark .ant-layout-header,
-.basic-layout-wrapper.realdark .ant-layout-header,
-body.dark .basic-layout-wrapper .ant-layout-header,
-body.realdark .basic-layout-wrapper .ant-layout-header {
-  background: #0f0f10 !important;
-  background-color: #0f0f10 !important;
-  border-bottom: 1px solid #1c1c1c !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-}
-
-.basic-layout-wrapper.dark .ant-pro-global-header,
-.basic-layout-wrapper.realdark .ant-pro-global-header,
-body.dark .basic-layout-wrapper .ant-pro-global-header,
-body.realdark .basic-layout-wrapper .ant-pro-global-header {
-  background: #0f0f10 !important;
-  background-color: #0f0f10 !important;
-  border-bottom: none !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-}
-
 /* Use neutral backgrounds on dashboard and settings pages. */
 .basic-layout-wrapper.dark .ant-pro-page-header-wrap,
 .basic-layout-wrapper.realdark .ant-pro-page-header-wrap,
@@ -53,131 +32,41 @@ body.dark .basic-layout-wrapper .ant-pro-page-header-wrap,
 body.realdark .basic-layout-wrapper .ant-pro-page-header-wrap,
 body.dark .basic-layout-wrapper .ant-pro-page-header-wrap-children-content,
 body.realdark .basic-layout-wrapper .ant-pro-page-header-wrap-children-content {
-  background: #0f0f10 !important;
-  background-color: #0f0f10 !important;
+  background: var(--qd-canvas) !important;
+  background-color: var(--qd-canvas) !important;
   margin: 0 !important;
   padding: 0 !important;
-}
-
-.basic-layout-wrapper.dark .ant-layout-header .ant-menu,
-.basic-layout-wrapper.realdark .ant-layout-header .ant-menu,
-body.dark .basic-layout-wrapper .ant-layout-header .ant-menu,
-body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu {
-  background: #0f0f10 !important;
-  background-color: #0f0f10 !important;
-}
-
-/* Keep the contact panel distinct from the sidebar without reducing opacity. */
-.basic-layout-wrapper.dark .custom-menu-footer,
-.basic-layout-wrapper.realdark .custom-menu-footer,
-body.dark .basic-layout-wrapper .custom-menu-footer,
-body.realdark .basic-layout-wrapper .custom-menu-footer {
-  background: #111111 !important;
-  background-color: #111111 !important;
-  border-top: 1px solid #1c1c1c !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  color: rgba(255, 255, 255, 0.88) !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .menu-footer-content .footer-section,
-.basic-layout-wrapper.realdark .custom-menu-footer .menu-footer-content .footer-section {
-  padding: 4px 2px !important;
-  margin-bottom: 6px !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .menu-footer-content .footer-section:hover,
-.basic-layout-wrapper.realdark .custom-menu-footer .menu-footer-content .footer-section:hover {
-  background: transparent !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .footer-section .section-title,
-.basic-layout-wrapper.realdark .custom-menu-footer .footer-section .section-title {
-  color: rgba(255, 255, 255, 0.5) !important;
-  opacity: 1 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
-  font-size: 9px !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .footer-section .section-links,
-.basic-layout-wrapper.realdark .custom-menu-footer .footer-section .section-links {
-  opacity: 1 !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .footer-section .section-links a,
-.basic-layout-wrapper.realdark .custom-menu-footer .footer-section .section-links a {
-  color: rgba(255, 255, 255, 0.68) !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .footer-section.copyright,
-.basic-layout-wrapper.realdark .custom-menu-footer .footer-section.copyright {
-  color: rgba(255, 255, 255, 0.45) !important;
-  border-top-color: #1c1c1c !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .footer-section.version,
-.basic-layout-wrapper.realdark .custom-menu-footer .footer-section.version {
-  color: rgba(255, 255, 255, 0.35) !important;
-}
-
-.basic-layout-wrapper.dark .custom-menu-footer .social-icon,
-.basic-layout-wrapper.realdark .custom-menu-footer .social-icon {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: rgba(255, 255, 255, 0.75) !important;
-}
-
-/* Reset the footer colors when switching to the light theme. */
-.basic-layout-wrapper.light .custom-menu-footer {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  border-top-color: #e8e8e8 !important;
-  box-shadow: none !important;
-  color: rgba(0, 0, 0, 0.85) !important;
-}
-
-.basic-layout-wrapper.light .custom-menu-footer .footer-section .section-links {
-  opacity: 0.75;
 }
 
 /* Global confirmation dialogs in dark mode. */
 body.dark .ant-modal-confirm,
 body.realdark .ant-modal-confirm {
   .ant-modal-content {
-    background: #1f1f1f !important;
+    background: var(--qd-surface-raised) !important;
   }
   .ant-modal-body {
-    background: #1f1f1f !important;
-    color: rgba(255, 255, 255, 0.85) !important;
+    background: var(--qd-surface-raised) !important;
+    color: var(--qd-text) !important;
   }
   .ant-modal-confirm-title {
-    color: rgba(255, 255, 255, 0.85) !important;
+    color: var(--qd-text) !important;
   }
   .ant-modal-confirm-content {
-    color: rgba(255, 255, 255, 0.65) !important;
+    color: var(--qd-text-secondary) !important;
   }
   .ant-btn {
-    background: #2a2a2a !important;
-    border-color: #434343 !important;
-    color: rgba(255, 255, 255, 0.85) !important;
+    background: var(--qd-surface-hover) !important;
+    border-color: var(--qd-border-strong) !important;
+    color: var(--qd-text) !important;
     &:hover {
       border-color: var(--primary-color, #1890ff) !important;
       color: var(--primary-color, #1890ff) !important;
     }
   }
   .ant-btn-primary {
-    background: var(--primary-color, #1890ff) !important;
-    border-color: var(--primary-color, #1890ff) !important;
-    color: #fff !important;
-    &:hover {
-      background: var(--primary-color-hover, #40a9ff) !important;
-      border-color: var(--primary-color-hover, #40a9ff) !important;
-    }
+    background: var(--qd-accent-fill) !important;
+    border-color: var(--qd-accent-fill) !important;
+    color: var(--qd-on-primary) !important;
   }
 }
 
@@ -190,9 +79,9 @@ body.dark :where(.ant-modal-wrap .ant-modal-body),
 body.realdark :where(.ant-modal-wrap .ant-modal-body),
 body.dark :where(.ant-modal-wrap .ant-modal-footer),
 body.realdark :where(.ant-modal-wrap .ant-modal-footer) {
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.82);
-  background: #1b1b1b;
+  border-color: var(--qd-border);
+  color: var(--qd-text);
+  background: var(--qd-surface-raised);
 }
 
 body.dark :where(.ant-modal-wrap .ant-modal-title),
@@ -201,7 +90,7 @@ body.dark :where(.ant-modal-wrap .ant-modal-close),
 body.realdark :where(.ant-modal-wrap .ant-modal-close),
 body.dark :where(.ant-modal-wrap .ant-form-item-label > label),
 body.realdark :where(.ant-modal-wrap .ant-form-item-label > label) {
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--qd-text);
 }
 
 body.dark :where(.ant-modal-wrap .ant-card),
@@ -210,9 +99,9 @@ body.dark :where(.ant-modal-wrap .ant-collapse-content),
 body.realdark :where(.ant-modal-wrap .ant-collapse-content),
 body.dark :where(.ant-modal-wrap .ant-descriptions-view),
 body.realdark :where(.ant-modal-wrap .ant-descriptions-view) {
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.82);
-  background: #202020;
+  border-color: var(--qd-border);
+  color: var(--qd-text);
+  background: var(--qd-surface-hover);
 }
 
 body.dark :where(.ant-modal-wrap .ant-input),
@@ -223,9 +112,9 @@ body.dark :where(.ant-modal-wrap .ant-input-number-input),
 body.realdark :where(.ant-modal-wrap .ant-input-number-input),
 body.dark :where(.ant-modal-wrap .ant-select-selection),
 body.realdark :where(.ant-modal-wrap .ant-select-selection) {
-  border-color: rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.82);
-  background: #202020;
+  border-color: var(--qd-border-strong);
+  color: var(--qd-text);
+  background: var(--qd-surface-hover);
 }
 
 /* Keep empty-state copy readable wherever Ant Design renders it, including portals. */
@@ -234,7 +123,7 @@ body.realdark :where(.ant-modal-wrap .ant-select-selection) {
 body.dark .ant-empty,
 body.realdark .ant-empty,
 .theme-dark .ant-empty {
-  color: rgba(255, 255, 255, 0.52) !important;
+  color: var(--qd-text-muted) !important;
 }
 
 .basic-layout-wrapper.dark .ant-empty-description,
@@ -247,7 +136,7 @@ body.realdark .ant-empty-description,
 body.dark .ant-empty-footer,
 body.realdark .ant-empty-footer,
 .theme-dark .ant-empty-footer {
-  color: rgba(255, 255, 255, 0.52) !important;
+  color: var(--qd-text-muted) !important;
 }
 
 /* Preserve text contrast in dark payment dialogs. */
@@ -385,8 +274,8 @@ body.realdark .ant-table-body,
 .basic-layout-wrapper.realdark .ant-table-placeholder,
 body.dark .ant-table-placeholder,
 body.realdark .ant-table-placeholder {
-  background: #111111 !important;
-  border-color: #262626 !important;
+  background: var(--qd-surface) !important;
+  border-color: var(--qd-border) !important;
 }
 
 .basic-layout-wrapper.dark .ant-table,
@@ -394,7 +283,7 @@ body.realdark .ant-table-placeholder {
 body.dark .ant-table,
 body.realdark .ant-table,
 .theme-dark .ant-table {
-  border-color: #262626 !important;
+  border-color: var(--qd-border) !important;
 }
 
 .basic-layout-wrapper.dark .ant-table-bordered .ant-table-content,
@@ -409,16 +298,16 @@ body.realdark .ant-table-bordered .ant-table-body,
 .basic-layout-wrapper.realdark .ant-table-bordered table,
 body.dark .ant-table-bordered table,
 body.realdark .ant-table-bordered table {
-  border-color: #262626 !important;
+  border-color: var(--qd-border) !important;
 }
 
 .basic-layout-wrapper.dark .ant-table-thead > tr > th,
 .basic-layout-wrapper.realdark .ant-table-thead > tr > th,
 body.dark .ant-table-thead > tr > th,
 body.realdark .ant-table-thead > tr > th {
-  color: rgba(255, 255, 255, 0.86) !important;
-  background: #0d0d0d !important;
-  border-color: #262626 !important;
+  color: var(--qd-text) !important;
+  background: var(--qd-surface-subtle) !important;
+  border-color: var(--qd-border) !important;
 }
 
 .basic-layout-wrapper.dark .ant-table-tbody > tr > td,
@@ -430,14 +319,14 @@ body.realdark .ant-table-tbody > tr > td,
 body.dark .ant-table-placeholder,
 body.realdark .ant-table-placeholder {
   color: rgba(255, 255, 255, 0.68) !important;
-  border-color: #262626 !important;
+  border-color: var(--qd-border) !important;
 }
 
 .basic-layout-wrapper.dark .ant-table-tbody > tr:hover > td,
 .basic-layout-wrapper.realdark .ant-table-tbody > tr:hover > td,
 body.dark .ant-table-tbody > tr:hover > td,
 body.realdark .ant-table-tbody > tr:hover > td {
-  background: #1a1a1a !important;
+  background: var(--qd-surface-hover) !important;
 }
 
 /* Normalize Ant Design table borders across dark pages and portal overlays. */
@@ -449,8 +338,8 @@ body.dark .ant-drawer .ant-table,
 body.realdark .ant-drawer .ant-table,
 body.dark .ant-modal .ant-table,
 body.realdark .ant-modal .ant-table {
-  color: rgba(255, 255, 255, 0.72) !important;
-  background: #111111 !important;
+  color: var(--qd-text-secondary) !important;
+  background: var(--qd-surface) !important;
 }
 
 .theme-dark .ant-table-thead > tr > th,
@@ -458,9 +347,9 @@ body.dark .ant-drawer .ant-table-thead > tr > th,
 body.realdark .ant-drawer .ant-table-thead > tr > th,
 body.dark .ant-modal .ant-table-thead > tr > th,
 body.realdark .ant-modal .ant-table-thead > tr > th {
-  color: rgba(255, 255, 255, 0.86) !important;
-  background: #0d0d0d !important;
-  border-color: #262626 !important;
+  color: var(--qd-text) !important;
+  background: var(--qd-surface-subtle) !important;
+  border-color: var(--qd-border) !important;
 }
 
 .theme-dark .ant-table-tbody > tr > td,
@@ -469,9 +358,9 @@ body.dark .ant-drawer .ant-table-tbody > tr > td,
 body.realdark .ant-drawer .ant-table-tbody > tr > td,
 body.dark .ant-modal .ant-table-tbody > tr > td,
 body.realdark .ant-modal .ant-table-tbody > tr > td {
-  color: rgba(255, 255, 255, 0.7) !important;
-  background: #111111 !important;
-  border-color: #262626 !important;
+  color: var(--qd-text-secondary) !important;
+  background: var(--qd-surface) !important;
+  border-color: var(--qd-border) !important;
 }
 
 .theme-dark .ant-table-bordered,
@@ -488,11 +377,11 @@ body.realdark .ant-drawer .ant-table-bordered,
 body.realdark .ant-drawer .ant-table-bordered .ant-table-content,
 body.realdark .ant-drawer .ant-table-bordered .ant-table-thead > tr > th,
 body.realdark .ant-drawer .ant-table-bordered .ant-table-tbody > tr > td {
-  border-color: #262626 !important;
+  border-color: var(--qd-border) !important;
 }
 
 .theme-dark .ant-table-tbody > tr:hover > td,
 body.dark .ant-drawer .ant-table-tbody > tr:hover > td,
 body.realdark .ant-drawer .ant-table-tbody > tr:hover > td {
-  background: #1a1a1a !important;
+  background: var(--qd-surface-hover) !important;
 }

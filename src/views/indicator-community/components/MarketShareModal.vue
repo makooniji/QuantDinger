@@ -217,14 +217,14 @@ export default {
   },
   computed: {
     ...mapState({
-      primaryColor: state => state.app.color || '#52C41A'
+      primaryColor: state => state.app.color || '#2454D6'
     }),
     shareStyleVars () {
       return { '--share-accent': this.shareAccentColor }
     },
     shareAccentColor () {
       const color = String(this.primaryColor || '').trim()
-      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#52C41A'
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#2454D6'
     },
     isRtlLocale () {
       return String(this.$i18n.locale || '').toLowerCase().startsWith('ar')

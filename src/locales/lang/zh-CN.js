@@ -1318,6 +1318,7 @@ const locale = {
   "app.setting.themecolor.daybreak": "拂晓蓝（默认）",
   "app.setting.themecolor.dust": "薄暮",
   "app.setting.themecolor.geekblue": "极客蓝",
+  "app.setting.themecolor.cobalt": "钴蓝",
   "app.setting.themecolor.green": "极光绿",
   "app.setting.themecolor.purple": "酱紫",
   "app.setting.themecolor.sunset": "日暮",

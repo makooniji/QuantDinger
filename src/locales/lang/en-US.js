@@ -1411,6 +1411,7 @@ const locale = {
   "app.setting.themecolor.cyan": "Cyan",
   "app.setting.themecolor.green": "Polar Green",
   "app.setting.themecolor.geekblue": "Geek Blue",
+  "app.setting.themecolor.cobalt": "Cobalt",
   "app.setting.themecolor.purple": "Golden Purple",
   "app.setting.tooltip": "Page Settings",
   "notice.title": "Notifications",
