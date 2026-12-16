@@ -724,12 +724,14 @@ export default {
 .meter-model-table td { height: 48px; vertical-align: top; }
 .meter-model-table .meter-enabled { width: 52px; text-align: center; }
 .meter-model-table td.meter-enabled { padding-top: 14px; }
-.meter-model-table .meter-model-number { width: 12.5%; }
-.meter-model-table .meter-model-limit { width: 8.5%; }
-.meter-model-table .meter-model-action { width: 76px; text-align: right; }
+.meter-model-table .meter-model-number { width: 10%; }
+.meter-model-table .meter-model-limit { width: 104px; }
+.meter-model-table .meter-model-action { width: 84px; padding-inline: 0; text-align: right; }
 .meter-model-field { display: block; min-width: 0; }
 .meter-model-field .ant-input-number { width: 100%; }
 .meter-model-field .ant-input, .meter-model-field ::v-deep .ant-input-number-input { font-variant-numeric: tabular-nums; }
+.meter-model-table td:not(:nth-child(2)) .meter-model-field .ant-input { padding-inline: 8px; }
+.meter-model-field ::v-deep .ant-input-number-input { padding: 0 24px 0 8px; }
 .meter-model-status { display: block; color: var(--qd-text-secondary); margin-top: 4px; }
 .meter-inline-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .meter-list-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 8px 0; }
