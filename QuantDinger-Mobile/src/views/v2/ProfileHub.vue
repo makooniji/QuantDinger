@@ -35,7 +35,7 @@
 
     <section v-for="group in menuGroups" :key="group[0].path" class="menu-list v2-card">
       <button v-for="item in group" :key="item.path" type="button" @click="handleMenu(item)">
-        <i class="menu-icon" :class="item.tone" aria-hidden="true"><van-icon :name="item.icon" /></i>
+        <i class="menu-icon" aria-hidden="true"><van-icon :name="item.icon" /></i>
         <span>{{ item.label }}</span>
         <em v-if="item.meta">{{ item.meta }}</em>
         <van-icon name="arrow" aria-hidden="true" />
@@ -70,20 +70,20 @@ const avatarUrl=computed(()=>{const raw=String(userInfo.value?.avatar||'').trim(
 const marketplaceEnabled = ref(false)
 const menuGroups = computed(() => [
   [
-    {label:t('assetHome.title'),icon:'balance-o',tone:'aqua',path:'/market'},
-    ...(marketplaceEnabled.value ? [{label:t('v2.profile.myPurchases'),icon:'cart-o',tone:'blue',path:'/market/my-purchases'}] : []),
-    {label:t('v2.profile.pointsMember'),icon:'gem-o',tone:'amber',path:'/profile/credits'},
+    {label:t('assetHome.title'),icon:'balance-o',path:'/market'},
+    ...(marketplaceEnabled.value ? [{label:t('v2.profile.myPurchases'),icon:'cart-o',path:'/market/my-purchases'}] : []),
+    {label:t('v2.profile.pointsMember'),icon:'gem-o',path:'/profile/credits'},
   ],
   [
-    {label:t('v2.profile.accountSecurity'),icon:'shield-o',tone:'blue',path:'/profile/security'},
-    {label:t('v2.profile.mfa'),icon:'scan',tone:'aqua',path:'/profile/mfa',meta:mfa.value===null?'—':t(mfa.value?'profile.enabled':'profile.disabled')},
-    {label:t('v2.profile.loginLog'),icon:'records-o',tone:'violet',path:'/profile/login-logs'},
+    {label:t('v2.profile.accountSecurity'),icon:'shield-o',path:'/profile/security'},
+    {label:t('v2.profile.mfa'),icon:'scan',path:'/profile/mfa',meta:mfa.value===null?'—':t(mfa.value?'profile.enabled':'profile.disabled')},
+    {label:t('v2.profile.loginLog'),icon:'records-o',path:'/profile/login-logs'},
   ],
   [
-    {label:t('v2.profile.notification'),icon:'envelop-o',tone:'amber',path:'/profile/notification-settings'},
-    {label:t('v2.profile.languageTheme'),icon:'setting-o',tone:'slate',path:'/profile/language',meta:languageLabel.value},
-    {label:t('profile.referral'),icon:'friends-o',tone:'violet',path:'/profile/referral'},
-    {label:t('v2.profile.about'),icon:'info-o',tone:'blue',path:'/profile/about'}
+    {label:t('v2.profile.notification'),icon:'envelop-o',path:'/profile/notification-settings'},
+    {label:t('v2.profile.languageTheme'),icon:'setting-o',path:'/profile/language',meta:languageLabel.value},
+    {label:t('profile.referral'),icon:'friends-o',path:'/profile/referral'},
+    {label:t('v2.profile.about'),icon:'info-o',path:'/profile/about'}
   ]
 ])
 onActivated(loadData)
@@ -151,7 +151,7 @@ function handleMenu(item){router.push(item.path)} function onAvatarError(e){if(e
 .identity-copy { min-width: 0; }
 .identity-name { display: block; max-width: 100%; }
 .identity h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.identity h1 span { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: var(--v2-brand); font-size: 11px; font-weight: 500; }
+.identity h1 span { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: var(--accent-ink); font-size: 11px; font-weight: 500; }
 .identity-email-line { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
 .identity-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--v2-muted); font-size: 13px; }
 .email-visibility { flex: 0 0 32px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-muted); font-size: 16px; }
@@ -177,14 +177,8 @@ function handleMenu(item){router.push(item.path)} function onAvatarError(e){if(e
 .menu-list button + button::before { content: ""; position: absolute; inset: 0 0 auto 54px; height: 1px; background: var(--panel-line); }
 .menu-icon {
   display: grid; place-items: center; width: 28px; height: 28px;
-  border-radius: 7px; color: white; font-size: 17px; font-style: normal;
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 22%);
+  color: var(--v2-muted); font-size: 21px; font-style: normal;
 }
-.menu-icon.blue { background: var(--glyph-blue); }
-.menu-icon.aqua { background: var(--glyph-aqua); }
-.menu-icon.amber { background: var(--glyph-amber); }
-.menu-icon.violet { background: var(--glyph-violet); }
-.menu-icon.slate { background: var(--glyph-slate); }
 .menu-list span { min-width: 0; overflow-wrap: anywhere; font-size: 15px; font-weight: 500; line-height: var(--leading-body); }
 .menu-list em { grid-column: 3; justify-self: end; max-width: 100px; color: var(--v2-muted); font-size: var(--type-meta); font-style: normal; }
 .menu-list button > .van-icon:last-child { grid-column: 4; justify-self: end; color: var(--v2-soft); font-size: 14px; }

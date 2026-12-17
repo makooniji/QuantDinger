@@ -11,10 +11,10 @@ test('all theme presets keep filled controls and accent labels readable', () => 
     const palette = themeContrastColors(color)
     assert.ok(contrastRatio(color, accentForeground(color)) >= 4.5, color)
     assert.ok(contrastRatio(palette.action, palette.onAction) >= 4.5, `${color} action`)
-    for (const background of ['#FFFFFF', '#F7F9FC']) {
+    for (const background of ['#FFFFFF', '#EEEEF1']) {
       assert.ok(contrastRatio(palette.inkLight, background) >= 4.5, `${color} light text`)
     }
-    for (const background of ['#171717', '#1D1F22']) {
+    for (const background of ['#1C1C1E', '#2E2E31']) {
       assert.ok(contrastRatio(palette.inkDark, background) >= 4.5, `${color} dark text`)
     }
   }
@@ -23,7 +23,7 @@ test('all theme presets keep filled controls and accent labels readable', () => 
 test('desktop color presets have localized names and readable controls', () => {
   assert.deepEqual(THEME_COLORS.map(({ color }) => color), ['#F5222D', '#FA541C', '#FAAD14', '#13C2C2', '#52C41A', '#1890FF', '#2F54EB', '#722ED1'])
   assert.equal(normalizeThemeColor(' #2f54eb '), '#2F54EB')
-  assert.equal(normalizeThemeColor('invalid'), '#2F54EB')
+  assert.equal(normalizeThemeColor('invalid'), '#722ED1')
   assert.equal(accentForeground('#13C2C2'), '#000000')
   assert.equal(accentForeground('#2F54EB'), '#FFFFFF')
   for (const locale of Object.values(homeDesign)) {
@@ -42,24 +42,24 @@ test('the mobile product supports persistent theme and accent preferences', asyn
     read('src/main.js')
   ])
 
-  assert.match(baseStyles, /--bg: #f4f6f8/)
+  assert.match(baseStyles, /--bg: #f0f0f3/)
   assert.match(baseStyles, /--bg-elevated: #ffffff/)
-  assert.match(baseStyles, /--border: #e2e8f0/)
-  assert.match(v2Styles, /--v2-bg: #f4f6f8/)
+  assert.match(baseStyles, /--border: #e3e3e8/)
+  assert.match(v2Styles, /--v2-bg: #f0f0f3/)
   assert.match(v2Styles, /--v2-surface: #ffffff/)
-  assert.match(v2Styles, /--v2-line: #e2e8f0/)
+  assert.match(v2Styles, /--v2-line: #e3e3e8/)
   assert.match(appShell, /\.app-container\.ivory-shell,[\s\S]*background: var\(--bg\)/)
   assert.match(appShell, /\.app-container\.ivory-shell[\s\S]*--v2-bg: var\(--bg\)/)
   assert.match(appShell, /\.app-container\.ivory-shell[\s\S]*--v2-surface: var\(--bg-elevated\)/)
   assert.doesNotMatch(`${baseStyles}${v2Styles}${appShell}`, /#(?:f2e7d7|eadbc6)/i)
   assert.doesNotMatch(appShell, /\.app-container\.ivory-shell[\s\S]*--(?:v2-surface|bg-elevated): #fffdf8/)
-  assert.match(v2Styles, /--v2-brand: var\(--pc-accent, #2F54EB\)/)
+  assert.match(v2Styles, /--v2-brand: var\(--pc-accent, #722ED1\)/)
   assert.match(v2Styles, /\.v2-card[^}]*background: transparent/)
   assert.match(accountStyles, /background: var\(--v2-surface\)/)
   assert.doesNotMatch(accountStyles, /#b08a42|border-radius: 0 !important/)
   assert.match(accountStyles, /\.account-page \.van-cell-group--inset/)
   assert.match(baseStyles, /html\[data-theme='dark'\]/)
-  assert.match(baseStyles, /--bg: #0b0b0b/)
+  assert.match(baseStyles, /--bg: #0c0c0e/)
   assert.match(v2Styles, /html\[data-theme='dark'\]/)
   assert.match(settings, /theme: readInitialTheme\(\)/)
   assert.match(settings, /setTheme\(theme\)/)

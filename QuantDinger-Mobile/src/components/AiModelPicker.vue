@@ -164,7 +164,7 @@ header button { width: 44px; }
 }
 .model-select > .model-logo { width: 24px; height: 24px; }
 .model-name { min-width: 0; overflow-wrap: anywhere; }
-.model-check { color: var(--accent); font-size: 18px; }
+.model-check { color: var(--accent-ink); font-size: 18px; }
 .model-row .model-details { flex: 0 0 auto; padding: 0 12px; color: var(--text-2); font-size: 12px; }
 .model-sheet button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
 .model-rates { margin: 4px 0 8px; padding: 8px 12px; border-radius: 8px; background: var(--surface-raised); font-size: 12px; line-height: 2; }

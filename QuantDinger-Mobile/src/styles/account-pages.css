@@ -1,5 +1,5 @@
 .account-page.account-page.account-page {
-  --bg: var(--v2-surface); --bg-elevated: var(--v2-surface); --surface-raised: var(--v2-surface-2);
+  --bg: var(--v2-bg); --bg-elevated: var(--v2-surface); --surface-raised: var(--v2-surface-2);
   --text: var(--v2-text); --text-2: var(--v2-muted); --text-3: var(--v2-muted); --text-4: var(--v2-muted);
   --border: var(--v2-line); --hairline: var(--v2-line); --accent: var(--v2-brand);
   --primary-color: var(--v2-brand); --text-on-accent: var(--v2-on-brand);
@@ -8,9 +8,9 @@
   --van-button-primary-border-color: var(--action-color); --van-button-primary-color: var(--text-on-action);
   --van-background-2: var(--v2-surface); --van-text-color: var(--v2-text);
   width: 100%; max-width: 520px; margin: 0 auto; min-height: 100%;
-  background: var(--v2-surface); color: var(--v2-text); font: var(--weight-regular) var(--type-body)/var(--leading-body) var(--font-sans);
+  background: var(--v2-bg); color: var(--v2-text); font: var(--weight-regular) var(--type-body)/var(--leading-body) var(--font-sans);
 }
-.account-page .van-nav-bar { background: var(--v2-surface); border-bottom: 1px solid var(--v2-line); }
+.account-page .van-nav-bar { background: var(--v2-bg); }
 .account-page .van-nav-bar__title { font-size: var(--type-nav-title); font-weight: var(--weight-semibold); color: var(--v2-text); }
 .account-page .van-nav-bar .van-icon { color: var(--v2-text); }
 .account-page .van-button { border-radius: 8px; box-shadow: none; font-weight: 600; }
@@ -184,7 +184,7 @@
 
 .account-page.login-logs-page .lab {color:var(--v2-muted)}
 
-.account-page .van-nav-bar--fixed { background: var(--v2-surface) !important; }
+.account-page .van-nav-bar--fixed { background: var(--v2-bg) !important; }
 .account-page .van-nav-bar__title { font-family: var(--font-sans); }
 .account-page :is(h1,h2,h3,.detail-title,.status-title,.feature-title) { font-family: var(--font-sans); font-weight: 600; }
 .account-page .van-cell-group--inset { border: 1px solid var(--v2-line); border-radius: 12px; box-shadow: none; background: var(--v2-surface); }
@@ -248,7 +248,4 @@
 .ivory-shell .account-page .van-cell__left-icon { color: var(--v2-brand-strong); }
 .ivory-shell .account-page .van-cell__right-icon { color: var(--v2-soft); }
 
-.ivory-shell .credential-form-page .section-heading .section-icon { color: white; background: var(--glyph-blue); }
-.ivory-shell .credential-form-page .section-heading .section-icon.violet { background: var(--glyph-violet); }
-.ivory-shell .credential-form-page .section-heading .section-icon.amber { background: var(--glyph-amber); }
 .ivory-shell .about-page .cell-icon { color: var(--v2-brand-strong); }

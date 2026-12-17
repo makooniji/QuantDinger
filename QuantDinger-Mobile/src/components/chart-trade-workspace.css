@@ -1,4 +1,4 @@
-.trade-terminal { margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--v2-surface); font-family: var(--font-sans); }
+.trade-terminal { margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--v2-bg); font-family: var(--font-sans); }
 .terminal-head { padding: 6px var(--page-gutter) 0; gap: 12px; }
 .terminal-head > strong { font-size: 14px; font-weight: 600; white-space: nowrap; }
 .terminal-head .account-link { max-width: 68%; min-height: 40px; font-size: 12px; }
@@ -17,8 +17,8 @@
 .ticket-form { min-width: 0; outline: none; }
 .direction-tabs { display: flex; padding: 2px; gap: 2px; margin-bottom: 8px; border-radius: 8px; background: var(--v2-surface-2); }
 .direction-tabs button { flex: 1; min-width: 0; min-height: 36px; padding: 6px 4px; border: 0; border-radius: 6px; color: var(--v2-muted); background: transparent; font-size: 13px; font-weight: 600; }
-.direction-tabs .buy.active, .submit-row .buy { color: #fff; background: #087e68; }
-.direction-tabs .sell.active, .submit-row .sell { color: #fff; background: #b82435; }
+.direction-tabs .buy.active, .submit-row .buy { color: #fff; background: #0b7f56; }
+.direction-tabs .sell.active, .submit-row .sell { color: #fff; background: #c5303b; }
 .order-type-field { margin-bottom: 8px; }
 .ticket-form .market-price-row { flex-wrap: wrap; gap: 3px 6px; padding: 4px 0; margin: 0 0 8px; font-size: 11px; }
 .ticket-form .market-price-row b { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }

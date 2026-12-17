@@ -6,9 +6,16 @@ export const pinia = createPinia()
 
 const normalizeTheme = (theme) => (theme === 'dark' ? 'dark' : 'light')
 
+// Older builds saved their light/blue defaults as if chosen, so reset them once for the console look.
+if (typeof window !== 'undefined' && window.localStorage.getItem('qd-ui-style') !== 'console') {
+  window.localStorage.removeItem('theme')
+  window.localStorage.removeItem(THEME_COLOR_STORAGE_KEY)
+  window.localStorage.setItem('qd-ui-style', 'console')
+}
+
 const readInitialTheme = () => {
-  if (typeof window === 'undefined') return 'light'
-  return normalizeTheme(window.localStorage.getItem('theme'))
+  if (typeof window === 'undefined') return 'dark'
+  return normalizeTheme(window.localStorage.getItem('theme') || 'dark')
 }
 
 const applyTheme = (theme) => {

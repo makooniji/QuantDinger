@@ -74,7 +74,7 @@ export default {
   display: grid;
   place-items: center;
   border-radius: 14px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   font-size: 25px;
 }

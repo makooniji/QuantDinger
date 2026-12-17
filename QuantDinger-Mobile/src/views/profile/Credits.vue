@@ -915,11 +915,11 @@ export default {
 .purchase-bar .van-icon { margin-left: 8px; }
 .product-tabs { display: flex; gap: 8px; margin: 16px; }
 .product-tabs button { flex: 1; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text-2); font: inherit; }
-.product-tabs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.product-tabs button[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent); }
 .custom-topup label { display: block; margin: 16px 0 8px; color: var(--text); }
 .topup-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .topup-presets button { flex: 1; min-width: 44px; min-height: 44px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text-2); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
-.topup-presets button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.topup-presets button[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 .topup-presets button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .custom-topup input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text); font: inherit; box-sizing: border-box; }
 .topup-amount-field { position: relative; }

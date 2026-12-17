@@ -1663,7 +1663,7 @@ export default {
   padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
-  color: var(--accent-gold);
+  color: var(--accent-ink);
   font-size: 11px;
   font-weight: 800;
 }
@@ -1763,7 +1763,7 @@ export default {
   padding: 5px 9px;
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
-  color: var(--accent);
+  color: var(--accent-ink);
   background: color-mix(in srgb, var(--accent) 9%, transparent);
   font-size: 11px;
   font-weight: 800;
@@ -1890,7 +1890,7 @@ export default {
   display: grid;
   place-items: center;
   border-radius: 9px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   font-size: 17px;
 }
@@ -2098,7 +2098,7 @@ export default {
 }
 
 .markdown-body :deep(a) {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 800;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 38%, transparent);
@@ -2476,7 +2476,7 @@ export default {
   padding: 0 11px;
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
   border-radius: 9px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   font-size: 11px;
   font-weight: 900;
@@ -2732,7 +2732,7 @@ export default {
 }
 
 .recommend-head span {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 12px;
   font-weight: 900;
 }
@@ -2759,7 +2759,7 @@ export default {
 .recommend-badges span {
   padding: 5px 9px;
   border-radius: 999px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   font-size: 11px;
   font-weight: 900;
@@ -2884,7 +2884,7 @@ export default {
 }
 
 .welcome-title-row small {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;

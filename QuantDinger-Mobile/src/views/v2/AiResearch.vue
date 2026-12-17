@@ -30,8 +30,8 @@ onBeforeUnmount(unwatchViewport)
   padding: var(--safe-area-top, 0px) var(--page-gutter) 12px;
   font-family: var(--font-sans);
   color: var(--v2-text);
-  background: var(--v2-surface);
-  --bg: var(--v2-surface);
+  background: var(--v2-bg);
+  --bg: var(--v2-bg);
   --bg-elevated: var(--v2-surface);
   --surface-raised: var(--v2-surface-2);
   --border: var(--v2-line);
@@ -189,10 +189,8 @@ onBeforeUnmount(unwatchViewport)
 .research-shell :deep(.starter-grid button > span) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .research-shell :deep(.starter-grid .van-icon:first-child) {
   display: grid; place-items: center; flex: 0 0 28px; height: 28px; font-size: 17px;
-  color: white; background: var(--glyph-blue); border-radius: 7px;
+  color: var(--v2-brand-strong); background: var(--panel-tint); border-radius: 8px;
 }
-.research-shell :deep(.starter-grid button:nth-child(2) .van-icon:first-child) { background: var(--glyph-violet); }
-.research-shell :deep(.starter-grid button:nth-child(3) .van-icon:first-child) { background: var(--glyph-aqua); }
 .research-shell :deep(.starter-grid .van-icon:last-child) { flex-basis: 16px; font-size: 14px; color: var(--v2-soft); }
 .research-shell :deep(.research-hint) { margin: 0 0 8px; color: var(--v2-muted); font-size: 12px; line-height: 1.6; }
 .research-shell :deep(.bubble),

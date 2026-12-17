@@ -180,7 +180,7 @@ const goTab = (item) => {
 
 <style scoped>
 .app-container {
-  --shell-tabbar-height: calc(64px + var(--safe-area-bottom));
+  --shell-tabbar-height: calc(68px + var(--safe-area-bottom));
 }
 
 .shell-tabbar {
@@ -245,7 +245,10 @@ const goTab = (item) => {
 }
 
 .app-container.ivory-shell .shell-tabbar {
-  border-top-color: var(--border);
+  padding: 6px 8px calc(6px + var(--safe-area-bottom));
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
   background: var(--bg-elevated);
 }
 
@@ -254,7 +257,9 @@ const goTab = (item) => {
 }
 
 .app-container.ivory-shell .shell-tab.active {
-  color: var(--accent);
+  border-radius: 12px;
+  background: var(--fill-sheen), var(--action-color);
+  color: var(--text-on-action);
 }
 
 .app-container.ivory-shell .shell-tab.active .tab-icon {

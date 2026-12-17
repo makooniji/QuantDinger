@@ -48,7 +48,7 @@ defineEmits(['entry'])
 }
 h2 {margin:0;font-size:clamp(18px,5vw,21px);font-weight:650;line-height:1.35;letter-spacing:-.02em}
 p {margin:6px 0 0;color:var(--sub);font-size:13px;line-height:1.6}
-svg {width:100%;color:var(--brand)}
+svg {width:100%;color:var(--accent-ink)}
 button {
   display:inline-flex;
   align-items:center;

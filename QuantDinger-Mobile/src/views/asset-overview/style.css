@@ -1,7 +1,4 @@
 .asset-home.handheld {
-  --panel-radius:12px;
-  --control-radius:7px;
-  --panel-shadow:0 2px 6px #142f5105;
   --hairline:color-mix(in srgb,var(--edge) 70%,transparent);
   --sheet:var(--v2-surface);
   --ground:var(--v2-surface-2);
@@ -124,7 +121,7 @@ footer {justify-content:flex-end;border-top:1px solid var(--edge);padding-top:15
 
 .grid {grid-template-columns:minmax(0,1fr)}
 .row,.line {gap:8px}
-.card {padding:14px;border-radius:12px}
+.card {padding:14px;border-radius:var(--panel-radius)}
 .balance-list button {gap:6px;padding:8px 0;min-height:44px;font-size:12px}
 .balance-list small {grid-row:2;grid-column:1/-1}
 .balance-list b {grid-column:2/4}

@@ -72,7 +72,7 @@ async function unlock(smsCode) {
 <style scoped>
 .forthright-unlock { margin: 14px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elevated); }
 .unlock-heading { display: flex; align-items: flex-start; gap: 10px; }
-.unlock-heading > .van-icon { color: var(--accent); flex-shrink: 0; }
+.unlock-heading > .van-icon { color: var(--accent-ink); flex-shrink: 0; }
 .unlock-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .forthright-unlock > button { min-height: 44px; height: 44px; padding: 10px 14px; white-space: normal; }
 .unlocked .unlock-heading > .van-icon { color: var(--up); }

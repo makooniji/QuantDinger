@@ -286,7 +286,7 @@ export default {
   flex: none;
   padding: 3px 8px;
   border-radius: 999px;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--surface-raised);
   border: 1px solid var(--border);
   font-size: 11px;
@@ -301,7 +301,7 @@ export default {
   font-size: 10px;
   font-weight: 900;
 }
-.price { color: var(--accent); font-size: 13px; font-weight: 700; }
+.price { color: var(--accent-ink); font-size: 13px; font-weight: 700; }
 .desc { overflow: hidden; margin: 5px 0 0; color: var(--text-2); font-size: 11px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .meta { margin-top: 8px; font-size: 11px; color: var(--text-3); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .actions { margin-top: 10px; padding-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-top: 1px solid var(--border); }

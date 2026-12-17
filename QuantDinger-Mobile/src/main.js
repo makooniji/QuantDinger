@@ -42,7 +42,7 @@ const syncStatusBar = async () => {
     await StatusBar.setOverlaysWebView({ overlay: false })
     const dark = settingsStore.theme === 'dark'
     await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light })
-    await StatusBar.setBackgroundColor({ color: dark ? '#0b0b0b' : '#f4f6f8' })
+    await StatusBar.setBackgroundColor({ color: dark ? '#0c0c0e' : '#f0f0f3' })
   } catch (e) {
     console.warn('StatusBar not available:', e)
   }

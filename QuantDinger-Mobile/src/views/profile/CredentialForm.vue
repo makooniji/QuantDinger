@@ -490,7 +490,7 @@ export default {
 .gateway-choice small { display: block; margin-top: 8px; color: var(--text-secondary); overflow-wrap: anywhere; }
 .gateway-segment { display: flex; padding: 4px; gap: 4px; border: 1px solid var(--border); border-radius: 10px; }
 .gateway-segment button { flex: 1; min-height: 40px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); }
-.gateway-segment button.active { background: var(--bg-elevated); color: var(--primary); box-shadow: 0 1px 4px #00000012; }
+.gateway-segment button.active { background: var(--bg-elevated); color: var(--accent-ink); box-shadow: 0 1px 4px #00000012; }
 .credential-form-page {
   min-height: 100vh;
   padding-bottom: calc(28px + var(--safe-area-bottom, 0px));

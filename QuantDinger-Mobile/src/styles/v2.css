@@ -1,10 +1,10 @@
 :root {
-  --v2-bg: #f4f6f8; --v2-surface: #ffffff; --v2-surface-2: #f7f9fc;
-  --v2-line: #e2e8f0; --v2-text: #1f2937; --v2-muted: #5f6b7a;
-  --v2-soft: #8a94a3; --v2-brand: var(--pc-accent, #2F54EB); --v2-brand-strong: var(--accent-ink);
-  --v2-on-brand: var(--pc-accent-text, #fff); --v2-green: #087e68; --v2-red: #b82435; --v2-orange: #a87821;
-  --accent: var(--pc-accent, #2F54EB); --accent-light: color-mix(in srgb, var(--accent) 58%, #000); --accent-dark: color-mix(in srgb, var(--accent) 78%, #000);
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent); --accent-softer: color-mix(in srgb, var(--accent) 5%, transparent); --accent-gold: var(--pc-accent, #2F54EB);
+  --v2-bg: #f0f0f3; --v2-surface: #ffffff; --v2-surface-2: #f7f7f9;
+  --v2-line: #e3e3e8; --v2-text: #1d1d1f; --v2-muted: #58585d;
+  --v2-soft: #67676c; --v2-brand: var(--pc-accent, #722ED1); --v2-brand-strong: var(--accent-ink);
+  --v2-on-brand: var(--pc-accent-text, #fff); --v2-green: #0b7f56; --v2-red: #c5303b; --v2-orange: #96600b;
+  --accent: var(--pc-accent, #722ED1); --accent-light: color-mix(in srgb, var(--accent) 58%, #000); --accent-dark: color-mix(in srgb, var(--accent) 78%, #000);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent); --accent-softer: color-mix(in srgb, var(--accent) 5%, transparent); --accent-gold: var(--pc-accent, #722ED1);
   --accent-gold-soft: color-mix(in srgb, var(--accent-gold) 12%, transparent); --brand-1: var(--accent); --on-accent: var(--pc-accent-text, #fff);
   --primary-color: var(--accent); --primary-light: var(--accent-light); --primary-dark: var(--accent-dark);
   --text-on-accent: var(--on-accent);
@@ -16,7 +16,7 @@ html[data-theme='dark'] {
   --v2-on-brand: var(--text-on-accent); --v2-green: var(--up); --v2-red: var(--down); --v2-orange: var(--warn);
 }
 html[data-theme] {
-  --accent: var(--pc-accent, #2F54EB);
+  --accent: var(--pc-accent, #722ED1);
   --accent-light: color-mix(in srgb, var(--accent) 58%, #000);
   --accent-dark: color-mix(in srgb, var(--accent) 78%, #000);
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
@@ -57,7 +57,7 @@ button { font-family: inherit; }
 }
 .ivory-shell :where(.page:not(.v2-page), .detail-page, .ai-page, .history-page) :where(.card, .content-card, .metric-card, .record-card, .hero, .panel) {
   border-color: var(--v2-line);
-  border-radius: 0;
+  border-radius: var(--panel-radius);
   background: var(--v2-surface);
   box-shadow: none;
 }
@@ -65,7 +65,7 @@ button { font-family: inherit; }
   background: var(--v2-bg);
 }
 .ivory-shell :where(.page:not(.v2-page), .detail-page, .ai-page, .history-page) :where(.van-button--primary, .primary-button) {
-  border-radius: 0;
+  border-radius: var(--control-radius);
   background: var(--v2-brand);
   border-color: var(--v2-brand);
   color: var(--v2-on-brand);
@@ -80,7 +80,7 @@ button { font-family: inherit; }
   background: var(--v2-bg) !important;
 }
 .ivory-shell .van-tabs__wrap {
-  border-block: 1px solid var(--v2-line);
+  border-bottom: 1px solid var(--v2-line);
 }
 .ivory-shell .van-tabs__nav {
   padding: 0 !important;
@@ -92,9 +92,19 @@ button { font-family: inherit; }
   font-weight: 540;
 }
 .ivory-shell .van-tab--active {
-  color: var(--v2-brand);
-  background: color-mix(in srgb, var(--v2-brand) 7%, var(--v2-surface));
+  color: var(--accent-ink);
+  background: transparent;
   font-weight: 650;
+}
+.ivory-shell .van-tab--active::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--v2-brand-strong);
 }
 .ivory-shell .van-tabs__line {
   display: none;
@@ -120,7 +130,7 @@ button { font-family: inherit; }
   border-top: 1px solid var(--v2-line);
 }
 .ivory-shell .van-dialog__confirm {
-  color: var(--v2-brand);
+  color: var(--accent-ink);
 }
 .ivory-shell .van-popup--bottom {
   border-radius: 16px 16px 0 0;
@@ -128,16 +138,11 @@ button { font-family: inherit; }
 
 /* Shared surfaces for full pages and read-only summaries. */
 .ivory-shell {
-  --glyph-blue: linear-gradient(145deg, #58bcff, #316ef1);
-  --glyph-aqua: linear-gradient(145deg, #28d7b0, #0096aa);
-  --glyph-amber: linear-gradient(145deg, #ffbf49, #f57927);
-  --glyph-violet: linear-gradient(145deg, #b793ff, #7449ea);
-  --glyph-slate: linear-gradient(145deg, #96a7bd, #516581);
-  --panel-radius: 12px;
-  --control-radius: 7px;
-  --panel-line: color-mix(in srgb, var(--v2-line) 72%, transparent);
+  --panel-radius: 16px;
+  --control-radius: 10px;
+  --panel-line: var(--v2-line);
   --panel-shadow: 0 2px 6px rgb(20 47 81 / 2%);
-  --panel-tint: color-mix(in srgb, var(--v2-brand) 9%, var(--v2-surface));
+  --panel-tint: var(--surface-selected);
 }
 .ivory-shell .app-main :is(.live-page, .research-shell, .running-create-page, .running-detail-page,
   .market-page, .detail-page, .professional-report-page, .history-page, .login-page) {
@@ -168,7 +173,7 @@ button { font-family: inherit; }
   overflow-wrap: anywhere;
 }
 .ivory-shell .app-main .market-page .asset-tab.active { color: var(--v2-brand-strong) !important; }
-.ivory-shell .market-page .asset-tab.active::after { background: var(--v2-brand); }
+.ivory-shell .market-page .asset-tab.active::after { background: var(--v2-brand-strong); }
 .ivory-shell .market-page :is(.strategy-title-line, .indicator-row-title) { font-weight: 650; }
 .ivory-shell .app-main .running-create-page .section {
   padding: 14px;
