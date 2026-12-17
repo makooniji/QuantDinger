@@ -8,7 +8,7 @@ This is the canonical instruction file for coding agents working in this reposit
 - `mcp_server/`: the tenant-scoped MCP client/server package backed by QuantDinger APIs.
 - `docs/`: product, architecture, deployment, API, Agent Gateway, and trading documentation.
 - `docker-compose*.yml` and `scripts/`: deployment topology and lifecycle tooling.
-- Frontend source is maintained outside this repository. The prebuilt frontend image is configured by the `frontend` service in `docker-compose.yml`.
+- `QuantDinger-Vue/` and `QuantDinger-Mobile/`: web and mobile clients, imported with `git subtree`. `docker-compose.yml` pulls their prebuilt images; `docker-compose.build.yml` builds them from source.
 
 ## Read by task
 

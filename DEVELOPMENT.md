@@ -73,7 +73,7 @@ The dev server starts on `http://localhost:5000` with auto-reload.
 
 ## Frontend (private Vue repository)
 
-The open-source tree **does not** contain Vue source or build artefacts. UI work happens in the private **QuantDinger-Vue** repo. Releases are fully automated:
+Client source is in `QuantDinger-Vue/` and `QuantDinger-Mobile/`; the published images are released from the upstream client repos. Releases are fully automated:
 
 ```bash
 # In QuantDinger-Vue
@@ -101,21 +101,12 @@ Resolution order: `FRONTEND_TAG` (or `BACKEND_TAG`) → `IMAGE_TAG` → `latest`
 
 The container reads `BACKEND_URL` at start time and substitutes it into the nginx config via the official `nginx:alpine` envsubst hook, so the same image works for compose, Railway, and direct `docker run`.
 
-### Building frontend from local source
+### Building frontend and mobile from local source
 
-For iterating on Vue source (theme tweaks, debugging, customised UI), drop the source into the gitignored `./QuantDinger-Vue/` slot at the repo root and layer the `docker-compose.build.yml` override on top. The main `docker-compose.yml` only declares `image:` for frontend (so users who only pull never need the directory to exist); the override file adds the `build:` block:
+Both clients are tracked here as git subtrees: `QuantDinger-Vue/` and `QuantDinger-Mobile/`. The main `docker-compose.yml` only declares `image:` for them; `docker-compose.build.yml` adds the `build:` blocks:
 
 ```bash
-# Expected layout — clone QuantDinger-Vue into ./QuantDinger-Vue/ at this repo root:
-#   QuantDinger/
-#     QuantDinger-Vue/                <- gitignored; clone goes here
-#     backend_api_python/
-#     docker-compose.yml
-#     docker-compose.build.yml        <- enables local frontend build
-
-git clone https://github.com/OpenByteInc/QuantDinger-Vue.git QuantDinger-Vue
-
-# Build frontend from ./QuantDinger-Vue, pull everything else:
+# Build backend, frontend and mobile locally; pull everything else:
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 # Rebuild after editing Vue source:
@@ -129,14 +120,21 @@ Tip: drop `COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml` into your r
 
 Key behaviour:
 
-- **Without the override**: Compose pulls `ghcr.io/.../quantdinger-frontend:<tag>` as usual; `./QuantDinger-Vue/` does not need to exist.
+- **Without the override**: Compose pulls `ghcr.io/.../quantdinger-frontend:<tag>` as usual.
 - **With the override**: Compose builds from `./QuantDinger-Vue/` (or `FRONTEND_SRC_PATH` if set) and tags the result with whatever `FRONTEND_TAG` / `IMAGE_TAG` resolves to. The locally built image then satisfies plain `docker compose up` for subsequent runs until you `docker compose pull frontend` to overwrite it.
 
-Source path override (keep the Vue clone somewhere else than `./QuantDinger-Vue/`):
+Source path override (keep a clone somewhere else; `MOBILE_SRC_PATH` does the same for mobile):
 
 ```bash
 FRONTEND_SRC_PATH=/abs/path/to/QuantDinger-Vue \
   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+Pull later upstream client changes:
+
+```bash
+git subtree pull --prefix=QuantDinger-Vue https://github.com/OpenByteInc/QuantDinger-Vue.git main
+git subtree pull --prefix=QuantDinger-Mobile https://github.com/OpenByteInc/QuantDinger-Mobile.git master
 ```
 
 Default backend behaviour is unaffected — it still builds from this repo's `backend_api_python/`. Only the frontend service uses the image/override-build split.
