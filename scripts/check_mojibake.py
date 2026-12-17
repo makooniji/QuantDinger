@@ -74,7 +74,8 @@ def should_scan(path: Path) -> bool:
     if path.suffix.lower() in SKIP_SUFFIXES:
         return False
     parts = set(path.relative_to(REPO_ROOT).parts)
-    return not ({"node_modules", "dist", "__pycache__"} & parts)
+    # The client subtrees hold legitimate Traditional Chinese and French copy that trips these patterns.
+    return not ({"node_modules", "dist", "__pycache__", "QuantDinger-Vue", "QuantDinger-Mobile"} & parts)
 
 
 def main() -> int:
