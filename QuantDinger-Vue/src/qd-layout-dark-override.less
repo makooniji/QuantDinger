@@ -1,0 +1,387 @@
+/* Remove Pro Layout's default 24px content gutter. Pages own their spacing. */
+.basic-layout-wrapper .ant-pro-basicLayout-content,
+.basic-layout-wrapper .ant-pro-basicLayout-content-disable-margin,
+.basic-layout-wrapper .ant-pro-basicLayout-children-content-wrap,
+.basic-layout-wrapper .ant-pro-page-header-wrap,
+.basic-layout-wrapper .ant-pro-page-header-wrap-children-content,
+.basic-layout-wrapper .ant-layout-content,
+.basic-layout-wrapper .basic-route-view-shell {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-basicLayout-content > .ant-pro-page-header-wrap,
+.basic-layout-wrapper .ant-pro-basicLayout-content > div > .ant-pro-page-header-wrap {
+  margin: 0 !important;
+}
+
+/**
+ * Import after global.less in main.js to override Ant Design Vue and Pro Layout.
+ * Scope styles to the BasicLayout theme class because body.dark can lag behind
+ * the header and sidebar when the theme changes.
+ */
+
+/* Use neutral backgrounds on dashboard and settings pages. */
+.basic-layout-wrapper.dark .ant-pro-page-header-wrap,
+.basic-layout-wrapper.realdark .ant-pro-page-header-wrap,
+.basic-layout-wrapper.dark .ant-pro-page-header-wrap-children-content,
+.basic-layout-wrapper.realdark .ant-pro-page-header-wrap-children-content,
+.basic-layout-wrapper.dark .ant-pro-basicLayout-content,
+.basic-layout-wrapper.realdark .ant-pro-basicLayout-content,
+body.dark .basic-layout-wrapper .ant-pro-page-header-wrap,
+body.realdark .basic-layout-wrapper .ant-pro-page-header-wrap,
+body.dark .basic-layout-wrapper .ant-pro-page-header-wrap-children-content,
+body.realdark .basic-layout-wrapper .ant-pro-page-header-wrap-children-content {
+  background: var(--qd-canvas) !important;
+  background-color: var(--qd-canvas) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Global confirmation dialogs in dark mode. */
+body.dark .ant-modal-confirm,
+body.realdark .ant-modal-confirm {
+  .ant-modal-content {
+    background: var(--qd-surface-raised) !important;
+  }
+  .ant-modal-body {
+    background: var(--qd-surface-raised) !important;
+    color: var(--qd-text) !important;
+  }
+  .ant-modal-confirm-title {
+    color: var(--qd-text) !important;
+  }
+  .ant-modal-confirm-content {
+    color: var(--qd-text-secondary) !important;
+  }
+  .ant-btn {
+    background: var(--qd-surface-hover) !important;
+    border-color: var(--qd-border-strong) !important;
+    color: var(--qd-text) !important;
+    &:hover {
+      border-color: var(--primary-color, #1890ff) !important;
+      color: var(--primary-color, #1890ff) !important;
+    }
+  }
+  .ant-btn-primary {
+    background: var(--qd-accent-fill) !important;
+    border-color: var(--qd-accent-fill) !important;
+    color: var(--qd-on-primary) !important;
+  }
+}
+
+/* Dark modal baseline for portaled dialogs without a component-specific theme. */
+body.dark :where(.ant-modal-wrap .ant-modal-content),
+body.realdark :where(.ant-modal-wrap .ant-modal-content),
+body.dark :where(.ant-modal-wrap .ant-modal-header),
+body.realdark :where(.ant-modal-wrap .ant-modal-header),
+body.dark :where(.ant-modal-wrap .ant-modal-body),
+body.realdark :where(.ant-modal-wrap .ant-modal-body),
+body.dark :where(.ant-modal-wrap .ant-modal-footer),
+body.realdark :where(.ant-modal-wrap .ant-modal-footer) {
+  border-color: var(--qd-border);
+  color: var(--qd-text);
+  background: var(--qd-surface-raised);
+}
+
+body.dark :where(.ant-modal-wrap .ant-modal-title),
+body.realdark :where(.ant-modal-wrap .ant-modal-title),
+body.dark :where(.ant-modal-wrap .ant-modal-close),
+body.realdark :where(.ant-modal-wrap .ant-modal-close),
+body.dark :where(.ant-modal-wrap .ant-form-item-label > label),
+body.realdark :where(.ant-modal-wrap .ant-form-item-label > label) {
+  color: var(--qd-text);
+}
+
+body.dark :where(.ant-modal-wrap .ant-card),
+body.realdark :where(.ant-modal-wrap .ant-card),
+body.dark :where(.ant-modal-wrap .ant-collapse-content),
+body.realdark :where(.ant-modal-wrap .ant-collapse-content),
+body.dark :where(.ant-modal-wrap .ant-descriptions-view),
+body.realdark :where(.ant-modal-wrap .ant-descriptions-view) {
+  border-color: var(--qd-border);
+  color: var(--qd-text);
+  background: var(--qd-surface-hover);
+}
+
+body.dark :where(.ant-modal-wrap .ant-input),
+body.realdark :where(.ant-modal-wrap .ant-input),
+body.dark :where(.ant-modal-wrap .ant-input-number),
+body.realdark :where(.ant-modal-wrap .ant-input-number),
+body.dark :where(.ant-modal-wrap .ant-input-number-input),
+body.realdark :where(.ant-modal-wrap .ant-input-number-input),
+body.dark :where(.ant-modal-wrap .ant-select-selection),
+body.realdark :where(.ant-modal-wrap .ant-select-selection) {
+  border-color: var(--qd-border-strong);
+  color: var(--qd-text);
+  background: var(--qd-surface-hover);
+}
+
+/* Keep empty-state copy readable wherever Ant Design renders it, including portals. */
+.basic-layout-wrapper.dark .ant-empty,
+.basic-layout-wrapper.realdark .ant-empty,
+body.dark .ant-empty,
+body.realdark .ant-empty,
+.theme-dark .ant-empty {
+  color: var(--qd-text-muted) !important;
+}
+
+.basic-layout-wrapper.dark .ant-empty-description,
+.basic-layout-wrapper.realdark .ant-empty-description,
+body.dark .ant-empty-description,
+body.realdark .ant-empty-description,
+.theme-dark .ant-empty-description,
+.basic-layout-wrapper.dark .ant-empty-footer,
+.basic-layout-wrapper.realdark .ant-empty-footer,
+body.dark .ant-empty-footer,
+body.realdark .ant-empty-footer,
+.theme-dark .ant-empty-footer {
+  color: var(--qd-text-muted) !important;
+}
+
+/* Preserve text contrast in dark payment dialogs. */
+body.dark .ant-modal-wrap [class*='usdt'],
+body.realdark .ant-modal-wrap [class*='usdt'],
+body.dark .ant-modal-wrap [class*='billing'],
+body.realdark .ant-modal-wrap [class*='billing'],
+body.dark .ant-modal-wrap [class*='recharge'],
+body.realdark .ant-modal-wrap [class*='recharge'],
+body.dark .ant-modal-wrap [class*='payment'],
+body.realdark .ant-modal-wrap [class*='payment'],
+body.dark .ant-modal-wrap [class*='checkout'],
+body.realdark .ant-modal-wrap [class*='checkout'] {
+  color: #d4d4d4 !important;
+}
+
+body.dark .ant-modal-wrap [class*='usdt'] .ant-steps-item-title,
+body.realdark .ant-modal-wrap [class*='usdt'] .ant-steps-item-title,
+body.dark .ant-modal-wrap [class*='billing'] .ant-steps-item-title,
+body.realdark .ant-modal-wrap [class*='billing'] .ant-steps-item-title,
+body.dark .ant-modal-wrap [class*='payment'] .ant-steps-item-title,
+body.realdark .ant-modal-wrap [class*='payment'] .ant-steps-item-title,
+body.dark .ant-modal-wrap [class*='usdt'] .ant-steps-item-description,
+body.realdark .ant-modal-wrap [class*='usdt'] .ant-steps-item-description,
+body.dark .ant-modal-wrap [class*='billing'] .ant-steps-item-description,
+body.realdark .ant-modal-wrap [class*='billing'] .ant-steps-item-description,
+body.dark .ant-modal-wrap [class*='payment'] .ant-steps-item-description,
+body.realdark .ant-modal-wrap [class*='payment'] .ant-steps-item-description {
+  color: #d4d4d4 !important;
+}
+
+body.dark .ant-modal-wrap [class*='usdt'] .ant-statistic-content,
+body.realdark .ant-modal-wrap [class*='usdt'] .ant-statistic-content,
+body.dark .ant-modal-wrap [class*='billing'] .ant-statistic-content,
+body.realdark .ant-modal-wrap [class*='billing'] .ant-statistic-content,
+body.dark .ant-modal-wrap [class*='payment'] .ant-statistic-content,
+body.realdark .ant-modal-wrap [class*='payment'] .ant-statistic-content,
+body.dark .ant-modal-wrap [class*='usdt'] .ant-descriptions-item-content,
+body.realdark .ant-modal-wrap [class*='usdt'] .ant-descriptions-item-content,
+body.dark .ant-modal-wrap [class*='billing'] .ant-descriptions-item-content,
+body.realdark .ant-modal-wrap [class*='billing'] .ant-descriptions-item-content,
+body.dark .ant-modal-wrap [class*='payment'] .ant-descriptions-item-content,
+body.realdark .ant-modal-wrap [class*='payment'] .ant-descriptions-item-content {
+  color: #e5e5e5 !important;
+}
+
+/* Top navigation menu colors must follow the layout theme, not Ant's light menu defaults. */
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu {
+  color: rgba(255, 255, 255, 0.68) !important;
+}
+
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item > a,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item > span,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item .anticon,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item .ant-menu-title-content,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title > span,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .anticon,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .ant-menu-title-content,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item > a,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item > span,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item .anticon,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item .ant-menu-title-content,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title > span,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .anticon,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .ant-menu-title-content,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item > a,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item > span,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item .anticon,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item .ant-menu-title-content,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title > span,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .anticon,
+body.dark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .ant-menu-title-content,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item > a,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item > span,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item .anticon,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item .ant-menu-title-content,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title > span,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .anticon,
+body.realdark .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .ant-menu-title-content {
+  color: rgba(255, 255, 255, 0.68) !important;
+}
+
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover *,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active *,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected *,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover *,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active *,
+.basic-layout-wrapper.dark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected *,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover *,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active *,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected *,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover *,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active *,
+.basic-layout-wrapper.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected * {
+  color: var(--primary-color, #1890ff) !important;
+}
+
+/* Keep data surfaces low-contrast and readable in dark themes. */
+.basic-layout-wrapper.dark .ant-table,
+.basic-layout-wrapper.realdark .ant-table,
+body.dark .ant-table,
+body.realdark .ant-table,
+.basic-layout-wrapper.dark .ant-table-content,
+.basic-layout-wrapper.realdark .ant-table-content,
+body.dark .ant-table-content,
+body.realdark .ant-table-content,
+.basic-layout-wrapper.dark .ant-table-body,
+.basic-layout-wrapper.realdark .ant-table-body,
+body.dark .ant-table-body,
+body.realdark .ant-table-body,
+.basic-layout-wrapper.dark .ant-table-placeholder,
+.basic-layout-wrapper.realdark .ant-table-placeholder,
+body.dark .ant-table-placeholder,
+body.realdark .ant-table-placeholder {
+  background: var(--qd-surface) !important;
+  border-color: var(--qd-border) !important;
+}
+
+.basic-layout-wrapper.dark .ant-table,
+.basic-layout-wrapper.realdark .ant-table,
+body.dark .ant-table,
+body.realdark .ant-table,
+.theme-dark .ant-table {
+  border-color: var(--qd-border) !important;
+}
+
+.basic-layout-wrapper.dark .ant-table-bordered .ant-table-content,
+.basic-layout-wrapper.realdark .ant-table-bordered .ant-table-content,
+body.dark .ant-table-bordered .ant-table-content,
+body.realdark .ant-table-bordered .ant-table-content,
+.basic-layout-wrapper.dark .ant-table-bordered .ant-table-body,
+.basic-layout-wrapper.realdark .ant-table-bordered .ant-table-body,
+body.dark .ant-table-bordered .ant-table-body,
+body.realdark .ant-table-bordered .ant-table-body,
+.basic-layout-wrapper.dark .ant-table-bordered table,
+.basic-layout-wrapper.realdark .ant-table-bordered table,
+body.dark .ant-table-bordered table,
+body.realdark .ant-table-bordered table {
+  border-color: var(--qd-border) !important;
+}
+
+.basic-layout-wrapper.dark .ant-table-thead > tr > th,
+.basic-layout-wrapper.realdark .ant-table-thead > tr > th,
+body.dark .ant-table-thead > tr > th,
+body.realdark .ant-table-thead > tr > th {
+  color: var(--qd-text) !important;
+  background: var(--qd-surface-subtle) !important;
+  border-color: var(--qd-border) !important;
+}
+
+.basic-layout-wrapper.dark .ant-table-tbody > tr > td,
+.basic-layout-wrapper.realdark .ant-table-tbody > tr > td,
+body.dark .ant-table-tbody > tr > td,
+body.realdark .ant-table-tbody > tr > td,
+.basic-layout-wrapper.dark .ant-table-placeholder,
+.basic-layout-wrapper.realdark .ant-table-placeholder,
+body.dark .ant-table-placeholder,
+body.realdark .ant-table-placeholder {
+  color: rgba(255, 255, 255, 0.68) !important;
+  border-color: var(--qd-border) !important;
+}
+
+.basic-layout-wrapper.dark .ant-table-tbody > tr:hover > td,
+.basic-layout-wrapper.realdark .ant-table-tbody > tr:hover > td,
+body.dark .ant-table-tbody > tr:hover > td,
+body.realdark .ant-table-tbody > tr:hover > td {
+  background: var(--qd-surface-hover) !important;
+}
+
+/* Normalize Ant Design table borders across dark pages and portal overlays. */
+.theme-dark .ant-table,
+.theme-dark .ant-table-content,
+.theme-dark .ant-table-body,
+.theme-dark .ant-table-placeholder,
+body.dark .ant-drawer .ant-table,
+body.realdark .ant-drawer .ant-table,
+body.dark .ant-modal .ant-table,
+body.realdark .ant-modal .ant-table {
+  color: var(--qd-text-secondary) !important;
+  background: var(--qd-surface) !important;
+}
+
+.theme-dark .ant-table-thead > tr > th,
+body.dark .ant-drawer .ant-table-thead > tr > th,
+body.realdark .ant-drawer .ant-table-thead > tr > th,
+body.dark .ant-modal .ant-table-thead > tr > th,
+body.realdark .ant-modal .ant-table-thead > tr > th {
+  color: var(--qd-text) !important;
+  background: var(--qd-surface-subtle) !important;
+  border-color: var(--qd-border) !important;
+}
+
+.theme-dark .ant-table-tbody > tr > td,
+.theme-dark .ant-table-placeholder,
+body.dark .ant-drawer .ant-table-tbody > tr > td,
+body.realdark .ant-drawer .ant-table-tbody > tr > td,
+body.dark .ant-modal .ant-table-tbody > tr > td,
+body.realdark .ant-modal .ant-table-tbody > tr > td {
+  color: var(--qd-text-secondary) !important;
+  background: var(--qd-surface) !important;
+  border-color: var(--qd-border) !important;
+}
+
+.theme-dark .ant-table-bordered,
+.theme-dark .ant-table-bordered .ant-table-content,
+.theme-dark .ant-table-bordered .ant-table-header > table,
+.theme-dark .ant-table-bordered .ant-table-body > table,
+.theme-dark .ant-table-bordered .ant-table-thead > tr > th,
+.theme-dark .ant-table-bordered .ant-table-tbody > tr > td,
+body.dark .ant-drawer .ant-table-bordered,
+body.dark .ant-drawer .ant-table-bordered .ant-table-content,
+body.dark .ant-drawer .ant-table-bordered .ant-table-thead > tr > th,
+body.dark .ant-drawer .ant-table-bordered .ant-table-tbody > tr > td,
+body.realdark .ant-drawer .ant-table-bordered,
+body.realdark .ant-drawer .ant-table-bordered .ant-table-content,
+body.realdark .ant-drawer .ant-table-bordered .ant-table-thead > tr > th,
+body.realdark .ant-drawer .ant-table-bordered .ant-table-tbody > tr > td {
+  border-color: var(--qd-border) !important;
+}
+
+.theme-dark .ant-table-tbody > tr:hover > td,
+body.dark .ant-drawer .ant-table-tbody > tr:hover > td,
+body.realdark .ant-drawer .ant-table-tbody > tr:hover > td {
+  background: var(--qd-surface-hover) !important;
+}

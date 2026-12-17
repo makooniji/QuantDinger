@@ -1,0 +1,137 @@
+/*
+ * QuantDinger design tokens: the single source for Tailwind (tailwind.config.js),
+ * the Ant Design overrides (global.less, antd-theme.less) and page styles.
+ *
+ * Theme: App.vue and BasicLayout.vue put .light / .dark (.realdark) on <body>.
+ * Accent: the settings drawer writes --primary-color, and themeColor.js derives
+ * the contrast-safe --primary-color-{fill,on-light,on-dark} shades from it.
+ */
+:root {
+  /* Typography */
+  --qd-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', Inter, 'HarmonyOS Sans SC', MiSans, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
+
+  /* Spacing: 4px scale, same steps as Tailwind's 1-6 and 8 */
+  --qd-space-1: 4px;
+  --qd-space-2: 8px;
+  --qd-space-3: 12px;
+  --qd-space-4: 16px;
+  --qd-space-5: 20px;
+  --qd-space-6: 24px;
+  --qd-space-8: 32px;
+
+  /* Radius: tag / control / card / dialog */
+  --qd-radius-sm: 5px;
+  --qd-radius-md: 8px;
+  --qd-radius: 14px;
+  --qd-radius-lg: 16px;
+}
+
+/* Declared on body so derived values follow the theme class set there. */
+:root,
+body {
+  --qd-canvas: #f0f0f3;
+  --qd-surface: #fff;
+  --qd-surface-subtle: #f7f7f9;
+  --qd-surface-raised: #fff;
+  --qd-surface-hover: #eeeef1;
+  --qd-shell: #fbfbfd;
+  --qd-border: #e3e3e8;
+  --qd-border-strong: #d1d1d6;
+  --qd-text: #1d1d1f;
+  --qd-text-secondary: #58585d;
+  --qd-text-muted: #67676c;
+
+  /* Controls: fields are filled, buttons and the selected segment are raised. */
+  --qd-field: #f7f7f9;
+  --qd-button: #fff;
+  --qd-button-hover: #f7f7f9;
+  --qd-well: #e6e6ea;
+  --qd-thumb: #fff;
+
+  --qd-accent: var(--primary-color, #0071e3);
+  --qd-accent-fill: var(--primary-color-fill, var(--qd-accent));
+  --qd-accent-text: var(--primary-color-on-light, color-mix(in srgb, var(--qd-accent) 70%, #11223b));
+  --qd-on-primary: #fff;
+  /* Label on a solid gain or loss fill */
+  --qd-on-status: #fff;
+  --qd-tint: color-mix(in srgb, var(--qd-accent) 9%, var(--qd-surface));
+  --qd-outline: color-mix(in srgb, var(--qd-accent) 35%, var(--qd-border));
+
+  /* Gains are green and losses red, as before. */
+  --qd-gain: #0b7f56;
+  --qd-gain-soft: color-mix(in srgb, var(--qd-gain) 9%, var(--qd-surface));
+  --qd-loss: #c5303b;
+  --qd-loss-soft: color-mix(in srgb, var(--qd-loss) 8%, var(--qd-surface));
+  --qd-warning: #96600b;
+  --qd-warning-soft: color-mix(in srgb, #e99917 11%, var(--qd-surface));
+
+  --qd-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --qd-shadow-raised: 0 18px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --qd-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --qd-shadow-thumb: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 1px 4px rgba(0, 0, 0, 0.16);
+  --qd-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
+  --qd-focus-ring: 0 0 0 3px color-mix(in srgb, var(--qd-accent) 22%, transparent);
+  --qd-scrim: rgba(0, 0, 0, 0.36);
+
+  /* Chart series: blue ramp, then muted hues, then neutrals */
+  --qd-series-1: #0071e3;
+  --qd-series-2: #64a9f0;
+  --qd-series-3: #b3d4f7;
+  --qd-series-4: #1c8a9c;
+  --qd-series-5: #7d5bbe;
+  --qd-series-6: #c27a24;
+  --qd-series-7: #7cc0c9;
+  --qd-series-8: #b59be0;
+  --qd-series-9: #a5adba;
+  --qd-series-10: #cdd3dc;
+}
+
+body.dark {
+  --qd-canvas: #0c0c0e;
+  --qd-surface: #1c1c1e;
+  --qd-surface-subtle: #232326;
+  --qd-surface-raised: #2a2a2d;
+  --qd-surface-hover: #2e2e31;
+  --qd-shell: #1c1c1e;
+  --qd-border: #303034;
+  --qd-border-strong: #48484c;
+  --qd-text: #f5f5f7;
+  --qd-text-secondary: #aeaeb4;
+  --qd-text-muted: #9a9aa0;
+
+  --qd-field: #28282b;
+  --qd-button: #3a3a3d;
+  --qd-button-hover: #464649;
+  --qd-well: #111113;
+  --qd-thumb: #4a4a4e;
+
+  --qd-accent: var(--primary-color-on-dark, #4da3ff);
+  --qd-on-status: #0c0c0e;
+  --qd-accent-text: var(--primary-color-on-dark, color-mix(in srgb, var(--qd-accent) 77%, white));
+  --qd-tint: color-mix(in srgb, var(--qd-accent) 17%, var(--qd-surface));
+
+  --qd-gain: #3fc48f;
+  --qd-gain-soft: color-mix(in srgb, var(--qd-gain) 12%, var(--qd-surface));
+  --qd-loss: #f47a80;
+  --qd-loss-soft: color-mix(in srgb, var(--qd-loss) 12%, var(--qd-surface));
+  --qd-warning: #e5ad4f;
+  --qd-warning-soft: color-mix(in srgb, #e99917 13%, var(--qd-surface));
+
+  /* A light top edge separates dark surfaces, where a drop shadow alone is lost. */
+  --qd-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --qd-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 56px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --qd-shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --qd-shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 4px rgba(0, 0, 0, 0.5);
+  --qd-scrim: rgba(0, 0, 0, 0.6);
+
+  --qd-series-1: #4da3ff;
+  --qd-series-2: #3577bd;
+  --qd-series-3: #274f7a;
+  --qd-series-4: #4fb3c4;
+  --qd-series-5: #a58be0;
+  --qd-series-6: #d9a04e;
+  --qd-series-7: #2f7480;
+  --qd-series-8: #6d579b;
+  --qd-series-9: #596373;
+  --qd-series-10: #414a58;
+}

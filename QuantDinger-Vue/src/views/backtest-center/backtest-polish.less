@@ -1,0 +1,411 @@
+.backtest-page {
+  --backtest-radius-panel: var(--qd-radius-md);
+  --backtest-radius-control: var(--qd-radius-md);
+  --backtest-radius-tag: var(--qd-radius-sm);
+  --backtest-control-height: 32px;
+  --backtest-border: var(--qd-border);
+  --backtest-border-soft: var(--qd-border);
+  --backtest-surface: var(--qd-surface);
+  --backtest-surface-soft: var(--qd-surface-subtle);
+  --backtest-heading: var(--qd-text);
+  --backtest-text: var(--qd-text);
+  --backtest-muted: var(--qd-text-secondary);
+  --backtest-faint: var(--qd-text-muted);
+  color: var(--backtest-text);
+}
+
+.backtest-page .panel-heading h2,
+.backtest-page .history-title-row h2,
+.backtest-page .config-section__heading h3,
+.backtest-page .subheading h3,
+.backtest-page .evolution-section__heading h3,
+.backtest-page .chart-heading h3,
+.backtest-page .trade-review-heading h3 {
+  color: var(--backtest-heading);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.backtest-page .step-badge,
+.backtest-page .evolution-section .step-badge {
+  border-radius: var(--backtest-radius-tag);
+  font-weight: 600;
+}
+
+.backtest-page .config-section,
+.backtest-page .evolution-section,
+.backtest-page .factor-summary-panel,
+.backtest-page .factor-detail-tabs,
+.backtest-page .analysis-card,
+.backtest-page .research-detail,
+.backtest-page .chart-card,
+.backtest-page .trade-review-card,
+.backtest-page .candidate-card,
+.backtest-page .validation-card,
+.backtest-page .deployment-decision,
+.backtest-page .best-params,
+.backtest-page .evolution-empty {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .config-section,
+.backtest-page .evolution-section,
+.backtest-page .factor-summary-panel {
+  border-color: var(--backtest-border);
+  background: var(--backtest-surface-soft);
+}
+
+.backtest-page .manifest-card,
+.backtest-page .date-range-card,
+.backtest-page .factor-contract-note,
+.backtest-page .benchmark-selection-summary,
+.backtest-page .parameter-row,
+.backtest-page .empty-hero-card,
+.backtest-page .empty-preview-card,
+.backtest-page .result-trustbar,
+.backtest-page .result-progress-strip,
+.backtest-page .portfolio-contribution-panel,
+.backtest-page .review-snapshot-empty,
+.backtest-page .study-facts,
+.backtest-page .validation-placeholder {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .ant-input,
+.backtest-page .ant-input-number,
+.backtest-page .ant-calendar-picker-input,
+.backtest-page .ant-select-selection,
+.backtest-page .ant-btn:not(.ant-btn-circle) {
+  border-radius: var(--backtest-radius-control);
+}
+
+.backtest-page .ant-input,
+.backtest-page .ant-input-number,
+.backtest-page .ant-calendar-picker-input,
+.backtest-page .ant-select-selection--single,
+.backtest-page .ant-btn:not(.ant-btn-sm):not(.ant-btn-circle) {
+  min-height: var(--backtest-control-height);
+}
+
+.backtest-page .ant-input,
+.backtest-page .ant-input-number-input,
+.backtest-page .ant-calendar-picker-input,
+.backtest-page .ant-select-selection__rendered,
+.backtest-page .ant-btn {
+  font-size: 12px;
+}
+
+.backtest-page .source-param-save-row .ant-btn {
+  height: 34px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.backtest-page .manifest-title,
+.backtest-page .config-section .ant-form-item-label > label,
+.backtest-page .field-label,
+.backtest-page .evolution-section > label,
+.backtest-page .section-line label {
+  font-weight: 600;
+}
+
+.backtest-page .metric-card strong,
+.backtest-page .overview-card strong,
+.backtest-page .status-card strong,
+.backtest-page .metric-grid article > strong,
+.backtest-page .resource-estimate strong,
+.backtest-page .validation-score strong,
+.backtest-page .candidate-detail-summary strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+
+.backtest-page .metric-card,
+.backtest-page .overview-card,
+.backtest-page .status-card,
+.backtest-page .metric-grid article,
+.backtest-page .review-facts div,
+.backtest-page .protocol-grid article,
+.backtest-page .failure-list article,
+.backtest-page .candidate-detail-summary div {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .metric-card--featured,
+.backtest-page .metric-grid .metric-card--leader {
+  background: var(--backtest-surface);
+  box-shadow: none;
+}
+
+.backtest-page .benchmark-analysis-card,
+.backtest-page .research-verdict,
+.backtest-page .research-verdict--review,
+.backtest-page .metric-grid .metric-card--leader {
+  border-radius: var(--backtest-radius-panel);
+  background-image: none;
+  box-shadow: none;
+}
+
+.backtest-page .benchmark-analysis-card {
+  background-color: var(--backtest-surface);
+}
+
+.backtest-page .research-verdict,
+.backtest-page .research-verdict--review {
+  background-color: var(--backtest-surface-soft);
+}
+
+.backtest-page .research-verdict__icon,
+.backtest-page .leader-score {
+  border-radius: var(--backtest-radius-control);
+  background-image: none;
+  box-shadow: none;
+}
+
+.backtest-page .verdict-chip,
+.backtest-page .classification-pill,
+.backtest-page .open-position-tag,
+.backtest-page .trust-tag,
+.backtest-page .run-card__status,
+.backtest-page .job-status,
+.backtest-page .analysis-accent-tag {
+  border-radius: var(--backtest-radius-tag);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.backtest-page .verdict-chip--status i {
+  box-shadow: none;
+}
+
+.backtest-page .factor-result .factor-summary-panel,
+.backtest-page .factor-result .chart-card,
+.backtest-page .factor-result .factor-detail-tabs {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .factor-result .factor-summary-panel {
+  padding: 10px;
+}
+
+.backtest-page .factor-result .metric-card,
+.backtest-page .factor-result .overview-card {
+  border-radius: var(--backtest-radius-panel);
+}
+
+.backtest-page .factor-result .sample-quality-banner {
+  border-left-width: 3px;
+  border-radius: var(--backtest-radius-panel);
+}
+
+.backtest-page .factor-result .chart-card {
+  padding: 12px;
+}
+
+.backtest-page .factor-result .factor-detail-tabs {
+  padding: 0 12px 12px;
+}
+
+.backtest-page .factor-result .factor-detail-tabs .ant-tabs-bar {
+  margin: 0 -12px 12px;
+  padding: 0 12px;
+  border-radius: var(--backtest-radius-panel) var(--backtest-radius-panel) 0 0;
+}
+
+.backtest-page .factor-result .factor-detail-tabs .ant-tabs-tab,
+.backtest-page .portfolio-result .result-tabs .ant-tabs-tab,
+.backtest-page .factor-benchmark .benchmark-tabs .ant-tabs-tab {
+  padding-top: 11px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.backtest-page .factor-result .correlation-grid {
+  border-radius: var(--backtest-radius-control);
+}
+
+.backtest-page .factor-benchmark .benchmark-header__icon,
+.backtest-page .factor-benchmark .section-icon,
+.backtest-page .factor-benchmark .rank-badge,
+.backtest-page .factor-benchmark .protocol-grid article > i,
+.backtest-page .factor-benchmark .failure-list article > span {
+  border-radius: var(--backtest-radius-control);
+}
+
+.backtest-page .factor-benchmark .eyebrow,
+.backtest-page .evolution-shell .eyebrow,
+.backtest-page .research-verdict__copy > span {
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.backtest-page .factor-benchmark .metric-grid article,
+.backtest-page .factor-benchmark .analysis-card,
+.backtest-page .factor-benchmark .research-detail {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .factor-benchmark .ranking-table th,
+.backtest-page .factor-benchmark .ranking-table td,
+.backtest-page .portfolio-result .ant-table,
+.backtest-page .candidate-table,
+.backtest-page .fold-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.backtest-page .factor-benchmark .ranking-table th,
+.backtest-page .portfolio-result .ant-table-thead > tr > th,
+.backtest-page .candidate-table__head,
+.backtest-page .fold-table__head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+.backtest-page .factor-benchmark .ranking-table td,
+.backtest-page .portfolio-result .ant-table-tbody > tr > td,
+.backtest-page .candidate-table__row,
+.backtest-page .fold-table__row {
+  font-size: 11px;
+}
+
+.backtest-page .portfolio-result .benchmark-analysis-card,
+.backtest-page.theme-dark .portfolio-result .benchmark-analysis-card {
+  background-image: none;
+}
+
+.backtest-page .portfolio-result .contribution-item {
+  border-radius: var(--backtest-radius-control);
+  box-shadow: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.backtest-page .portfolio-result .contribution-item.active {
+  box-shadow: none;
+}
+
+.backtest-page .portfolio-result .result-tabs .ant-tabs-bar,
+.backtest-page .factor-benchmark .benchmark-tabs .ant-tabs-bar {
+  border-color: var(--backtest-border);
+}
+
+.backtest-page .portfolio-result .result-tabs .ant-tabs-ink-bar,
+.backtest-page .factor-result .factor-detail-tabs .ant-tabs-ink-bar,
+.backtest-page .factor-benchmark .benchmark-tabs .ant-tabs-ink-bar {
+  height: 2px;
+}
+
+.backtest-page .evolution-shell {
+  gap: 10px;
+}
+
+.backtest-page .evolution-shell .evolution-section {
+  border-radius: var(--backtest-radius-panel);
+}
+
+.backtest-page .evolution-shell .parameter-domain > span,
+.backtest-page .evolution-shell .parameter-domain .ant-input-number,
+.backtest-page .evolution-shell .ant-select-selection,
+.backtest-page .evolution-shell .ant-calendar-picker-input {
+  border-radius: var(--backtest-radius-control);
+}
+
+.backtest-page .evolution-shell .evolution-runbar {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .evolution-shell .resource-estimate,
+.backtest-page .evolution-shell .history-item,
+.backtest-page .evolution-shell .validation-card,
+.backtest-page .evolution-shell .candidate-table__row,
+.backtest-page .evolution-shell .fold-table__row,
+.backtest-page .evolution-shell .candidate-detail-summary div,
+.backtest-page .evolution-shell .candidate-param-grid > div {
+  border-radius: var(--backtest-radius-control);
+  box-shadow: none;
+}
+
+.backtest-page .evolution-shell .research-verdict,
+.backtest-page .evolution-shell .metric-grid article,
+.backtest-page .evolution-shell .chart-card,
+.backtest-page .evolution-shell .candidate-card {
+  border-radius: var(--backtest-radius-panel);
+  box-shadow: none;
+}
+
+.backtest-page .evolution-shell .metric-grid .metric-card--leader,
+.backtest-page .evolution-shell .research-verdict,
+.backtest-page .evolution-shell .research-verdict--review {
+  background-image: none;
+}
+
+.backtest-page .evolution-shell .history-item,
+.backtest-page .run-card {
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.backtest-page .evolution-shell .history-item:hover,
+.backtest-page .evolution-shell .history-item--active,
+.backtest-page .run-card:hover,
+.backtest-page .run-card.active {
+  transform: none;
+  box-shadow: none;
+}
+
+.backtest-history-drawer .ant-drawer-header {
+  border-color: var(--qd-border);
+}
+
+.backtest-history-drawer .ant-drawer-body {
+  padding: 14px;
+}
+
+.backtest-history-drawer .drawer-history-toolbar--factor,
+.backtest-history-drawer .run-card,
+.backtest-history-drawer .drawer-detail-loading {
+  border-radius: var(--qd-radius-md);
+  box-shadow: none;
+}
+
+.backtest-history-drawer .drawer-refresh-button,
+.backtest-history-drawer .factor-history-switch .ant-radio-button-wrapper {
+  height: 32px;
+  border-radius: var(--qd-radius-md);
+  box-shadow: none;
+  font-size: 12px;
+}
+
+.backtest-history-drawer .factor-history-switch .ant-radio-button-wrapper:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.backtest-history-drawer .factor-history-switch .ant-radio-button-wrapper:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.backtest-history-drawer .run-card:hover,
+.backtest-history-drawer .run-card.active {
+  transform: none;
+}
+
+// The shared K-line chart keeps its own dark greys elsewhere; here it sits on the card.
+.backtest-page .chart-left.theme-dark,
+.backtest-page .chart-left.theme-dark .chart-wrapper,
+.backtest-page .chart-left.theme-dark .kline-chart-container,
+.backtest-page .chart-left.theme-dark .drawing-toolbar,
+.backtest-page .chart-left.theme-dark .indicator-toolbar {
+  background: var(--qd-surface) !important;
+  border-color: var(--qd-border) !important;
+}
+
+@import './backtest-workspace.less';

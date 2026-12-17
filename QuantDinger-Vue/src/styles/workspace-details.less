@@ -1,0 +1,195 @@
+/* Flat icon tile shared by page headings, panels and summary cards. */
+.flat-glyph(@size, @radius) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: @size;
+  height: @size;
+  flex: 0 0 @size;
+  border: 0;
+  border-radius: @radius;
+  color: var(--qd-accent-text) !important;
+  background: var(--qd-tint) !important;
+  box-shadow: none;
+}
+
+.qd-workspace-page {
+  button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid var(--qd-accent);
+    outline-offset: 2px;
+  }
+
+
+  &.profile-page {
+    .profile-overview-grid .ant-card {
+      border: 1px solid var(--qd-border);
+      .credits-title > .anticon, .referral-title > .anticon {
+        .flat-glyph(26px, var(--qd-radius-sm));
+        font-size: 15px;
+      }
+      .credits-amount .amount-value {
+        letter-spacing: -.035em;
+        font-variant-numeric: tabular-nums;
+      }
+      .referral-balance-strip .referral-balance-item span { font-size: 11px; }
+    }
+    .profile-settings-shell .edit-card .ant-tabs-left-bar .ant-tabs-tab {
+      border-radius: var(--qd-radius-sm);
+      &.ant-tabs-tab-active { background: var(--qd-tint); }
+    }
+  }
+
+  &.billing-page {
+    .billing-hero .hero-copy .page-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .account-snapshot .credits-snapshot .snap-value {
+      color: var(--qd-accent);
+      font-weight: 600;
+      letter-spacing: -.025em;
+      font-variant-numeric: tabular-nums;
+    }
+    .billing-hero, .plans-section .plan-card, .custom-topup {
+      border-radius: var(--qd-radius);
+      box-shadow: var(--qd-shadow-card);
+    }
+    .custom-topup .topup-presets button[aria-pressed="true"] {
+      border-color: var(--qd-outline);
+      background: var(--qd-tint);
+      color: var(--qd-text);
+      font-weight: 600;
+    }
+    .plans-grid .plan-card:hover { border-color: var(--qd-outline); }
+  }
+
+  &.broker-accounts {
+    .ba-workbench {
+      border-radius: var(--qd-radius);
+      box-shadow: var(--qd-shadow-card);
+      .ba-rail .ba-provider-row {
+        border-radius: var(--qd-radius-sm);
+        &.active { background: var(--qd-tint); border-color: var(--qd-outline); }
+        .ba-provider-icon { background: var(--qd-surface); border-radius: var(--qd-radius-md); }
+      }
+    }
+  }
+
+  &.professional-analysis-page .copilot-workbench.research-layout {
+    .research-tools-panel, .chat-panel {
+      border-radius: var(--qd-radius);
+      box-shadow: var(--qd-shadow-card);
+    }
+    .research-welcome-heading h3 { letter-spacing: -.03em; font-weight: 600; }
+    .research-starters button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface);
+      border: 1px solid var(--qd-border);
+      color: var(--qd-text);
+      padding: 6px 10px 6px 6px;
+      font-weight: 500;
+      &:hover { background: var(--qd-surface-hover); border-color: var(--qd-outline); }
+      > .anticon { .flat-glyph(24px, var(--qd-radius-sm)); font-size: 14px; }
+    }
+  }
+
+  &.indicator-community-container {
+    .market-catalog-shell .market-filter-rail, .market-catalog-shell .market-catalog-toolbar {
+      border-radius: var(--qd-radius);
+      box-shadow: var(--qd-shadow-card);
+    }
+    .market-results .indicator-grid .indicator-card {
+      border-color: var(--qd-border);
+      border-radius: var(--qd-radius);
+      box-shadow: var(--qd-shadow-card);
+      transition: border-color .16s ease, box-shadow .16s ease;
+      &:hover { border-color: var(--qd-outline); box-shadow: none; }
+      .card-content .card-title { font-size: 14px; letter-spacing: -.01em; }
+      .card-kpi { font-variant-numeric: tabular-nums; }
+    }
+  }
+
+  &.strategy-center .operations-workspace {
+    .workspace-empty__content .workspace-empty__icon { .flat-glyph(48px, var(--qd-radius-lg)); font-size: 24px; }
+    .workspace-empty__choices .run-start-card {
+      border-radius: var(--qd-radius);
+      box-shadow: none;
+      .run-start-card__icon { .flat-glyph(36px, var(--qd-radius)); font-size: 18px; }
+      &:hover { border-color: var(--qd-accent); }
+    }
+    .metric-section-head h3 { display: flex; align-items: center; gap: 6px; }
+  }
+
+  &.broker-accounts .qd-page-heading__icon { .flat-glyph(32px, var(--qd-radius-md)); }
+
+  &.backtest-page {
+    .config-section, .evolution-section {
+      .step-badge {
+        .flat-glyph(20px, 50%);
+        min-width: 20px;
+        color: var(--qd-text-secondary) !important;
+        background: var(--qd-surface-hover) !important;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+    .result-empty .empty-orbit {
+      .flat-glyph(52px, var(--qd-radius));
+      font-size: 26px;
+    }
+  }
+
+  &.strategy-ide-shell .strategy-ai-header__title > .anticon {
+    .flat-glyph(23px, var(--qd-radius-sm));
+    font-size: 14px;
+  }
+  &.executor-page .panel-title .panel-step { .flat-glyph(21px, var(--qd-radius-sm)); }
+  &.universe-page {
+    .page-header h1 { display: flex; align-items: center; gap: 9px; }
+    .workspace-card .universe-icon { border-radius: var(--qd-radius-md); }
+    .summary-card strong { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .summary-card:not(:last-child) strong { color: var(--qd-accent); }
+  }
+  &.settings-page {
+    .settings-nav, .settings-detail { border-radius: var(--qd-radius); box-shadow: var(--qd-shadow-card); }
+    .settings-detail .detail-header .detail-icon { .flat-glyph(28px, var(--qd-radius-md)); font-size: 16px; }
+    .settings-menu .ant-menu-item-selected { background: var(--qd-tint); border-radius: var(--qd-radius-md); }
+  }
+  &.agent-tokens-page {
+    .admin-filters {
+      background: var(--qd-surface);
+      padding: 12px;
+      border-radius: var(--qd-radius);
+      border: 1px solid var(--qd-border);
+    }
+    .agent-table-card { border: 1px solid var(--qd-border); }
+  }
+  &.user-manage-page.qd-page-frame .summary-cards .summary-card {
+    .summary-icon {
+      .flat-glyph(32px, var(--qd-radius-md));
+      .anticon { font-size: 17px; }
+    }
+    .summary-icon-warning { color: var(--qd-warning) !important; background: var(--qd-warning-soft) !important; }
+    .summary-icon-danger, .summary-icon-loss { color: var(--qd-loss) !important; background: var(--qd-loss-soft) !important; }
+  }
+}
+
+.indicator-ide .ide-main .chart-panel-toolbar .chart-tool-button,
+.indicator-ide .code-panel .panel-title .ant-btn,
+.strategy-ide-shell .script-panel .ide-toolbar .ide-icon-btn {
+  border-radius: var(--qd-radius-md);
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+  &:not(:disabled):hover {
+    color: var(--qd-accent-text);
+    background: var(--qd-surface-hover);
+  }
+}
+
+.workspace-not-found.ant-result { padding-block: clamp(48px, 12vh, 160px); }
+.workspace-not-found .ant-btn-primary { border-radius: var(--qd-radius-md); min-width: 128px; }

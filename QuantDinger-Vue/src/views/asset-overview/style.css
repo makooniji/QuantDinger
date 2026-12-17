@@ -1,0 +1,175 @@
+/* Layout and components that utilities cannot express well: the responsive
+   holdings table, the native dialogs, and the aliases child components read.
+   Everything else on this page is written with Tailwind in index.vue. */
+.asset-home {
+  --sheet: var(--qd-surface);
+  --ground: var(--qd-surface-subtle);
+  --edge: var(--qd-border);
+  --ink: var(--qd-text);
+  --sub: var(--qd-text-secondary);
+  --brand: var(--qd-accent);
+  --action: var(--qd-accent-text);
+  --wash: var(--qd-tint);
+  --green: var(--qd-gain);
+  --red: var(--qd-loss);
+
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: var(--qd-canvas);
+  color: var(--qd-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--qd-accent-fill);
+}
+
+body.dark .asset-home { color-scheme: dark; }
+.expanded { position: fixed; inset: 0; z-index: 1050; }
+
+h1 { font-weight: 650; }
+b, strong { color: inherit; font-weight: 600; }
+p { margin: 6px 0; }
+small { font-size: 12px; line-height: 1.6; }
+.row, .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.line { justify-content: space-between; gap: 8px 16px; }
+.plus { color: var(--qd-gain); }
+.minus { color: var(--qd-loss) !important; }
+.quiet { border-color: transparent; background: transparent; box-shadow: none; color: var(--qd-text-secondary); font-size: 16px; }
+.asset-home .quiet:enabled:hover { border-color: transparent; background: var(--qd-surface-hover); color: var(--qd-text); }
+
+/* Segmented control */
+.switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 2px; border-radius: 7px; background: var(--qd-surface-hover); }
+.switch button { min-height: 28px; padding: 3px 10px; border-radius: 5px; color: var(--qd-text-secondary); transition: color .15s; }
+.switch button:hover { color: var(--qd-text); }
+.switch button[aria-pressed=true] { background: var(--qd-surface); color: var(--qd-text); font-weight: 600; box-shadow: 0 1px 2px rgb(16, 24, 40, .12); }
+body.dark .switch button[aria-pressed=true] { background: var(--qd-border-strong); }
+
+/* Total, trend and key figures */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 220px; }
+.total { margin: 2px 0 4px; font-size: 36px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.total small { margin-left: 6px; color: var(--qd-text-secondary); font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.trend { height: 190px; margin-top: 14px; }
+.trend-empty { height: 190px; min-height: 0; margin-top: 14px; padding: 0 16px; border-radius: var(--qd-radius-md); background: var(--qd-surface-subtle); }
+.summary.card { display: grid; border-left: 1px solid var(--qd-border); }
+.summary.card > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 12px 18px; }
+.summary.card > div + div { border-top: 1px solid var(--qd-border); }
+.summary.card small, .metrics small { display: flex; align-items: center; min-height: 22px; color: var(--qd-text-secondary); font-size: 13px; }
+.summary.card strong { font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+
+/* Workspace */
+.workspace { scroll-margin-top: 12px; overflow: hidden; }
+.panel { padding: 16px 20px 20px; border-top: 1px solid var(--qd-border); }
+.panel > p { color: var(--qd-text-secondary); line-height: 1.65; }
+.chip { min-height: 28px; padding: 3px 10px; border-radius: 6px; color: var(--qd-text-secondary); }
+.chip:hover { background: var(--qd-surface-hover); color: var(--qd-text); }
+.chip[aria-pressed=true] { background: var(--qd-tint); color: var(--qd-accent-text); font-weight: 600; }
+.chip span { margin-left: 2px; font-size: 11px; opacity: .8; }
+.filters .tw-field { max-width: 200px; }
+article { padding: 12px 0; border-top: 1px solid var(--qd-border); overflow-wrap: anywhere; }
+article:first-of-type { border-top: 0; }
+article small { display: block; color: var(--qd-text-secondary); }
+
+.performance-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 24px 32px; }
+.performance-grid > section { container-type: inline-size; }
+.plot { height: 260px; margin-top: 12px; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.metrics strong { font-size: 16px; overflow-wrap: anywhere; }
+
+table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+th, td { padding: 9px 12px; border-top: 1px solid var(--qd-border); text-align: right; }
+th { background: var(--qd-canvas); color: var(--qd-text-secondary); font-size: 12px; font-weight: 500; }
+th:first-child, td:first-child { padding-left: 20px; text-align: left; }
+th:last-child, td:last-child { padding-right: 20px; }
+td small { display: block; color: var(--qd-text-secondary); }
+tbody tr:not(.group-head):hover { background: var(--qd-surface-hover); }
+.lots .group-head th { padding-block: 7px; background: var(--qd-surface-subtle); color: var(--qd-text); font-weight: 600; }
+.group-head i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 2px; }
+.group-head .line > span + span { color: var(--qd-text-secondary); font-weight: 500; }
+.security { display: flex; align-items: center; gap: 10px; min-width: 154px; }
+.security .asset-logo { flex-shrink: 0; width: 30px; height: 30px; }
+.security small { max-width: 240px; white-space: normal; overflow-wrap: anywhere; }
+.actions .tw-link { margin-left: 12px; }
+.workspace .paged-rows >>> .page-controls { margin: 0; padding: 12px 20px; }
+.panel .paged-rows >>> .page-controls { padding-inline: 0; }
+
+/* Dialogs: native <dialog> sits in the top layer, above antd overlays. */
+dialog { width: min(520px, 94vw); padding: 0; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-lg); background: var(--qd-surface-raised); box-shadow: var(--qd-shadow-raised); color: var(--qd-text); }
+dialog[open] { position: fixed; inset: 0; display: flex; flex-direction: column; height: fit-content; max-height: 94vh; max-height: 94dvh; margin: auto; overflow: hidden; }
+dialog::backdrop { background: rgba(8, 11, 17, .5); }
+dialog:has(.scope-manager) { width: min(760px, 94vw); }
+dialog form, .scope-manager { display: flex; flex-direction: column; min-height: 0; }
+dialog form > .line, .scope-manager > .line { flex-shrink: 0; padding: 14px 20px; border-bottom: 1px solid var(--qd-border); }
+dialog h2 { margin: 0; font-size: 16px !important; font-weight: 600; }
+dialog footer { flex-shrink: 0; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--qd-border); }
+dialog form > .tw-notice { margin: 0 20px 12px; }
+dialog small { color: var(--qd-text-secondary); }
+.form-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; margin: 0; padding: 16px 20px; border: 0; }
+fieldset:disabled { opacity: .6; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.wide { grid-column: 1 / -1; }
+dialog label { min-width: 0; font-size: 13px; line-height: 1.5; }
+dialog label:not(.check) > input, dialog label:not(.check) > select { display: block; width: 100%; height: 34px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--qd-border-strong); border-radius: var(--qd-radius-md); background: var(--qd-surface); color: var(--qd-text); font-size: 13px; }
+dialog label > input:not([type=checkbox]):hover, dialog label > select:hover { border-color: var(--qd-accent); }
+dialog button:not([role=tab]) { min-height: 32px; padding: 4px 12px; border: 1px solid var(--qd-border-strong); border-radius: var(--qd-radius-md); font-weight: 500; white-space: normal; }
+dialog button:enabled:hover { border-color: var(--qd-accent); color: var(--qd-accent-text); }
+dialog button:disabled { cursor: not-allowed; opacity: .5; }
+dialog button.primary, dialog button.primary:enabled:hover { border-color: transparent; background: var(--qd-accent-fill); color: var(--qd-on-primary); }
+dialog button.icon { width: 32px; padding: 0; border-color: transparent; color: var(--qd-text-secondary); font-size: 20px; line-height: 1; }
+dialog button.link { padding: 4px 6px; border-color: transparent; color: var(--qd-accent-text); }
+dialog .switch button { min-height: 28px; border: 0; }
+.check { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.check input { flex-shrink: 0; width: 16px; height: 16px; }
+.entry-scope { padding: 8px 12px; border-radius: var(--qd-radius-md); background: var(--qd-surface-hover); color: var(--qd-text-secondary); font-size: 12px; }
+.entry-scope b { color: var(--qd-text); }
+.entry-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px; border-radius: 7px; background: var(--qd-surface-hover); }
+.entry-tabs button { min-height: 32px; border-radius: 5px; color: var(--qd-text-secondary); overflow-wrap: anywhere; }
+.entry-tabs button[aria-selected=true] { background: var(--qd-surface); color: var(--qd-text); font-weight: 600; }
+body.dark .entry-tabs button[aria-selected=true] { background: var(--qd-border-strong); }
+.entry-options { border-top: 1px solid var(--qd-border); }
+.entry-options summary, .notice-group summary { padding: 10px 0; color: var(--qd-accent-text); cursor: pointer; font-weight: 500; }
+.scope-body { max-height: 68dvh; padding: 16px 20px; overflow: auto; overscroll-behavior: contain; }
+.notice-group { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--qd-border); border-radius: var(--qd-radius); }
+.notice-group h3 { margin: 0; font-size: 14px !important; font-weight: 600; }
+.daily-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.channel-options { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.daily-options .check { min-height: 40px; padding: 6px 10px; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-md); overflow-wrap: anywhere; }
+.daily-options .check.selected { border-color: var(--qd-accent); background: var(--qd-tint); }
+.daily-options .check.unavailable { cursor: default; opacity: .55; }
+.report { max-height: 200px; margin: 0; padding: 12px; overflow: auto; border-radius: var(--qd-radius-md); background: var(--qd-surface-hover); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 991px) {
+  .performance-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .total { font-size: 30px; }
+  .trend, .trend-empty { height: 160px; }
+  .summary.card { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--qd-border); border-left: 0; }
+  .summary.card > div { padding: 12px 16px; }
+  .summary.card > div:nth-child(2) { border-top: 0; }
+  .summary.card > div:nth-child(even) { border-left: 1px solid var(--qd-border); }
+  .panel { padding-inline: 16px; }
+  .plot { height: 200px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace > .line, .workspace .row { width: 100%; }
+  .filters .tw-field { flex: 1 1 40%; max-width: none; }
+
+  /* Each holding becomes a labelled block instead of a sideways table. */
+  .lots, .lots tbody { display: block; }
+  .lots thead { display: none; }
+  .lots tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 14px 16px; border-top: 1px solid var(--qd-border); }
+  .lots .group-head { display: block; padding: 0; }
+  .lots .group-head th { display: block; padding: 7px 16px; border: 0; }
+  .lots td, .lots td:first-child, .lots td:last-child { padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .lots td::before { display: block; color: var(--qd-text-secondary); content: attr(data-key); font-size: 12px; }
+  .lots td:first-child, .lots td.actions { grid-column: 1 / -1; }
+  .lots td.actions:empty { display: none; }
+  .actions .tw-link { min-height: 32px; margin: 0 18px 0 0; }
+  dialog label:not(.check) > input, dialog label:not(.check) > select { height: 40px; font-size: 16px; }
+}
+
+.removal-list { max-height: 28vh; margin-block: 8px; padding-inline-start: 20px; overflow: auto; overflow-wrap: anywhere; }
+.day-change { overflow-wrap: anywhere; }
+.quote-info { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }

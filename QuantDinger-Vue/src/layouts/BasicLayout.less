@@ -1,0 +1,873 @@
+@import '@/styles/antd-vars.less';
+
+.basic-layout-wrapper {
+  --qd-navigation-font:
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'Segoe UI Variable Text',
+    'Inter',
+    'HarmonyOS Sans SC',
+    'MiSans',
+    'PingFang SC',
+    'Noto Sans SC',
+    'Microsoft YaHei UI',
+    sans-serif;
+}
+
+.basic-layout-wrapper .ant-pro-sider,
+.basic-layout-wrapper .ant-pro-sider-menu-sider {
+  background: var(--qd-shell) !important;
+  box-shadow: none !important;
+}
+
+/* Desktop sidebar: a panel floating on the canvas. The phone drawer stays flush. */
+.basic-layout-wrapper .ant-pro-sider-menu-sider.fix-sider-bar {
+  padding: 10px 0 10px 10px;
+  background: var(--qd-canvas) !important;
+
+  .ant-layout-sider-children {
+    height: calc(100vh - 20px);
+    border-radius: var(--qd-radius-lg);
+    background: var(--qd-shell) !important;
+    box-shadow: var(--qd-shadow-card);
+  }
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-layout-sider-children,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root {
+  overflow-x: hidden !important;
+  border-right: 0;
+  background: transparent !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-logo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: @layout-header-height !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-logo > a,
+.basic-layout-wrapper .ant-pro-sider-menu-logo .sidebar-logo-wrapper,
+.basic-layout-wrapper .ant-pro-sider-menu-logo .brand-identity {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-pro-sider-menu-logo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  padding: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-pro-sider-menu-logo > a,
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .sidebar-logo-wrapper--collapsed {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root {
+  padding: 0 10px !important;
+}
+
+.basic-layout-wrapper .workspace-menu__navigation {
+  padding: 12px 0 16px;
+}
+
+.basic-layout-wrapper .workspace-menu__group-title {
+  overflow: hidden;
+  margin: 14px 20px 4px;
+  color: var(--qd-text-muted);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Collapsed: the group label becomes a divider between icon groups. */
+.basic-layout-wrapper .ant-layout-sider-collapsed .workspace-menu__group-title {
+  height: 1px;
+  margin: 10px 14px;
+  background: var(--qd-border);
+  font-size: 0;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title {
+  width: auto !important;
+  height: 34px !important;
+  margin: 1px 0 !important;
+  padding-right: 10px !important;
+  padding-left: 10px !important;
+  font-family: var(--qd-navigation-font) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 34px !important;
+  text-rendering: optimizelegibility;
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-text-secondary) !important;
+  transition: color 0.16s ease, background-color 0.16s ease !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .anticon,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a > span,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .sidebar-menu-label,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title .anticon {
+  color: inherit !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-item:hover,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-submenu-title:hover {
+  background: var(--qd-surface-hover) !important;
+  color: var(--qd-text) !important;
+}
+
+/* Beats the runtime accent rules in SettingDrawer/themeColor.js. */
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-item.ant-menu-item-selected.ant-menu-item {
+  background: var(--qd-accent-fill) !important;
+  color: var(--qd-on-primary) !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a:focus-visible {
+  outline: 0;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item:focus-within:has(> a:focus-visible) {
+  outline: 2px solid var(--qd-accent-text);
+  outline-offset: -2px;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title > span {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a > .anticon,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title > span > .anticon {
+  flex: 0 0 auto;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a > span,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title > span > span {
+  display: block !important;
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .sidebar-menu-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .anticon,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title .anticon {
+  font-size: 17px;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected > a,
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected .ant-menu-title-content {
+  font-weight: 650 !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item::after {
+  display: none !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-root {
+  width: 100% !important;
+  padding: 0 6px !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-item,
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-submenu-title {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  margin-right: auto !important;
+  margin-left: auto !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-item > a,
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-submenu-title > span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-item .anticon,
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-submenu-title .anticon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  transform: none !important;
+}
+
+.basic-layout-wrapper .ant-layout-sider-trigger {
+  display: none !important;
+}
+
+.basic-layout-wrapper .ant-layout,
+.basic-layout-wrapper .ant-layout-content,
+.basic-layout-wrapper .ant-pro-basicLayout-content {
+  background: var(--qd-canvas) !important;
+  color: var(--qd-text);
+}
+
+.basic-layout-wrapper .ant-layout-header {
+  background: var(--qd-canvas) !important;
+  box-shadow: none !important;
+  color: var(--qd-text);
+}
+
+.basic-layout-wrapper .ant-pro-global-header,
+.basic-layout-wrapper .ant-pro-top-nav-header {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.basic-layout-wrapper .ant-layout-header:not(.ant-pro-top-menu) {
+  height: @layout-header-height !important;
+  padding: 0 12px 0 0 !important;
+  line-height: @layout-header-height !important;
+}
+
+.basic-layout-wrapper .ant-pro-global-header-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  height: @layout-header-height !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: @layout-header-height !important;
+  color: var(--qd-text-secondary) !important;
+
+  &:hover { color: var(--qd-text) !important; background: transparent !important; }
+}
+
+.layout-page-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: @layout-header-height;
+}
+
+.layout-page-context__title {
+  overflow: hidden;
+  color: var(--qd-text);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-page-context__refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.layout-page-context__refresh:hover {
+  color: var(--qd-text);
+  background: var(--qd-surface-hover);
+}
+
+.basic-layout-wrapper .ant-layout-header button:focus-visible,
+.basic-layout-wrapper .ant-layout-header [role='button']:focus-visible {
+  outline: 2px solid var(--qd-accent-text);
+  outline-offset: -2px;
+}
+
+/* Header theme overrides. */
+.basic-layout-wrapper .ant-layout-header {
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+  overflow: hidden !important;
+}
+
+.basic-layout-wrapper .ant-layout-header.ant-pro-top-menu,
+.basic-layout-wrapper .ant-layout-header.ant-pro-fixed-header.ant-pro-top-menu {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+}
+
+.basic-layout-wrapper .ant-pro-top-nav-header,
+.basic-layout-wrapper .ant-pro-top-nav-header-main {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+}
+
+.basic-layout-wrapper .ant-pro-top-nav-header-main.wide {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-top-nav-header-left {
+  flex: 0 0 204px !important;
+  width: 204px !important;
+  min-width: 204px !important;
+}
+
+.basic-layout-wrapper .ant-pro-top-nav-header-menu {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.basic-layout-wrapper .ant-pro-global-header {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+  overflow: hidden !important;
+}
+
+.basic-layout-wrapper .ant-pro-global-header-content {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+}
+
+.basic-layout-wrapper .ant-pro-global-header-logo,
+.basic-layout-wrapper .ant-pro-top-nav-header-logo,
+.basic-layout-wrapper .ant-layout-header .ant-pro-sider-menu-logo {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 204px !important;
+  width: 204px !important;
+  min-width: 204px !important;
+  height: @layout-header-height !important;
+  padding: 0 !important;
+  line-height: @layout-header-height !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-pro-top-nav-header-logo .sidebar-logo-wrapper,
+.basic-layout-wrapper .ant-layout-header .ant-pro-global-header-logo .sidebar-logo-wrapper,
+.basic-layout-wrapper .ant-layout-header .ant-pro-sider-menu-logo .sidebar-logo-wrapper {
+  padding: 0 32px 0 8px !important;
+}
+
+.basic-layout-wrapper .ant-pro-global-header-logo img,
+.basic-layout-wrapper .ant-layout-header .ant-pro-sider-menu-logo img,
+.basic-layout-wrapper .ant-layout-header .sidebar-logo-wrapper .sidebar-logo {
+  display: block !important;
+  width: 148px !important;
+  height: 30px !important;
+  max-width: 148px !important;
+  max-height: 30px !important;
+  object-fit: contain !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .brand-identity__mark,
+.basic-layout-wrapper .ant-pro-sider-menu-logo .brand-identity__mark {
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .brand-identity__mark {
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .brand-identity__wide,
+.basic-layout-wrapper .ant-pro-sider-menu-logo .brand-identity__wide {
+  width: 140px !important;
+  height: 48px !important;
+  max-width: 140px !important;
+  max-height: 48px !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-pro-top-menu,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  font-family: var(--qd-font-sans) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu {
+  top: 0 !important;
+  position: relative !important;
+  align-self: center !important;
+  height: @layout-header-height !important;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--qd-text-secondary) !important;
+  line-height: @layout-header-height !important;
+  transition: color 0.16s ease !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item > a,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .ant-menu-submenu-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  color: inherit !important;
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item:hover,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:hover,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item-active,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-active {
+  color: var(--qd-accent-text) !important;
+  background: transparent !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected {
+  color: var(--qd-accent-text) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  font-weight: 600 !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected::after,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-selected::after {
+  position: absolute !important;
+  right: 12px !important;
+  bottom: 0 !important;
+  left: 12px !important;
+  height: 3px !important;
+  border: 0 !important;
+  border-radius: 3px 3px 0 0 !important;
+  background: var(--primary-color, #1890ff) !important;
+  content: '' !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item:focus-visible,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu:focus-visible,
+.top-admin-shortcut:focus-visible {
+  outline: 2px solid var(--qd-accent-text);
+  outline-offset: -2px;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item .anticon,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .anticon {
+  margin-right: 0 !important;
+  font-size: 17px !important;
+}
+
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item .anticon + span,
+.basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu .anticon + span {
+  margin-left: 0 !important;
+}
+
+.basic-layout-wrapper .ant-pro-global-header-index-right,
+.basic-layout-wrapper .layout-top-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  height: @layout-header-height !important;
+  line-height: @layout-header-height !important;
+  margin-left: auto !important;
+  justify-content: flex-end !important;
+  white-space: nowrap !important;
+}
+
+.basic-layout-wrapper .ant-pro-sider-menu > .ant-drawer-left {
+  .ant-drawer-content-wrapper { width: var(--qd-sider-width) !important; }
+  .ant-drawer-body { padding: 0 !important; }
+  .ant-drawer-close { display: none; }
+}
+
+.mobile-menu-close {
+  position: fixed;
+  top: 10px;
+  left: ~"min(var(--qd-sider-width) + 12px, 100vw - 44px)";
+  z-index: 1102;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  color: var(--qd-text);
+  background: var(--qd-surface-raised);
+  cursor: pointer;
+}
+
+@media (min-width: 769px) and (max-width: 1366px) {
+  .basic-layout-wrapper .ant-pro-top-nav-header-left,
+  .basic-layout-wrapper .ant-pro-global-header-logo,
+  .basic-layout-wrapper .ant-pro-top-nav-header-logo,
+  .basic-layout-wrapper .ant-layout-header .ant-pro-sider-menu-logo {
+    flex-basis: 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+  }
+
+  .basic-layout-wrapper .ant-layout-header .ant-pro-top-nav-header-logo .sidebar-logo-wrapper,
+  .basic-layout-wrapper .ant-layout-header .ant-pro-global-header-logo .sidebar-logo-wrapper,
+  .basic-layout-wrapper .ant-layout-header .ant-pro-sider-menu-logo .sidebar-logo-wrapper {
+    padding-right: 24px !important;
+    padding-left: 8px !important;
+  }
+
+  .basic-layout-wrapper .ant-pro-global-header-logo img,
+  .basic-layout-wrapper .ant-layout-header .ant-pro-sider-menu-logo img,
+  .basic-layout-wrapper .ant-layout-header .sidebar-logo-wrapper .sidebar-logo {
+    width: 136px !important;
+    max-width: 136px !important;
+  }
+
+  .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
+  .basic-layout-wrapper .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu {
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+  }
+
+  .top-admin-shortcut span,
+  .top-admin-shortcut__arrow,
+  .account-name {
+    display: none !important;
+  }
+}
+
+
+.basic-layout-wrapper .ant-layout-content,
+.basic-layout-wrapper .ant-pro-basicLayout-content,
+.basic-layout-wrapper .ant-pro-page-header-wrap,
+.basic-layout-wrapper .ant-pro-page-header-wrap-children-content,
+.basic-layout-wrapper .basic-route-view-shell,
+.basic-layout-wrapper [class*='ant-pro-basicLayout-children'] {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/*
+ * Multi-tab is part of the route viewport, not extra page content. Keep the
+ * document at one viewport and give every route the exact remaining height.
+ * Long pages scroll inside the route shell; full-screen workspaces opt into
+ * 100% below. This also remains correct when pages are cached by keep-alive.
+ */
+.basic-layout-wrapper--multi-tab .ant-layout-content,
+.basic-layout-wrapper--multi-tab .ant-pro-basicLayout-content {
+  --qd-multi-tab-height: 40px;
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(100vh - 60px) !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 60px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.basic-layout-wrapper--multi-tab .ant-pro-basicLayout-children-content-wrap,
+.basic-layout-wrapper--multi-tab .ant-pro-grid-content {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  width: 100%;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+.basic-layout-wrapper--multi-tab .ant-pro-multi-tab {
+  flex: 0 0 var(--qd-multi-tab-height, 40px);
+  margin: 0;
+}
+
+.basic-layout-wrapper--multi-tab .basic-route-view-shell {
+  --qd-route-viewport-height: calc(100vh - 100px);
+  flex: 1 1 0 !important;
+  width: 100%;
+  height: 0 !important;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.basic-layout-wrapper--multi-tab .route-view-cache-host {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+
+.basic-layout-wrapper--multi-tab .indicator-ide,
+.basic-layout-wrapper--multi-tab .strategy-ide-shell {
+  --ide-shell-height: 100%;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden;
+}
+
+.basic-layout-wrapper--multi-tab .indicator-ide .ide-left {
+  top: 0;
+}
+
+.basic-layout-wrapper--multi-tab .ai-asset-analysis-page {
+  display: flex;
+  flex-direction: column;
+  height: var(--qd-route-viewport-height, 100%);
+  min-height: 0 !important;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.basic-layout-wrapper--multi-tab .ai-asset-analysis-page .workspace-card {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.basic-layout-wrapper--multi-tab .ai-asset-analysis-page .workspace-card > .ant-card-body,
+.basic-layout-wrapper--multi-tab .ai-asset-analysis-page .ai-analysis-container.embedded {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+}
+
+body.qd-code-ai-resizing,
+body.qd-code-ai-resizing * {
+  cursor: row-resize !important;
+}
+
+.ant-pro-global-header-index-right {
+  margin-right: 4px;
+
+  .ant-pro-account-avatar .antd-pro-global-header-index-avatar {
+    margin: 0 8px 0 0;
+    background: var(--qd-border-strong);
+    color: var(--qd-text);
+  }
+
+  .menu {
+    .anticon { margin-right: 8px; }
+    .ant-dropdown-menu-item { min-width: 100px; }
+  }
+}
+
+.layout-top-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-width: 0;
+  height: @layout-header-height;
+  margin-left: 8px;
+  white-space: nowrap;
+
+  &::before {
+    width: 1px;
+    height: 24px;
+    margin: 0 8px 0 0;
+    background: var(--qd-border);
+    content: '';
+  }
+}
+
+/* pro-layout paints header icons with a fixed light-theme grey. */
+.basic-layout-wrapper .layout-top-actions .anticon {
+  color: inherit;
+}
+
+.layout-top-actions .ant-pro-global-header-index-right {
+  gap: 6px;
+  margin-left: 0;
+}
+
+.basic-layout-wrapper .layout-top-actions .language-action,
+.basic-layout-wrapper .layout-top-actions button.ant-pro-global-header-index-action--icon-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  line-height: 38px !important;
+  vertical-align: middle !important;
+}
+
+.basic-layout-wrapper .layout-top-actions .header-notice-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+  line-height: 38px !important;
+}
+
+.basic-layout-wrapper .layout-top-actions .language-action {
+  width: 64px !important;
+  min-width: 64px !important;
+  padding: 0 10px !important;
+}
+
+.basic-layout-wrapper .layout-top-actions button.ant-pro-global-header-index-action--icon-button {
+  width: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+}
+
+.top-admin-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--qd-text-secondary);
+  font-size: 14px;
+  line-height: 38px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+
+  &:hover,
+  &--active {
+    color: var(--qd-accent-text);
+    background: var(--qd-surface-hover);
+  }
+
+  .anticon {
+    font-size: 15px;
+  }
+}
+
+.top-admin-shortcut__arrow {
+  font-size: 11px !important;
+  opacity: 0.78;
+}
+
+.top-admin-shortcut-dropdown {
+  padding-top: 6px;
+
+  .ant-dropdown-menu {
+    min-width: 176px;
+    padding: 8px 6px;
+    border-radius: 6px;
+  }
+
+  .ant-dropdown-menu-item {
+    display: flex;
+    align-items: center;
+    min-width: 164px;
+    min-height: 40px;
+    margin: 2px 0;
+    padding: 0 12px;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 40px;
+
+    .anticon {
+      flex: 0 0 16px;
+      width: 16px;
+      margin-right: 10px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    span {
+      line-height: 1;
+    }
+  }
+}
+
+/* Narrow screens: title and tools stay on one line, menu lives in the drawer. */
+@media (max-width: 768px) {
+  .layout-top-actions { margin-left: 0; gap: 2px; }
+  .layout-top-actions::before { display: none; }
+  .layout-top-actions .ant-pro-global-header-index-right { gap: 2px; }
+  .layout-page-context { gap: 2px; min-width: 0; }
+  .layout-page-context__refresh { flex: 0 0 36px; width: 36px; height: 36px; }
+}
