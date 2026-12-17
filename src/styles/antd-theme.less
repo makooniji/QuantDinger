@@ -30,6 +30,33 @@ body {
   border-radius: var(--qd-radius);
 }
 
+/* Primary buttons: a light top edge instead of a flat fill. */
+.ant-btn-primary:not([disabled]) {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.1), transparent);
+  box-shadow: var(--qd-shadow-primary);
+  text-shadow: none;
+}
+
+/* Segmented control: choices sit in a well and the selected one is raised.
+   The selected colours are set in SettingDrawer/themeColor.js. */
+.ant-radio-group:has(> .ant-radio-button-wrapper) {
+  padding: 2px;
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-well);
+}
+
+.ant-radio-group > .ant-radio-button-wrapper {
+  border-color: transparent;
+  border-radius: calc(var(--qd-radius-md) - 2px);
+  color: var(--qd-text-secondary);
+  background: transparent;
+
+  &::before { display: none; }
+  &:not(.ant-radio-button-wrapper-disabled):hover { color: var(--qd-text); }
+}
+
+.ant-radio-group > .ant-radio-button-wrapper-disabled { color: var(--qd-text-muted); }
+
 body.light {
   .ant-card,
   .ant-card-head,

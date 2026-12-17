@@ -1,14 +1,10 @@
 <template>
   <div class="evolution-shell" :class="{ 'theme-dark': isDarkTheme, 'settings-closed': !showSettings }" data-testid="strategy-evolution">
-    <header class="workspace-toolbar evolution-toolbar">
-      <div class="workspace-toolbar__primary">
-        <span class="workspace-toolbar__context">{{ $t('backtest-center.title') }} · {{ $t('strategyEvolution.workspace') }}</span>
-      </div>
+    <header class="evolution-toolbar">
       <div class="hero-actions">
         <a-button
           class="toolbar-theme-button"
           icon="control"
-          :type="showSettings ? 'primary' : 'default'"
           :aria-expanded="showSettings"
           :disabled="running"
           @click="settingsVisible = !settingsVisible"
@@ -1802,7 +1798,6 @@ tone: this.valueTone(this.worstCostStress ? this.worstCostStress.return : null),
 .date-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
 .date-presets /deep/ .ant-btn { min-width: 0; padding: 0 4px; border-color: var(--evo-border); border-radius: var(--qd-radius-md); color: var(--evo-muted); background: var(--evo-panel); font-size: 11px; }
 .date-presets /deep/ .ant-btn:hover:not([disabled]) { border-color: var(--evo-accent); color: var(--evo-accent); }
-.date-presets /deep/ .ant-btn-primary { border-color: var(--evo-accent); color: var(--qd-on-primary); background: var(--evo-accent); box-shadow: none; }
 .date-range-fields { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); gap: 5px; align-items: end; }
 .date-range-fields > label { min-width: 0; }
 .date-range-fields > label > span { display: block; margin-bottom: 4px; color: var(--evo-muted); font-size: 11px; }
@@ -1984,8 +1979,8 @@ tone: this.valueTone(this.worstCostStress ? this.worstCostStress.return : null),
   background: color-mix(in srgb, var(--qd-accent) 7%, var(--candidate-action-surface));
 }
 .candidate-action--backtest.ant-btn:not([disabled]):hover { border-color: var(--qd-accent); background: color-mix(in srgb, var(--qd-accent) 12%, var(--candidate-action-surface)); }
-.candidate-action--save.ant-btn:not([disabled]) { border-color: var(--qd-accent); color: var(--qd-on-primary); background: var(--qd-accent); box-shadow: none; }
-.candidate-action--save.ant-btn:not([disabled]):hover { border-color: var(--qd-accent); background: var(--qd-accent); }
+.candidate-action--save.ant-btn:not([disabled]) { border-color: var(--qd-accent); color: var(--qd-on-primary); background: var(--qd-accent-fill); box-shadow: none; }
+.candidate-action--save.ant-btn:not([disabled]):hover { border-color: var(--qd-accent); background: var(--qd-accent-fill); }
 .candidate-action.ant-btn:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 3px; }
 .candidate-action.ant-btn[disabled] { border-color: var(--candidate-action-border); color: color-mix(in srgb, var(--candidate-action-text) 65%, var(--candidate-action-surface)); background: color-mix(in srgb, var(--candidate-action-text) 6%, var(--candidate-action-surface)); box-shadow: none; }
 /deep/ .candidate-detail-modal--dark .ant-modal-content, /deep/ .candidate-detail-modal--dark .ant-modal-header { color: var(--qd-text); border-color: var(--qd-border); background: var(--qd-surface-subtle); }

@@ -264,8 +264,8 @@ export default {
       return {
         ...this.settings,
         theme,
-        siderWidth: 200,
-        collapsedWidth: 60
+        siderWidth: 216,
+        collapsedWidth: 70
       }
     },
     currentPageTitle () {

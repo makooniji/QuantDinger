@@ -62,14 +62,14 @@ test('backtest center visual accents follow the configured system theme color', 
   assert.match(source, /color: \[designToken\('accent', this\.primaryColor\), muted\]/)
   assert.match(source, /\.step-badge \{[^}]*var\(--qd-accent\)/)
   const workspace = fs.readFileSync(new URL('../../src/views/backtest-center/backtest-workspace.less', import.meta.url), 'utf8')
-  assert.match(workspace, /\.empty-checks \.done \.anticon \{ color: var\(--qd-accent\)/)
+  assert.match(workspace, /\.empty-checks \.done \.anticon \{ color: var\(--qd-gain\)/)
 })
 
 test('backtest workspaces and reports share one compact visual system', () => {
   assert.match(source, /@import '\.\/backtest-polish\.less';/)
-  assert.match(polishSource, /--backtest-radius-panel: 8px;/)
-  assert.match(polishSource, /--backtest-radius-control: 6px;/)
-  assert.match(polishSource, /--backtest-radius-tag: 4px;/)
+  assert.match(polishSource, /--backtest-radius-panel: var\(--qd-radius-md\);/)
+  assert.match(polishSource, /--backtest-radius-control: var\(--qd-radius-md\);/)
+  assert.match(polishSource, /--backtest-radius-tag: var\(--qd-radius-sm\);/)
   assert.match(polishSource, /\.factor-result \.factor-detail-tabs/)
   assert.match(polishSource, /\.factor-benchmark \.ranking-table th/)
   assert.match(polishSource, /\.portfolio-result \.result-tabs \.ant-tabs-tab/)
@@ -149,7 +149,7 @@ test('backtest and factor workspaces open settings by default and align the rese
 test('backtest configuration steps share one heading system without squeezing factor titles', () => {
   assert.equal((source.match(/class="panel-heading config-section__heading config-step-heading"/g) || []).length, 4)
   assert.match(source, /class="toolbar-theme-button"\s+icon="control"/)
-  assert.match(source, /\.toolbar-icon-button \{[^}]*align-items: center;[^}]*justify-content: center;/)
+  assert.match(source, /class="toolbar-theme-button toolbar-icon-button"\s+icon="reload"\s+:aria-label=/)
   assert.match(source, /\.config-step-heading h2 \{[^}]*white-space: normal;/)
   assert.doesNotMatch(source, /<div class="subheading config-section__heading">/)
   assert.doesNotMatch(source, /<span>\{\{ \$t\('strategyV2\.factorResearch\.universeMode'\) \}\}<\/span>/)

@@ -372,7 +372,7 @@ export default {
       color: var(--qd-accent);
       background: var(--qd-surface-hover);
       border-color: var(--qd-accent);
-      .tab-count { background: var(--qd-accent); color: var(--qd-on-primary); }
+      .tab-count { background: var(--qd-accent-fill); color: var(--qd-on-primary); }
     }
   }
 

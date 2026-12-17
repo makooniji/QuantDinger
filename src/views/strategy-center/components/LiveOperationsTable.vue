@@ -1557,7 +1557,7 @@ export default {
       &.ant-btn-danger {
         border-color: transparent;
         background: var(--qd-loss);
-        color: var(--qd-on-primary);
+        color: var(--qd-on-status);
         &:hover { background: var(--qd-loss); }
       }
     }

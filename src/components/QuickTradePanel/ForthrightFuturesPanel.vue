@@ -169,8 +169,8 @@ export default {
 .ticket-inputs > * { min-width: 0; }
 .futures-actions { display: flex; gap: 12px; margin-top: 4px; }
 .futures-actions button { flex: 1; height: 36px; border-radius: var(--qd-radius-md); font-size: 14px; font-weight: 500; }
-.futures-actions button:first-child { background: var(--qd-gain) !important; border-color: var(--qd-gain) !important; color: var(--qd-on-primary) !important; }
-.futures-actions button:last-child { background: var(--qd-loss) !important; border-color: var(--qd-loss) !important; color: var(--qd-on-primary) !important; }
+.futures-actions button:first-child { background: var(--qd-gain) !important; border-color: var(--qd-gain) !important; color: var(--qd-on-status) !important; }
+.futures-actions button:last-child { background: var(--qd-loss) !important; border-color: var(--qd-loss) !important; color: var(--qd-on-status) !important; }
 .futures-actions button[disabled] { opacity: .4; }
 .ft-activity { margin-top: 16px; }
 .ft-activity ::v-deep .ant-tabs-bar { margin-bottom: 12px; border-color: var(--ft-border); }

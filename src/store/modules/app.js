@@ -17,7 +17,7 @@ import {
 import { loadLanguageAsync } from '@/locales'
 import { getStoredThemeColor, persistThemeColor } from '@/utils/themePreference'
 
-const DEFAULT_PRIMARY_COLOR = '#2454D6'
+const DEFAULT_PRIMARY_COLOR = '#0071E3'
 
 const app = {
   state: {

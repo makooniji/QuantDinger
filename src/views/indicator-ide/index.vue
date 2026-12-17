@@ -5674,13 +5674,6 @@ export default {
 }
 .ide-tf-seg {
   font-variant-numeric: tabular-nums;
-  ::v-deep .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-    background: var(--qd-accent-fill);
-    border-color: var(--qd-accent-fill) !important;
-    color: var(--qd-on-primary) !important;
-    box-shadow: none;
-    z-index: 1;
-  }
 }
 
 // ===== Main =====
@@ -6997,7 +6990,7 @@ export default {
     .anticon { margin-right: 3px; }
   }
   ::v-deep .ant-radio-button-wrapper-checked {
-    color: var(--qd-on-primary) !important;
+    color: var(--qd-on-status) !important;
     border-color: transparent !important;
     box-shadow: none !important;
     &[value="long"],

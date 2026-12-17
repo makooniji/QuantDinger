@@ -3,19 +3,17 @@
 @multi-tab-prefix-cls: ~"@{ant-pro-prefix}-multi-tab";
 
 .@{multi-tab-prefix-cls} {
-  --tab-rail: var(--qd-shell);
-  --tab-line: var(--qd-border);
+  --tab-rail: var(--qd-canvas);
   --tab-divider: var(--qd-border-strong);
   --tab-label: var(--qd-text-secondary);
   --tab-ink: var(--qd-text);
-  --tab-active: var(--qd-surface-hover);
+  --tab-active: var(--qd-thumb);
   --tab-hover: var(--qd-surface-hover);
-  --tab-shadow: none;
+  --tab-shadow: var(--qd-shadow-thumb);
   --tab-accent: var(--primary-color, #1890ff);
   z-index: 9;
   height: var(--qd-multi-tab-height, 40px);
   background: var(--tab-rail);
-  border-bottom: 1px solid var(--tab-line);
   overflow: hidden;
 
   &-wrapper {

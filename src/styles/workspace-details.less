@@ -127,15 +127,12 @@
   &.broker-accounts .qd-page-heading__icon { .flat-glyph(32px, var(--qd-radius-md)); }
 
   &.backtest-page {
-    .panel.config-panel, .panel.result-panel, .evolution-config, .evolution-main {
-      border-radius: var(--qd-radius);
-      border-color: var(--qd-border);
-      box-shadow: none;
-    }
     .config-section, .evolution-section {
       .step-badge {
-        .flat-glyph(20px, var(--qd-radius-sm));
+        .flat-glyph(20px, 50%);
         min-width: 20px;
+        color: var(--qd-text-secondary) !important;
+        background: var(--qd-surface-hover) !important;
         font-size: 12px;
         font-weight: 600;
         line-height: 1;
@@ -143,9 +140,8 @@
       }
     }
     .result-empty .empty-orbit {
-      .flat-glyph(40px, var(--qd-radius));
-      font-size: 20px;
-      @media (max-width: 720px) { width: 34px; height: 34px; }
+      .flat-glyph(52px, var(--qd-radius));
+      font-size: 26px;
     }
   }
 

@@ -1,10 +1,10 @@
 const STYLE_ID = 'qd-runtime-theme-color'
 
 // The default accent has a designed dark-mode partner.
-const DARK_ACCENTS = { '#2454d6': '#85a6ff' }
+const DARK_ACCENTS = { '#0071e3': '#4da3ff' }
 
 function normalizeColor (color) {
-  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#2454d6'
+  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#0071e3'
 }
 
 function hexToRgb (hex) {
@@ -69,7 +69,7 @@ function getStyleElement () {
   return style
 }
 
-function accentVariables (color, fill, shade) {
+function accentVariables (color, fill) {
   return `--primary-color: ${color};
   --primary-color-hover: ${mix(color, '#ffffff', 0.22)};
   --primary-color-active: ${mix(color, '#000000', 0.12)};
@@ -77,8 +77,8 @@ function accentVariables (color, fill, shade) {
   --primary-color-soft-strong: ${rgba(color, 0.18)};
   --primary-color-ring: ${rgba(color, 0.22)};
   --primary-color-fill: ${fill};
-  --primary-color-fill-hover: ${mix(fill, shade, 0.08)};
-  --primary-color-fill-active: ${mix(fill, shade, 0.16)};`
+  --primary-color-fill-hover: ${mix(fill, '#000000', 0.08)};
+  --primary-color-fill-active: ${mix(fill, '#000000', 0.16)};`
 }
 
 function buildThemeCss (primaryColor) {
@@ -86,22 +86,22 @@ function buildThemeCss (primaryColor) {
   // White label on the fill, and accent text on the light surfaces including
   // their tinted variant (see src/styles/tokens.css).
   const fill = readableShade(color, '#ffffff')
-  const onLight = readableShade(color, mix('#f5f6f8', color, 0.09))
+  const onLight = readableShade(color, mix('#f0f0f3', color, 0.09))
   // Pages use --primary-color both as text and behind white labels, so on dark
-  // surfaces it is only lifted as far as legibility needs. The accent tokens
-  // use the brighter shade with a dark label.
-  const darkBase = readableShade(color, '#161a21')
-  const onDark = DARK_ACCENTS[color.toLowerCase()] || readableShade(color, '#1d2842', 6)
+  // surfaces it is only lifted as far as legibility needs. Accent text uses the
+  // brighter shade; solid fills keep the light theme's shade and white label.
+  const darkBase = readableShade(color, '#1c1c1e')
+  const onDark = DARK_ACCENTS[color.toLowerCase()] || readableShade(color, '#1d2b3d', 6)
 
   return `
 :root {
-  ${accentVariables(color, fill, '#000000')}
+  ${accentVariables(color, fill)}
   --primary-color-on-light: ${onLight};
   --primary-color-on-dark: ${onDark};
 }
 
 body.dark {
-  ${accentVariables(darkBase, onDark, '#ffffff')}
+  ${accentVariables(darkBase, fill)}
 }
 
 .ant-btn-link,
@@ -210,14 +210,6 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
   color: var(--qd-accent-text, ${color}) !important;
 }
 
-.ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.ant-radio-button-wrapper-disabled):hover {
-  color: ${color} !important;
-}
-
-body.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.ant-radio-button-wrapper-disabled):hover {
-  color: var(--qd-accent-text) !important;
-}
-
 .ant-switch-checked,
 .ant-checkbox-checked .ant-checkbox-inner,
 .ant-radio-checked .ant-radio-inner::after,
@@ -255,10 +247,6 @@ body.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.
 .ant-pagination-next:hover .ant-pagination-item-link,
 .ant-slider-handle,
 .ant-tabs-ink-bar,
-.ant-radio-button-wrapper:hover,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled),
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):first-child,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):hover,
 .ant-menu-horizontal > .ant-menu-item-selected,
 .ant-menu-horizontal > .ant-menu-submenu-selected,
 .ant-menu-horizontal > .ant-menu-item-active,
@@ -291,17 +279,11 @@ body.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.
   border-color: var(--primary-color-fill-active) !important;
 }
 
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled)::before,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):hover::before,
-.ant-radio-button-wrapper:hover::before,
-.ant-radio-button-wrapper:focus-within::before {
-  background-color: var(--primary-color) !important;
-}
-
 .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  box-shadow: -1px 0 0 0 var(--primary-color-fill) !important;
-  background-color: var(--primary-color-fill) !important;
-  color: var(--qd-on-primary, #fff) !important;
+  border-color: transparent !important;
+  box-shadow: var(--qd-shadow-thumb) !important;
+  background-color: var(--qd-thumb) !important;
+  color: var(--qd-text) !important;
 }
 
 .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) > span,
@@ -313,7 +295,7 @@ body.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.
 .ant-input:focus,
 .ant-select-focused .ant-select-selection,
 .ant-pagination-item-active,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):focus-within,
+.ant-radio-button-wrapper:focus-within:has(input:focus-visible),
 .ant-slider-handle {
   box-shadow: 0 0 0 2px var(--primary-color-ring) !important;
 }

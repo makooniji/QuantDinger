@@ -1390,7 +1390,7 @@ export default {
   --market-font-section: 20px;
   padding: var(--qd-page-gutter, 16px);
   min-height: calc(100vh - 120px);
-  background: var(--qd-surface-subtle);
+  background: var(--qd-canvas);
   font-size: var(--market-font-body);
   line-height: 1.5;
 

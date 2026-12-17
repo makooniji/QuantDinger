@@ -91,13 +91,13 @@ test('custom factor editor keeps every nested surface readable in dark mode', ()
     factorLibrarySource,
     /\.ant-tabs-nav \.ant-tabs-tab-active \{ color: var\(--qd-text\); background: var\(--qd-surface\);/
   )
-  // The selected direction is filled by the shared rule in themeColor.js, in both themes.
+  // The selected direction is raised by the shared rule in themeColor.js, in both themes.
   assert.match(factorLibrarySource, /class="custom-factor-form__direction"[\s\S]*?<a-radio-group v-model="customForm\.directionHint" button-style="solid">/)
   assert.doesNotMatch(factorLibrarySource, /custom-factor-form__direction \.ant-radio-button-wrapper-checked/)
   const themeColorSource = fs.readFileSync(new URL('../../src/components/SettingDrawer/themeColor.js', import.meta.url), 'utf8')
   assert.match(
     themeColorSource,
-    /\.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[^}]*background-color: var\(--primary-color-fill\) !important;[^}]*color: var\(--qd-on-primary, #fff\) !important;/
+    /\.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[^}]*background-color: var\(--qd-thumb\) !important;[^}]*color: var\(--qd-text\) !important;/
   )
   assert.match(
     factorLibrarySource,

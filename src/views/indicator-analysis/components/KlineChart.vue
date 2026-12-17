@@ -1506,7 +1506,7 @@ export default {
         ...neutrals,
         savedAccent,
         crosshair: designToken('border-strong', '#d3d8e0'),
-        accent: designToken('accent', '#2454d6'),
+        accent: designToken('accent', '#0071e3'),
         gain: designToken('gain', '#0b7f56'),
         loss: designToken('loss', '#c5303b'),
         warning: designToken('warning', '#96600b')

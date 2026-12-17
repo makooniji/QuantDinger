@@ -46,9 +46,12 @@ test('strategy evolution has one navigation entry, not a duplicate toolbar actio
   assert.match(template, /<a-radio-button value="evolution">/)
 })
 
-test('toolbar statistics center their contents with a shared text line height', () => {
-  assert.match(styles, /\.hero-stat \{[^}]*align-items: center;[^}]*line-height: 20px;[^}]*white-space: nowrap;/)
-  assert.match(styles, /\.hero-stat strong \{[^}]*line-height: inherit;/)
+test('page actions share one header row with the mode switch and keep every entry', () => {
+  const header = view.split('<header class="workspace-navigation">')[1].split('</header>')[0]
+  for (const action of ['@click="refreshPage"', '@click="settingsVisible = !settingsVisible"', '@click="openHistoryDrawer"']) {
+    assert.ok(header.includes(action), action)
+  }
+  assert.match(header, /data-testid="research-mode-switch"/)
 })
 
 test('empty-state universe link sits below its label instead of creating a second column', () => {

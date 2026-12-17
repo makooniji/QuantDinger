@@ -4975,7 +4975,7 @@ export default {
     },
     markdownChartPalette () {
       const neutrals = chartNeutrals(['dark', 'realdark'].includes(this.$store.state.app.theme))
-      const accent = designToken('accent', '#2454d6')
+      const accent = designToken('accent', '#0071e3')
       return {
         accent,
         text: neutrals.strongText,
@@ -5954,7 +5954,7 @@ export default {
 .welcome-prompts button:hover .task-icon {
   border-color: var(--qd-outline);
   color: var(--qd-on-primary);
-  background: var(--qd-accent);
+  background: var(--qd-accent-fill);
 }
 
 .task-icon {
@@ -6683,7 +6683,7 @@ export default {
   width: 30px;
   height: 30px;
   border-radius: var(--qd-radius-md);
-  background: var(--qd-accent);
+  background: var(--qd-accent-fill);
   color: var(--qd-on-primary);
 }
 

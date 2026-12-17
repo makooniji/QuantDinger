@@ -2,6 +2,8 @@
 
 .basic-layout-wrapper {
   --qd-navigation-font:
+    -apple-system,
+    BlinkMacSystemFont,
     'SF Pro Text',
     'Segoe UI Variable Text',
     'Inter',
@@ -15,9 +17,21 @@
 
 .basic-layout-wrapper .ant-pro-sider,
 .basic-layout-wrapper .ant-pro-sider-menu-sider {
-  border-right: 1px solid var(--qd-border);
   background: var(--qd-shell) !important;
   box-shadow: none !important;
+}
+
+/* Desktop sidebar: a panel floating on the canvas. The phone drawer stays flush. */
+.basic-layout-wrapper .ant-pro-sider-menu-sider.fix-sider-bar {
+  padding: 10px 0 10px 10px;
+  background: var(--qd-canvas) !important;
+
+  .ant-layout-sider-children {
+    height: calc(100vh - 20px);
+    border-radius: var(--qd-radius-lg);
+    background: var(--qd-shell) !important;
+    box-shadow: var(--qd-shadow-card);
+  }
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-layout-sider-children,
@@ -33,7 +47,6 @@
   justify-content: center !important;
   height: @layout-header-height !important;
   padding: 0 !important;
-  border-bottom: 1px solid var(--qd-border);
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -54,7 +67,7 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 60px !important;
+  width: 100% !important;
   padding: 0 !important;
 }
 
@@ -128,8 +141,8 @@
 
 /* Beats the runtime accent rules in SettingDrawer/themeColor.js. */
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root .ant-menu-item.ant-menu-item-selected.ant-menu-item {
-  background: var(--qd-tint) !important;
-  color: var(--qd-accent-text) !important;
+  background: var(--qd-accent-fill) !important;
+  color: var(--qd-on-primary) !important;
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a:focus-visible {
@@ -190,6 +203,7 @@
 }
 
 .basic-layout-wrapper .ant-pro-sider-menu-sider.ant-layout-sider-collapsed .ant-menu-root {
+  width: 100% !important;
   padding: 0 6px !important;
 }
 
@@ -238,8 +252,7 @@
 }
 
 .basic-layout-wrapper .ant-layout-header {
-  border-bottom: 1px solid var(--qd-border) !important;
-  background: var(--qd-shell) !important;
+  background: var(--qd-canvas) !important;
   box-shadow: none !important;
   color: var(--qd-text);
 }
@@ -248,12 +261,6 @@
 .basic-layout-wrapper .ant-pro-top-nav-header {
   background: transparent !important;
   box-shadow: none !important;
-}
-
-/* The fixed header is inset by the sidebar, so its spacer must not paint. */
-.basic-layout-wrapper .ant-layout > .ant-layout-header:not(.ant-pro-fixed-header):empty,
-.basic-layout-wrapper .ant-layout > .ant-layout-header[style*='background: transparent'] {
-  border-bottom: 0 !important;
 }
 
 .basic-layout-wrapper .ant-layout-header:not(.ant-pro-top-menu) {
@@ -289,8 +296,9 @@
 .layout-page-context__title {
   overflow: hidden;
   color: var(--qd-text);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

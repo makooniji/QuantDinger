@@ -34,7 +34,7 @@ small { font-size: 12px; line-height: 1.6; }
 .line { justify-content: space-between; gap: 8px 16px; }
 .plus { color: var(--qd-gain); }
 .minus { color: var(--qd-loss) !important; }
-.quiet { border-color: transparent; background: transparent; color: var(--qd-text-secondary); font-size: 16px; }
+.quiet { border-color: transparent; background: transparent; box-shadow: none; color: var(--qd-text-secondary); font-size: 16px; }
 .asset-home .quiet:enabled:hover { border-color: transparent; background: var(--qd-surface-hover); color: var(--qd-text); }
 
 /* Segmented control */

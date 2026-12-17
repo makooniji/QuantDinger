@@ -1,45 +1,33 @@
 <template>
   <div class="backtest-page qd-ui qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }" data-testid="backtest-center">
-    <nav class="workspace-navigation">
+    <header class="workspace-navigation">
       <a-radio-group v-model="mode" :disabled="workspaceBusy" class="workspace-mode-tabs" button-style="solid" data-testid="research-mode-switch">
         <a-radio-button value="portfolio">{{ $t('strategyV2.backtest.mode.portfolio') }}</a-radio-button>
         <a-radio-button value="factor">{{ $t('strategyV2.backtest.mode.factor') }}</a-radio-button>
         <a-radio-button value="evolution">{{ $t('strategyEvolution.tab') }}</a-radio-button>
       </a-radio-group>
-    </nav>
-    <section v-if="mode !== 'evolution'" class="workspace-toolbar">
-      <div class="workspace-toolbar__primary">
-        <span v-if="mode !== 'factor'" class="workspace-toolbar__context">{{ $t('backtest-center.title') }} · {{ modeContextLabel }}</span>
-        <span v-else class="workspace-toolbar__context" data-testid="factor-research-lab">{{ $t('backtest-center.title') }} · {{ modeContextLabel }}</span>
-      </div>
       <div v-if="mode !== 'evolution'" class="hero-actions">
-        <span v-if="mode !== 'factor'" class="hero-stat"><strong>{{ availableSources.length }}</strong>{{ $t('strategyV2.backtest.sources') }}</span>
-        <span v-if="mode !== 'factor'" class="hero-stat"><strong>{{ history.length }}</strong>{{ $t('strategyV2.backtest.runs') }}</span>
-        <a-tooltip :title="settingsToggleLabel">
+        <a-tooltip v-if="mode !== 'factor'" :title="$t('backtest-center.refreshHistory')">
           <a-button
-            class="toolbar-theme-button"
-            icon="control"
-            :type="settingsVisible ? 'primary' : 'default'"
-            :aria-label="settingsToggleLabel"
-            :aria-expanded="settingsVisible"
-            @click="settingsVisible = !settingsVisible"
-          >{{ settingsToggleLabel }}</a-button>
+            class="toolbar-theme-button toolbar-icon-button"
+            icon="reload"
+            :aria-label="$t('backtest-center.refreshHistory')"
+            :disabled="workspaceBusy"
+            :loading="historyLoading"
+            @click="refreshPage"
+          />
         </a-tooltip>
         <a-button
-          v-if="mode !== 'factor'"
           class="toolbar-theme-button"
-          icon="reload"
-          :disabled="workspaceBusy"
-          :loading="historyLoading"
-          @click="refreshPage"
-        >
-          {{ $t('backtest-center.refreshHistory') }}
-        </a-button>
+          icon="control"
+          :aria-expanded="settingsVisible ? 'true' : 'false'"
+          @click="settingsVisible = !settingsVisible"
+        >{{ settingsToggleLabel }}</a-button>
         <a-button class="toolbar-theme-button" icon="history" @click="openHistoryDrawer">
-          {{ historyButtonLabel }}
+          {{ historyButtonLabel }}<span v-if="history.length" class="history-count">{{ history.length }}</span>
         </a-button>
       </div>
-    </section>
+    </header>
 
     <strategy-evolution v-if="mode === 'evolution'" :initial-source-id="Number($route.query.sourceId) || form.sourceId" :applying="applyingEvolution" @apply="applyEvolutionParams" />
     <template v-else>
@@ -125,7 +113,7 @@
                 :description="$t('strategyV2.backtest.noPortfolioSourceHint')"
               />
 
-              <div v-if="mode === 'portfolio' && summaryManifest" :key="selectedRunLabel" class="manifest-card">
+              <div v-if="mode === 'portfolio' && summaryManifest && (activeResult || running)" :key="selectedRunLabel" class="manifest-card">
                 <div class="manifest-title">
                   <a-icon type="safety-certificate" />
                   {{ resultManifest ? $t('strategyV2.backtest.resultContractTitle') : $t('strategyV2.manifestTitle') }}
@@ -388,8 +376,7 @@
         <section :key="mode === 'portfolio' ? selectedRunLabel : mode" class="panel result-panel">
           <div class="panel-heading result-heading">
             <div>
-              <h2>{{ mode === 'factor' ? $t('strategyV2.factorResearch.workspace') : $t('backtest-center.resultOverview') }}</h2>
-              <span v-if="resultSourceName" class="result-source-name">{{ resultSourceName }}</span>
+              <h2>{{ resultSourceName || (mode === 'factor' ? $t('strategyV2.factorResearch.workspace') : $t('backtest-center.resultOverview')) }}</h2>
             </div>
             <span v-if="selectedRun" class="run-id">{{ selectedRunLabel }}</span>
           </div>
@@ -420,10 +407,20 @@
               <span><a-icon type="database" />{{ $t('strategyV2.backtest.persisted') }}</span>
             </template>
             <template v-if="mode === 'factor' ? selectedUniverse : manifest">
-              <div class="empty-preview-card">
-                <span>{{ mode === 'factor' ? $t('strategyV2.factorResearch.universe') : $t('strategyV2.sourceTitle') }}</span>
-                <strong>{{ mode === 'factor' ? factorUniverseLabel : (source && source.name) }}</strong>
+              <div v-if="mode === 'factor'" class="empty-preview-card">
+                <span>{{ $t('strategyV2.factorResearch.universe') }}</span>
+                <strong>{{ factorUniverseLabel }}</strong>
               </div>
+              <template v-else>
+                <div class="empty-preview-card">
+                  <span>{{ $t('strategyV2.strategyType') }}</span>
+                  <strong>{{ summaryStrategyTypeLabel }}</strong>
+                </div>
+                <div class="empty-preview-card">
+                  <span>{{ $t('strategyV2.markets') }}</span>
+                  <strong>{{ summaryMarketLabel }}</strong>
+                </div>
+              </template>
               <div class="empty-preview-card">
                 <span>{{ mode === 'factor' ? $t('strategyV2.markets') : $t('strategyV2.universe') }}</span>
                 <universe-preview
@@ -767,11 +764,6 @@ export default {
       const phase = String((this.runProgress && this.runProgress.phase) || 'preparing')
       const key = `backtestWorkbench.stage.${phase}`
       return this.$te(key) ? this.$t(key) : this.$t('strategyV2.backtest.runningTitle')
-    },
-    modeContextLabel () {
-      if (this.mode === 'factor') return this.$t('factorLab.title')
-      if (this.mode === 'evolution') return this.$t('strategyEvolution.workspace')
-      return this.$t('backtest-center.resultOverview')
     },
     availableSources () {
       if (this.sourceCategory === 'all') return this.sources
@@ -2160,25 +2152,12 @@ export default {
   color: var(--workspace-text);
   font-size: 12px;
 }
-.workspace-toolbar, .panel { border: 1px solid var(--qd-border); border-radius: var(--qd-radius); background: var(--qd-surface); box-shadow: none; }
-.workspace-toolbar { position: sticky; z-index: 20; top: 0; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: 0 0 10px; padding: 7px 16px; border-radius: var(--qd-radius); }
-.workspace-toolbar__primary { display: flex; min-width: 0; align-items: center; gap: 12px; }
-.workspace-mode-tabs { display: inline-flex; overflow: hidden; border-radius: var(--qd-radius-md); }
-.workspace-mode-tabs /deep/ .ant-radio-button-wrapper { border-radius: 0; }
-.workspace-mode-tabs /deep/ .ant-radio-button-wrapper:first-child { border-radius: 6px 0 0 6px; }
-.workspace-mode-tabs /deep/ .ant-radio-button-wrapper:last-child { border-radius: 0 6px 6px 0; }
-.workspace-toolbar__context { overflow: hidden; color: var(--workspace-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.panel { border-radius: var(--qd-radius); background: var(--qd-surface); }
 .section-hint, .history-title-row p { margin: 0; color: var(--workspace-muted); font-size: 12px; line-height: 1.55; }
 .hero-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-.toolbar-icon-button { display: inline-flex; width: 34px; height: 34px; flex: 0 0 34px; align-items: center; justify-content: center; padding: 0; }
-.toolbar-icon-button /deep/ .anticon { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; margin: 0; line-height: 1; }
-.hero-stat { display: inline-flex; align-items: baseline; gap: 5px; padding: 7px 10px; border-radius: var(--qd-radius-md); color: var(--qd-text-secondary); background: var(--qd-surface-subtle); font-size: 12px; }
-.source-category-switch { display: flex; width: 100%; overflow: hidden; margin-bottom: 9px; border-radius: var(--qd-radius-md); }
-.source-category-switch /deep/ .ant-radio-button-wrapper { flex: 1 1 0; min-width: 0; overflow: hidden; padding: 0 8px; border-radius: 0; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-.source-category-switch /deep/ .ant-radio-button-wrapper:first-child { border-radius: 6px 0 0 6px; }
-.source-category-switch /deep/ .ant-radio-button-wrapper:last-child { border-radius: 0 6px 6px 0; }
+.source-category-switch { display: flex; width: 100%; margin-bottom: 9px; }
+.source-category-switch /deep/ .ant-radio-button-wrapper { flex: 1 1 0; min-width: 0; overflow: hidden; padding: 0 8px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .source-empty-alert { margin-top: 10px; }
-.hero-stat strong { color: var(--qd-accent); font-size: 16px; }
 .workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 .workspace-grid.settings-open { grid-template-columns: 332px minmax(620px, 1fr); }
 .panel { padding: 14px; }
@@ -2231,15 +2210,14 @@ export default {
 .range-presets__buttons { display: grid; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .range-preset-wrap { display: block; min-width: 0; }
 .range-preset-wrap /deep/ .ant-btn-sm { width: 100%; min-width: 0; height: 28px; padding: 0 3px; border-radius: var(--qd-radius-md); font-size: 11px; }
-.range-preset-wrap /deep/ .ant-btn-primary { border-color: var(--qd-accent); background: var(--qd-accent); box-shadow: none; }
 .range-preset-wrap /deep/ .ant-btn[disabled],
 .range-preset-wrap /deep/ .ant-btn[disabled]:hover,
-.range-preset-wrap /deep/ .ant-btn[disabled]:focus { border-color: var(--qd-border) !important; background: var(--qd-surface-hover) !important; color: var(--qd-text-muted) !important; box-shadow: none !important; }
+.range-preset-wrap /deep/ .ant-btn[disabled]:focus { border-color: var(--qd-border) !important; background: transparent !important; color: var(--qd-text-muted) !important; box-shadow: none !important; }
 .date-range-fields { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); align-items: end; gap: 5px; }
 .date-range-fields /deep/ .ant-form-item { margin-bottom: 0; }
 .date-range-fields /deep/ .ant-form-item-label { padding-bottom: 4px; line-height: 1; }
 .date-range-fields /deep/ .ant-form-item-label > label { color: var(--workspace-text); font-size: 11px; }
-.date-range-fields /deep/ .ant-calendar-picker-input { height: 34px; border-color: var(--qd-border); border-radius: var(--qd-radius-md); background: var(--qd-surface); font-size: 12px; font-variant-numeric: tabular-nums; }
+.date-range-fields /deep/ .ant-calendar-picker-input { height: 34px; border-color: var(--qd-border); border-radius: var(--qd-radius-md); background: var(--qd-field); font-size: 12px; font-variant-numeric: tabular-nums; }
 .date-range-arrow { display: flex; height: 34px; align-items: center; justify-content: center; color: var(--qd-text-muted); font-size: 11px; }
 .range-policy-note { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--qd-border); color: var(--qd-text-secondary); }
 .range-policy-note > .anticon { margin-top: 2px; color: var(--qd-accent); }
@@ -2258,11 +2236,9 @@ export default {
 .dependency-summary > .anticon:last-child { cursor: help; color: var(--qd-text-muted); }
 .result-heading { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--qd-border); }
 .result-heading > div { min-width: 0; }
-.result-source-name { overflow: hidden; max-width: 420px; color: var(--qd-text-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .factor-settings { position: relative; overflow: hidden; padding: 12px; background: var(--workspace-surface); }
 .factor-settings > .config-section__heading { margin: 0 0 10px; }
 .factor-settings > .factor-contract-note,
-.factor-settings > .factor-research-mode,
 .factor-settings > .benchmark-selection-summary,
 .factor-settings > .form-grid { margin-right: 0; margin-left: 0; }
 .factor-contract-note { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; margin-top: 11px; margin-bottom: 10px; padding: 9px; border: 1px solid var(--workspace-border); border-radius: var(--qd-radius-md); color: var(--workspace-muted); background: var(--workspace-surface); }
@@ -2270,11 +2246,6 @@ export default {
 .factor-contract-note strong, .factor-contract-note span { display: block; }
 .factor-contract-note strong { color: var(--workspace-text); font-size: 11px; line-height: 1.45; }
 .factor-contract-note span { margin-top: 2px; color: var(--workspace-muted); font-size: 11px; line-height: 1.5; }
-.factor-research-mode { display: flex; width: calc(100% - 24px); overflow: hidden; margin-bottom: 10px; border-radius: var(--qd-radius-md); }
-.factor-research-mode /deep/ .ant-radio-button-wrapper { flex: 1 1 0; height: 34px; padding: 0 8px; border-color: var(--workspace-border); color: var(--workspace-muted); background: var(--workspace-surface); font-size: 11px; line-height: 32px; text-align: center; }
-.factor-research-mode /deep/ .ant-radio-button-wrapper:first-child { border-radius: 7px 0 0 7px; }
-.factor-research-mode /deep/ .ant-radio-button-wrapper:last-child { border-radius: 0 7px 7px 0; }
-.factor-research-mode /deep/ .ant-radio-button-wrapper-checked { border-color: var(--primary-color, #52c41a); color: #fff; background: var(--primary-color, #52c41a); box-shadow: none; }
 .benchmark-selection-summary { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 9px; align-items: center; margin-bottom: 10px; padding: 10px; border: 1px solid color-mix(in srgb, var(--qd-accent) 28%, var(--workspace-border)); border-radius: var(--qd-radius-md); background: var(--qd-tint); }
 .benchmark-selection-summary > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--qd-radius-md); color: var(--qd-accent); background: color-mix(in srgb, var(--qd-accent) 10%, transparent); }
 .benchmark-selection-summary strong, .benchmark-selection-summary small { display: block; }
@@ -2351,32 +2322,27 @@ export default {
 .theme-dark.backtest-page {
   color: var(--workspace-text);
 }
-.theme-dark .workspace-toolbar, .theme-dark .panel { box-shadow: none; }
 .theme-dark .run-action-bar { border-color: var(--qd-border); box-shadow: none; }
-.theme-dark .hero-stat, .theme-dark .metric-card, .theme-dark .assumption-strip div, .theme-dark .run-card { border-color: var(--qd-border); }
-.theme-dark .range-preset-wrap /deep/ .ant-btn:not(.ant-btn-primary) { border-color: var(--qd-border); background: var(--qd-surface-hover); color: var(--qd-text-secondary); }
-.theme-dark .range-preset-wrap /deep/ .ant-btn:not(.ant-btn-primary):hover { border-color: var(--qd-accent); color: var(--qd-accent); }
+.theme-dark .metric-card, .theme-dark .assumption-strip div, .theme-dark .run-card { border-color: var(--qd-border); }
 .theme-dark .range-preset-wrap /deep/ .ant-btn[disabled],
 .theme-dark .range-preset-wrap /deep/ .ant-btn[disabled]:hover,
-.theme-dark .range-preset-wrap /deep/ .ant-btn[disabled]:focus { border-color: var(--qd-border) !important; background: var(--qd-surface-subtle) !important; color: var(--qd-text-muted) !important; box-shadow: none !important; }
+.theme-dark .range-preset-wrap /deep/ .ant-btn[disabled]:focus { border-color: var(--qd-border) !important; background: transparent !important; color: var(--qd-text-muted) !important; box-shadow: none !important; }
 .theme-dark .runtime-heading, .theme-dark .params-section, .theme-dark .result-heading { border-color: var(--qd-border); }
-.theme-dark .date-range-fields /deep/ .ant-calendar-picker-input { border-color: var(--qd-border); background: var(--qd-surface-subtle); color: var(--qd-text); }
+.theme-dark .date-range-fields /deep/ .ant-calendar-picker-input { border-color: var(--qd-border); background: var(--qd-field); color: var(--qd-text); }
 .theme-dark .date-range-fields /deep/ .ant-calendar-picker-icon { color: var(--qd-text-muted); }
 .theme-dark .range-policy-note { border-color: var(--qd-border); }
 .theme-dark .dependency-summary { border-color: var(--workspace-border); background: var(--workspace-surface); }
 .theme-dark .dependency-summary strong { color: var(--workspace-text); }
 .theme-dark .factor-contract-note { border-color: var(--workspace-border); }
 .theme-dark .factor-contract-note strong { color: var(--workspace-text); }
-.theme-dark .factor-research-mode /deep/ .ant-radio-button-wrapper { border-color: var(--qd-border-strong); color: var(--qd-text-secondary); background: var(--qd-surface); }
-.theme-dark .factor-research-mode /deep/ .ant-radio-button-wrapper-checked { border-color: var(--primary-color, #52c41a); color: #fff; background: var(--primary-color, #52c41a); }
 .theme-dark .factor-settings /deep/ .ant-select-selection,
 .theme-dark .factor-settings /deep/ .ant-input-number { border-color: var(--qd-border); color: var(--qd-text); background: var(--qd-surface-subtle); }
 .theme-dark .factor-settings /deep/ .ant-select-selection--multiple .ant-select-selection__choice { border-color: var(--qd-border); color: var(--qd-text-secondary); background: var(--qd-surface); }
 .theme-dark /deep/ .ant-form-item-label > label, .theme-dark /deep/ .ant-table { color: var(--qd-text-secondary); }
 .theme-dark /deep/ .ant-table-thead > tr > th { border-color: var(--qd-border); background: var(--qd-surface); color: var(--qd-text-secondary); }
 .theme-dark /deep/ .ant-table-tbody > tr > td { border-color: var(--qd-border); background: var(--qd-surface); color: var(--qd-text-secondary); }
-@media (max-width: 1100px) { .workspace-toolbar { flex-wrap: wrap; }.workspace-grid, .workspace-grid.settings-open { grid-template-columns: 1fr; } .config-panel { position: static; overflow: visible; height: auto; min-height: 0; max-height: none; } .config-scroll { overflow: visible; } .result-panel { min-height: 560px; } }
-@media (max-width: 720px) { .backtest-page { padding: var(--qd-page-gutter, 12px); } .workspace-toolbar { top: 0; width: 100%; align-items: flex-start; flex-direction: column; margin-right: 0; margin-left: 0; padding-right: 12px; padding-left: 12px; } .workspace-toolbar__primary { width: 100%; align-items: flex-start; flex-direction: column; }.hero-actions { justify-content: flex-start; } .result-progress-strip { grid-template-columns: 1fr; }.form-grid, .manifest-grid, .metrics-grid, .assumption-strip { grid-template-columns: 1fr; }.range-presets__buttons { width: 100%; }.range-preset-wrap /deep/ .ant-btn { width: 100%; } }
+@media (max-width: 1100px) { .workspace-grid, .workspace-grid.settings-open { grid-template-columns: 1fr; } .config-panel { position: static; overflow: visible; height: auto; min-height: 0; max-height: none; } .config-scroll { overflow: visible; } .result-panel { min-height: 560px; } }
+@media (max-width: 720px) { .backtest-page { padding: var(--qd-page-gutter, 12px); } .hero-actions { justify-content: flex-start; } .result-progress-strip { grid-template-columns: 1fr; }.form-grid, .manifest-grid, .metrics-grid, .assumption-strip { grid-template-columns: 1fr; }.range-presets__buttons { width: 100%; }.range-preset-wrap /deep/ .ant-btn { width: 100%; } }
 </style>
 
 <style lang="less">

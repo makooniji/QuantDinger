@@ -42,11 +42,14 @@
   }
 
   .tw-btn {
-    @apply tw-inline-flex tw-h-8 tw-shrink-0 tw-items-center tw-justify-center tw-gap-1.5 tw-whitespace-nowrap tw-rounded tw-border tw-border-solid tw-border-line-strong tw-bg-surface tw-px-3 tw-text-sm tw-font-medium tw-text-ink tw-transition-colors;
+    @apply tw-inline-flex tw-h-8 tw-shrink-0 tw-items-center tw-justify-center tw-gap-1.5 tw-whitespace-nowrap tw-rounded tw-border tw-border-solid tw-border-line-strong tw-px-3 tw-text-sm tw-font-medium tw-text-ink tw-transition-colors;
+
+    background: var(--qd-button);
+    box-shadow: var(--qd-shadow-control);
   }
 
   .tw-btn:enabled:hover {
-    @apply tw-border-accent tw-text-accent-text;
+    background: var(--qd-button-hover);
   }
 
   .tw-btn:disabled {
@@ -56,6 +59,9 @@
   .tw-btn-primary,
   .tw-btn-primary:enabled:hover {
     @apply tw-border-transparent tw-bg-accent-fill tw-text-accent-on;
+
+    background-image: linear-gradient(rgba(255, 255, 255, 0.1), transparent);
+    box-shadow: var(--qd-shadow-primary);
   }
 
   .tw-btn-primary:enabled:hover {
@@ -80,7 +86,9 @@
   }
 
   .tw-field {
-    @apply tw-h-8 tw-min-w-0 tw-max-w-full tw-rounded tw-border tw-border-solid tw-border-line-strong tw-bg-surface tw-px-2.5 tw-text-sm tw-text-ink tw-transition-colors;
+    @apply tw-h-8 tw-min-w-0 tw-max-w-full tw-rounded tw-border tw-border-solid tw-border-line-strong tw-px-2.5 tw-text-sm tw-text-ink tw-transition-colors;
+
+    background-color: var(--qd-field);
   }
 
   .tw-field:hover {

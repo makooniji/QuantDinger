@@ -756,7 +756,7 @@ export default {
 .crypto-view-account-btn:hover,
 .crypto-view-account-btn:focus {
   border-color: var(--primary-color-active);
-  background: var(--qd-accent);
+  background: var(--qd-accent-fill);
   color: var(--qd-on-primary);
 }
 .snapshot-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 150px; }

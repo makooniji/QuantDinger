@@ -1413,7 +1413,7 @@ export default {
     &.ant-btn-primary {
       border-color: var(--qd-accent);
       color: var(--qd-on-primary);
-      background: var(--qd-accent);
+      background: var(--qd-accent-fill);
       box-shadow: none;
     }
   }
@@ -1729,7 +1729,7 @@ export default {
             top: -10px; right: -10px;
             width: 28px; height: 28px;
             background: var(--qd-gain);
-            color: var(--qd-on-primary);
+            color: var(--qd-on-status);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: 16px; font-weight: 600;

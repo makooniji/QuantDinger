@@ -12,15 +12,15 @@ body .qd-ui {
   .ant-btn:not([disabled]):not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link) {
     border-color: var(--qd-border-strong);
     color: var(--qd-text);
-    background: var(--qd-surface);
-    box-shadow: none;
+    background: var(--qd-button);
+    box-shadow: var(--qd-shadow-control);
     text-shadow: none;
 
     &:hover,
     &:focus {
-      border-color: var(--qd-accent);
-      color: var(--qd-accent-text);
-      background: var(--qd-surface);
+      border-color: var(--qd-border-strong);
+      color: var(--qd-text);
+      background: var(--qd-button-hover);
     }
   }
 
@@ -34,7 +34,6 @@ body .qd-ui {
     &:hover,
     &:focus { background: var(--qd-loss-soft); }
   }
-  .ant-btn-primary { box-shadow: none; text-shadow: none; }
 
   .ant-btn-link:not([disabled]) { color: var(--qd-accent-text); }
 
@@ -66,7 +65,7 @@ body .qd-ui {
   .ant-calendar-picker-input {
     border-color: var(--qd-border-strong);
     color: var(--qd-text);
-    background-color: var(--qd-surface);
+    background-color: var(--qd-field);
   }
   .ant-input[disabled],
   .ant-input-number-disabled,
@@ -120,17 +119,13 @@ body .qd-ui {
 
   /* ---- segmented choice (radio buttons) ---- */
   .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked) {
-    border-color: var(--qd-border-strong);
+    border-color: transparent;
     color: var(--qd-text-secondary);
-    background: var(--qd-surface);
+    background: transparent;
 
-    &::before { background: var(--qd-border-strong); }
-    &:not(.ant-radio-button-wrapper-disabled):hover { color: var(--qd-accent-text); }
+    &:not(.ant-radio-button-wrapper-disabled):hover { color: var(--qd-text); }
   }
-  .ant-radio-button-wrapper-disabled:not(.ant-radio-button-wrapper-checked) {
-    color: var(--qd-text-muted);
-    background: var(--qd-surface-subtle);
-  }
+  .ant-radio-button-wrapper-disabled:not(.ant-radio-button-wrapper-checked) { color: var(--qd-text-muted); }
 
   /* ---- tables ---- */
   .ant-table,

@@ -753,7 +753,7 @@ export default {
         })
         const baseline = ys.length ? ys[0] : 0
         const dark = this.isDarkTheme
-        const primaryColor = designToken('accent', '#2454d6')
+        const primaryColor = designToken('accent', '#0071e3')
         const neutrals = chartNeutrals(dark)
         const areaTopColor = echarts.color.modifyAlpha(primaryColor, dark ? 0.24 : 0.18)
         const areaBottomColor = echarts.color.modifyAlpha(primaryColor, dark ? 0.015 : 0.025)

@@ -4824,7 +4824,7 @@ export default {
     border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
     &.active {
       background: var(--qd-gain);
-      color: var(--qd-on-primary);
+      color: var(--qd-on-status);
       border-color: var(--qd-gain);
       box-shadow: none;
     }
@@ -4838,7 +4838,7 @@ export default {
     border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
     &.active {
       background: var(--qd-loss);
-      color: var(--qd-on-primary);
+      color: var(--qd-on-status);
       border-color: var(--qd-loss);
       box-shadow: none;
     }
@@ -4945,7 +4945,7 @@ export default {
 }
 
 .qt-buy-unit-toggle ::v-deep .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  color: var(--qd-on-primary);
+  color: var(--qd-on-status);
   border-color: var(--qd-gain);
   background: var(--qd-gain);
   box-shadow: none;
@@ -4953,7 +4953,7 @@ export default {
 
 .qt-sell-unit-toggle {
   ::v-deep .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-    color: var(--qd-on-primary);
+    color: var(--qd-on-status);
     border-color: var(--qd-loss);
     background: var(--qd-loss);
     box-shadow: none;

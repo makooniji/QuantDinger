@@ -63,7 +63,7 @@ body {
 .ant-popover-inner {
   overflow: hidden;
   border: 1px solid var(--qd-border);
-  border-radius: var(--qd-radius-md);
+  border-radius: 12px;
   box-shadow: var(--qd-shadow-raised);
 }
 
@@ -239,7 +239,7 @@ body.realdark {
   .ant-input,
   .ant-input-number,
   .ant-select-selection {
-    background: var(--qd-surface) !important;
+    background: var(--qd-field) !important;
     border-color: var(--qd-border) !important;
     color: var(--qd-text) !important;
   }
@@ -292,13 +292,10 @@ body.realdark {
     color: var(--primary-color-hover, #58a6ff) !important;
   }
   .ant-btn-default {
-    background: var(--qd-surface) !important;
-    border-color: var(--qd-border) !important;
+    background: var(--qd-button) !important;
+    border-color: transparent !important;
     color: var(--qd-text) !important;
-    &:hover {
-      border-color: var(--primary-color, #1890ff) !important;
-      color: var(--primary-color, #1890ff) !important;
-    }
+    &:hover { background: var(--qd-button-hover) !important; }
   }
   .ant-page-header {
     background: transparent !important;

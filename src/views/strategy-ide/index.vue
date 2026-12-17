@@ -4341,7 +4341,7 @@ export default {
       background: currentColor;
 
       .anticon {
-        color: var(--qd-on-primary);
+        color: var(--qd-on-status);
         font-size: 16px;
       }
     }

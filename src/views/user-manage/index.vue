@@ -2579,7 +2579,7 @@ export default {
       return chartNeutrals(this.isDarkTheme).tooltip
     },
     _chartPrimaryColor () {
-      return designToken('accent', '#2454d6')
+      return designToken('accent', '#0071e3')
     },
 
     renderCharts () {
@@ -3558,7 +3558,7 @@ export default {
 
   padding: var(--qd-page-gutter, 16px) !important;
   min-height: calc(100vh - 120px);
-  background: var(--qd-surface-subtle);
+  background: var(--qd-canvas);
 
   .manage-tabs {
     ::v-deep .ant-tabs-bar {

@@ -218,14 +218,14 @@ export default {
   },
   computed: {
     ...mapState({
-      primaryColor: state => state.app.color || '#2454D6'
+      primaryColor: state => state.app.color || '#0071E3'
     }),
     shareStyleVars () {
       return { '--share-accent': this.shareAccentColor }
     },
     shareAccentColor () {
       const color = String(this.primaryColor || '').trim()
-      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#2454D6'
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#0071E3'
     },
     isRtlLocale () {
       return String(this.$i18n.locale || '').toLowerCase().startsWith('ar')
@@ -752,7 +752,7 @@ export default {
       const dark = this.isDarkTheme
       const neutrals = chartNeutrals(dark)
       const palette = {
-        background: designToken('canvas', dark ? '#0e1116' : '#f5f6f8'),
+        background: designToken('canvas', dark ? '#0c0c0e' : '#f0f0f3'),
         panel: neutrals.surface,
         text: neutrals.strongText,
         muted: neutrals.text,

@@ -36,7 +36,7 @@ export default {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--qd-surface-hover);
+  background: var(--qd-canvas);
 }
 
 .professional-analysis-page.embedded {

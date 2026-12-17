@@ -1469,7 +1469,7 @@ export default {
       }, 0)
       const exposureLimit = Math.max(100, Math.ceil(maxExposure / 25) * 25)
       const { text, strongText, grid, surface: panel, surfaceSubtle: track, tooltip: tooltipSurface } = chartNeutrals(this.isDark)
-      const strategyColor = designToken('accent', this.isDark ? '#85a6ff' : '#2454d6')
+      const strategyColor = designToken('accent', this.isDark ? '#4da3ff' : '#0071e3')
       const sliderFill = 'rgba(128,140,160,.24)'
       const benchmarkColor = designToken('text-muted', this.isDark ? '#8a94a4' : '#667085')
       const drawdownColor = designToken('loss', this.isDark ? '#f47a80' : '#c9363e')

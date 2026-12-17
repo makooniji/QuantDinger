@@ -611,7 +611,7 @@ export default {
       if (Number(this.priceChart.support) > 0) markLineData.push({ name: this.$t('fastAnalysis.priceChartSupport'), yAxis: Number(this.priceChart.support), lineStyle: { color: gainColor } })
       if (Number(this.priceChart.resistance) > 0) markLineData.push({ name: this.$t('fastAnalysis.priceChartResistance'), yAxis: Number(this.priceChart.resistance), lineStyle: { color: designToken('warning', '#96600b') } })
       const periods = Array.isArray(this.priceChart.moving_average_periods) ? this.priceChart.moving_average_periods : [5, 10, 20]
-      const maColors = [designToken('accent', '#2454d6'), designToken('series-5', '#7d5bbe'), designToken('series-6', '#c27a24')]
+      const maColors = [designToken('accent', '#0071e3'), designToken('series-5', '#7d5bbe'), designToken('series-6', '#c27a24')]
       const maSeries = periods.slice(0, 3).map((period, index) => ({
         name: `MA${period}`,
         type: 'line',
@@ -1028,7 +1028,7 @@ export default {
 .research-loading__header strong { display: block; color: var(--report-text); font-size: 18px; }
 .research-loading__header p { margin: 4px 0 0; color: var(--report-muted); font-size: 12px; }
 .research-loading__header time { color: var(--report-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.research-loading__mark { display: grid; width: 40px; height: 40px; place-items: center; border-radius: var(--qd-radius); background: var(--qd-accent); color: var(--qd-on-primary); box-shadow: none; font-size: 18px; }
+.research-loading__mark { display: grid; width: 40px; height: 40px; place-items: center; border-radius: var(--qd-radius); background: var(--qd-accent-fill); color: var(--qd-on-primary); box-shadow: none; font-size: 18px; }
 
 .research-pipeline { display: grid; grid-template-columns: repeat(6, minmax(72px, 1fr)); position: relative; padding: 5px 0; }
 .research-pipeline::before { position: absolute; top: 22px; right: 8.5%; left: 8.5%; height: 2px; background: var(--report-border); content: ''; }

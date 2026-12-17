@@ -3263,7 +3263,7 @@ export default {
   flex-direction: column;
   padding: var(--qd-page-gutter, 16px) !important;
   min-height: calc(100vh - 120px);
-  background: var(--qd-surface-subtle);
+  background: var(--qd-canvas);
 
   .settings-content {
     flex: 1 0 auto;
