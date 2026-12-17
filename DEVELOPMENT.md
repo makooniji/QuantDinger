@@ -139,6 +139,16 @@ git subtree pull --prefix=QuantDinger-Mobile https://github.com/OpenByteInc/Quan
 
 Default backend behaviour is unaffected — it still builds from this repo's `backend_api_python/`. Only the frontend service uses the image/override-build split.
 
+### Building the desktop app
+
+`QuantDinger-Desktop/` is a Tauri shell around the web client on port 8888. It needs [Rust](https://rustup.rs) and Node.js 22+, and is built on the host, not in Docker:
+
+```bash
+scripts/build_desktop.sh
+```
+
+The app remembers this checkout and runs `docker compose up -d` here when the stack is down. Set `QD_COMPOSE_DIR` while building to use another directory; rebuild after moving the checkout. `tauri.conf.json` currently bundles a macOS `.app` only.
+
 ## Adding a New Data Source
 
 1. Create `backend_api_python/app/data_sources/<name>.py` implementing a class

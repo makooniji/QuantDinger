@@ -1,0 +1,5 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/schemas/
+# The repository root ignores npm lockfiles; this app needs its own.
+!package-lock.json

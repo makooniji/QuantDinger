@@ -17,6 +17,7 @@ The end-user installers live at the repository root:
 | `generate-secret-key.sh` | Generate a secure `SECRET_KEY` and update the unified `.env` on macOS/Linux. | Keep |
 | `bootstrap_env.py` | Create or safely upgrade `.env`, generate missing credentials, and preserve existing database access. | Keep |
 | `sync_env.py` | Add missing keys from `.env.example` without overwriting existing values. | Keep |
+| `build_desktop.sh` | Build the Tauri (Rust) desktop app in `QuantDinger-Desktop/`. | Keep |
 | `bump_version.py` | Update the repo-root `VERSION` and `backend_api_python/VERSION` fallback files. | Keep |
 | [`contribute.py`](../docs/llm-guides/README.md) | Print a contribution guide and run task-specific checks on request. | Keep |
 | `check_docs.py` | Validate documentation structure, links, assets, and README translation alignment. | Keep |
