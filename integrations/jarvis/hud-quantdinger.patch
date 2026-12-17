@@ -28,8 +28,34 @@ index 0000000..9f10e6a
 +    return Response.json({ error: "The decision could not be saved" }, { status: 503 });
 +  }
 +}
+diff --git a/jarvis-v2/app/api/trade/route.ts b/jarvis-v2/app/api/trade/route.ts
+new file mode 100644
+index 0000000..6e2cb27
+--- /dev/null
++++ b/jarvis-v2/app/api/trade/route.ts
+@@ -0,0 +1,20 @@
++import fs from "node:fs";
++import path from "node:path";
++import { serverBridge as bridge } from "@/lib/bridge-server";
++import { readCachedVaultState, setVaultRoot } from "@/lib/vault";
++
++export const dynamic = "force-dynamic";
++
++// Everything the trade page shows. The strategy file comes from integrations/jarvis/strategies.py.
++export async function GET() {
++  try {
++    const { vault } = await bridge("/status");
++    setVaultRoot(vault);
++    const { metrics, desk, lab } = await readCachedVaultState();
++    const file = path.join(vault, "system", "metrics", "strategy-results.json");
++    const strategies = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
++    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, strategies }, { headers: { "Cache-Control": "no-store" } });
++  } catch {
++    return Response.json({ error: "Trade data unavailable" }, { status: 503 });
++  }
++}
 diff --git a/jarvis-v2/app/hud-refinements.css b/jarvis-v2/app/hud-refinements.css
-index d2d11a7..1bab9a4 100644
+index d2d11a7..2a80fd7 100644
 --- a/jarvis-v2/app/hud-refinements.css
 +++ b/jarvis-v2/app/hud-refinements.css
 @@ -1,4 +1,5 @@
@@ -38,7 +64,7 @@ index d2d11a7..1bab9a4 100644
  .metric-youtube {--metric-accent:#ff8b7d;--spark-delay:-2s;}
  .metric-instagram {--metric-accent:#c2a0ff;--spark-delay:-5s;}
  .metric-video {--metric-accent:#7ed5ed;--spark-delay:-8s;}
-@@ -132,3 +133,34 @@
+@@ -132,3 +133,38 @@
  .live-call button:hover { background:#433550; }
  .live-call button:disabled { opacity:.5; cursor:default; }
  .live-staged p { margin:0 0 7px; }
@@ -73,20 +99,179 @@ index d2d11a7..1bab9a4 100644
 +.lab-actions button:disabled {opacity:.4;cursor:default;}
 +.lab-card button:focus-visible {outline:1px solid var(--ember);outline-offset:2px;}
 +.lab-failed {font-size:10px;line-height:1.5;color:#ff8b7d;overflow-wrap:anywhere;}
++
++.trade-link {padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#111217;font-size:12px;color:var(--ink);text-decoration:none;}
++.trade-link:hover {background:#24262e;}
++.trade-link:focus-visible {outline:1px solid var(--ember);outline-offset:2px;}
+diff --git a/jarvis-v2/app/trade/page.tsx b/jarvis-v2/app/trade/page.tsx
+new file mode 100644
+index 0000000..e922788
+--- /dev/null
++++ b/jarvis-v2/app/trade/page.tsx
+@@ -0,0 +1,6 @@
++import type { Metadata } from "next";
++import TradeBrain from "@/components/TradeBrain";
++import "./trade.css";
++
++export const metadata: Metadata = { title: "Jarvis 交易大脑" };
++export default function Page() { return <TradeBrain />; }
+diff --git a/jarvis-v2/app/trade/trade.css b/jarvis-v2/app/trade/trade.css
+new file mode 100644
+index 0000000..159f844
+--- /dev/null
++++ b/jarvis-v2/app/trade/trade.css
+@@ -0,0 +1,136 @@
++/* The trade page. Gains and losses always carry a sign as well as a colour. */
++.tb {--card:#0d1015d9;--edge:#ffffff14;--text:#eef1f6;--dim:#9aa3b2;--up:#3cc4ba;--down:#f08a74;--mono:ui-monospace,"SF Mono",Menlo,monospace;
++  position:fixed;inset:0;overflow-y:auto;color:var(--text);font:13px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;
++  background:radial-gradient(60% 70% at 0 25%,#10204a80,transparent 70%),radial-gradient(45% 55% at 100% 0,#4a241480,transparent 70%),#07090d;background-attachment:fixed;}
++.tb button,.tb a {font:inherit;color:inherit;}
++.tb button {cursor:pointer;background:none;border:0;}
++.tb button:disabled {cursor:default;}
++.tb :is(button,a):focus-visible {outline:2px solid #8fb4ff;outline-offset:2px;}
++.tb h2 {font-size:14px;font-weight:600;}
++.tb-up {color:var(--up);}
++.tb-down {color:var(--down);}
++.tb-num,.tb b,.tb dd {font-variant-numeric:tabular-nums;}
++
++.tb-top {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:20px 32px 12px 112px;}
++.tb-brand {display:grid;line-height:1.3;text-decoration:none;justify-self:start;}
++.tb-brand span {font-size:11px;color:var(--dim);}
++.tb-live {display:flex;align-items:center;gap:10px;min-width:280px;padding:8px 18px;border:1px solid var(--edge);border-radius:999px;background:var(--card);}
++.tb-live i {width:7px;height:7px;border-radius:50%;background:var(--up);}
++.tb-live.is-off i {background:var(--down);}
++.tb-price {justify-self:end;color:var(--dim);}
++.tb-price b {color:var(--text);font-family:var(--mono);}
++
++.tb-rail {position:fixed;z-index:3;left:22px;top:50%;transform:translateY(-50%);display:grid;gap:6px;padding:7px;border:1px solid var(--edge);border-radius:20px;background:#0d1015;}
++.tb-rail :is(button,a) {display:grid;justify-items:center;gap:3px;width:50px;padding:8px 0;border-radius:14px;font-size:11px;color:var(--dim);text-decoration:none;}
++.tb-rail :is(button,a):hover {color:var(--text);}
++.tb-rail [aria-current="true"] {background:#f3f5f9;color:#0b0d11;}
++.tb-rail svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
++
++.tb-page {display:grid;gap:16px;max-width:1500px;margin:0 auto;padding:8px 32px 40px 112px;}
++.tb-empty {padding:80px 0;text-align:center;color:var(--dim);}
++.tb-card {min-width:0;padding:18px 20px;border:1px solid var(--edge);border-radius:18px;background:var(--card);}
++.tb-card>header {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px;}
++.tb-card>header span,.tb-card p {font-size:12px;color:var(--dim);}
++
++.tb-hero {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;}
++.tb-main {position:relative;min-width:0;}
++.tb-count {display:grid;justify-items:start;}
++.tb-count>b {font:500 60px/1.05 var(--mono);letter-spacing:-.04em;}
++.tb-count>span {margin-top:4px;}
++.tb-count small {font-size:12px;color:var(--dim);}
++.tb-brain {position:relative;margin-top:-40px;}
++.tb-brain svg {position:relative;display:block;width:100%;overflow:visible;}
++.tb-sphere {position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);}
++.tb-node rect {fill:#11151dcc;stroke:#ffffff1f;}
++.tb-node circle {fill:#c9d0dc;}
++.tb-node text {fill:var(--text);font-size:14px;}
++.tb-node .tb-num {font-family:var(--mono);}
++.tb-node.is-in rect {fill:#132452cc;stroke:#4c74d94d;}
++.tb-node.is-in circle {fill:#8fb4ff;}
++.tb-node.is-good rect {stroke:#1aa39a80;}
++.tb-node.is-good circle {fill:var(--up);}
++.tb-wire {fill:none;stroke:#ffffff24;}
++.tb-pulse {fill:#cfe0ff;}
++
++.tb-waiting {display:flex;flex-direction:column;gap:14px;}
++.tb-waiting>header {margin:0;}
++.tb-waiting article {display:grid;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--edge);}
++.tb .tb-link {text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:4px;}
++.tb-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
++.tb-actions button {padding:7px 18px;border-radius:999px;background:#1a1f29;}
++.tb .tb-actions button:first-child {background:#f3f5f9;color:#0b0d11;font-weight:600;}
++.tb-actions button:disabled {opacity:.4;}
++.tb .tb-foot {display:flex;justify-content:space-between;margin-top:auto;padding:10px 14px;border-radius:10px;background:#1a1f29;text-align:left;}
++
++.tb-steps {display:grid;grid-template-columns:repeat(5,1fr);}
++.tb-steps div {display:grid;}
++.tb-steps span {font-size:12px;color:var(--dim);}
++.tb-steps b {font:500 28px/1.3 var(--mono);}
++.tb-steps small {margin-left:8px;font-size:12px;color:var(--dim);}
++.tb-stream {display:block;width:100%;height:56px;margin-top:8px;}
++.tb-agents {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
++.tb-agents button {display:grid;align-content:start;gap:4px;padding:12px 14px;border-radius:12px;background:#141922;text-align:left;}
++.tb-agents button:not(:disabled):hover {background:#1b222e;}
++.tb-agents span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:12px;color:var(--dim);}
++
++.tb-strategies {display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start;}
++.tb-list {position:sticky;top:12px;padding:18px 10px;}
++.tb-list>header {padding:0 10px;}
++.tb-list button {display:grid;grid-template-columns:minmax(0,1fr) 54px 40px;gap:8px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;text-align:left;}
++.tb-list button:hover {background:#141922;}
++.tb-list [aria-current="true"] {background:#1b222e;}
++.tb-list small {display:block;font-size:11px;color:var(--dim);}
++.tb-list b {font:500 12px var(--mono);text-align:right;}
++.tb-list polyline {fill:none;stroke:#c9d0dc;stroke-width:1.2;}
++.tb-detail {display:grid;gap:16px;min-width:0;}
++.tb .tb-title {font-size:20px;}
++.tb-stats {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:6px 0 14px;}
++.tb-stats dt,.tb-stats small {font-size:12px;color:var(--dim);}
++.tb-stats dd {font:500 24px/1.4 var(--mono);}
++.tb-readout {display:flex;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums;}
++.tb-key {display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:var(--up);}
++.tb-key.is-hold {background:#7c8596;}
++.tb-equity {display:block;width:100%;touch-action:pan-y;}
++.tb-equity text {fill:var(--dim);font-size:11px;font-variant-numeric:tabular-nums;}
++.tb-equity line {stroke:#ffffff12;}
++.tb-equity path {vector-effect:non-scaling-stroke;}
++.tb-line {fill:none;stroke:var(--up);stroke-width:2;stroke-linejoin:round;}
++.tb-hold {fill:none;stroke:#7c8596;stroke-width:1.3;}
++.tb-fall {fill:#e5674f66;}
++.tb-equity .tb-cross {stroke:#ffffff70;}
++.tb-dot {fill:var(--up);stroke:#0d1015;stroke-width:2;}
++
++.tb-pair {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;}
++.tb table {width:100%;font-variant-numeric:tabular-nums;font-size:12px;}
++.tb th {font-weight:400;color:var(--dim);}
++.tb-months {border-spacing:2px;table-layout:fixed;}
++.tb-months :is(td,th) {height:26px;text-align:center;border-radius:5px;font-size:11px;}
++.tb-trades {border-collapse:collapse;}
++.tb-trades :is(td,th) {padding:7px 8px;text-align:left;border-bottom:1px solid var(--edge);}
++.tb-trades :is(td,th):nth-child(n+4):nth-child(-n+6) {text-align:right;}
++.tb-toggle {display:flex;padding:3px;border-radius:999px;background:#141922;}
++.tb-toggle button {padding:3px 14px;border-radius:999px;font-size:12px;}
++.tb .tb-toggle [aria-pressed="true"] {background:#f3f5f9;color:#0b0d11;}
++.tb-bars {display:grid;gap:8px;margin-bottom:12px;}
++.tb-bars>div {display:grid;grid-template-columns:76px minmax(0,1fr) 46px 96px;gap:8px;align-items:center;font-size:12px;}
++.tb-bars>div>div {position:relative;height:12px;background:linear-gradient(90deg,transparent calc(50% - .5px),#ffffff40 0 calc(50% + .5px),transparent 0);}
++.tb-bars i {position:absolute;left:50%;height:100%;border-radius:0 4px 4px 0;background:#1aa39a;}
++.tb-bars i.is-loss {left:auto;right:50%;border-radius:4px 0 0 4px;background:#e5674f;}
++.tb-bars b {text-align:right;font-weight:500;}
++.tb-bars small {color:var(--dim);}
++
++@media(max-width:1100px){
++  .tb-hero,.tb-strategies,.tb-pair {grid-template-columns:minmax(0,1fr);}
++  .tb-list {position:static;}
++  .tb-agents {grid-template-columns:repeat(2,minmax(0,1fr));}
++}
++@media(max-width:700px){
++  .tb-top {grid-template-columns:1fr auto;padding:16px;}
++  .tb-live {grid-column:1/-1;grid-row:2;min-width:0;}
++  .tb-page {padding:8px 16px 96px;}
++  .tb-rail {left:50%;top:auto;bottom:12px;transform:translateX(-50%);display:flex;}
++  .tb-brain {margin-top:8px;}
++  .tb-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
++  .tb-card {overflow-x:auto;}
++}
++@media(prefers-reduced-motion:reduce){.tb-pulse {display:none;}}
 diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
-index 998ff4b..5bf9b3c 100644
+index 998ff4b..bf485c9 100644
 --- a/jarvis-v2/components/HUD.tsx
 +++ b/jarvis-v2/components/HUD.tsx
-@@ -4,7 +4,7 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
+@@ -4,7 +4,8 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
  import {SKILLS} from '../../obsidian-v2/shared/contract.mjs';
  import { memo, useCallback, useEffect, useRef, useState } from "react";
  import dynamic from "next/dynamic";
 -import type { VaultState, Metric } from "@/lib/vault";
 +import type { VaultState, Metric, DeskState, LabState } from "@/lib/vault";
++import { useLabDecision } from "@/lib/labDecision";
  import { voice, voicePrefs } from "@/lib/voiceClient";
  import {initialLive,type LiveSnapshot} from '../../obsidian-v2/shared/live-session';
  import {liveLabel,liveToggleLabel} from '../../obsidian-v2/shared/live-controls';
-@@ -69,11 +69,11 @@ function findMetric(metrics: Metric[], source: string, metric: string): Metric |
+@@ -69,11 +70,11 @@ function findMetric(metrics: Metric[], source: string, metric: string): Metric |
  }
  
  // relative age of an ISO timestamp; stale = older than two missed 6h pulls
@@ -100,7 +285,7 @@ index 998ff4b..5bf9b3c 100644
    const m = Math.floor(ms / 60000);
    if (m < 1) return { label: "now", stale };
    if (m < 60) return { label: `${m}m`, stale };
-@@ -206,13 +206,21 @@ function runAnnouncement(skill: string, status: string, summary: string, label?:
+@@ -206,13 +207,21 @@ function runAnnouncement(skill: string, status: string, summary: string, label?:
  // panels (memoized — only re-render when their slice of state changes)
  // ---------------------------------------------------------------------------
  
@@ -126,7 +311,7 @@ index 998ff4b..5bf9b3c 100644
    return (
      <span className="label">
        <i className={`status-dot ${m.status !== "ok" ? m.status : ""}`} />
-@@ -239,15 +247,15 @@ const Vitals = memo(function Vitals({ state, hot, provider }: { state: VaultStat
+@@ -239,15 +248,15 @@ const Vitals = memo(function Vitals({ state, hot, provider }: { state: VaultStat
          if (!m) return null;
          const dw = m.deltaWeek;
          const deltaCls = !dw ? "zero" : dw < 0 ? "neg" : "";
@@ -145,7 +330,7 @@ index 998ff4b..5bf9b3c 100644
              </span>
              <div className="spark-row">
                <Sparkline animated points={m.history.map((h) => h.value)} />
-@@ -484,6 +492,95 @@ const Priorities = memo(function Priorities({
+@@ -484,6 +493,89 @@ const Priorities = memo(function Priorities({
    );
  });
  
@@ -191,16 +376,10 @@ index 998ff4b..5bf9b3c 100644
 +
 +// The strategy lab: how many ideas survive each test, and the ones that need a person's decision.
 +const Lab = memo(function Lab({ lab, onRead }: { lab: LabState; onRead: (title: string, content: string) => void }) {
-+  const [sent, setSent] = useState<Record<number, string>>({});
++  const { sent, decide } = useLabDecision({ sending: "sending…", approved: "starting paper…", rejected: "rejected", failed: "could not save, try again" });
 +  const now = Date.now() / 1000;
 +  const busy = (lab.status === "proposing" || lab.status === "testing") && now - lab.updated < 1200;
 +  const listening = now - lab.alive < 120 || busy;
-+  const decide = async (id: number, decision: "approve" | "reject") => {
-+    setSent((cur) => ({ ...cur, [id]: "sending…" }));
-+    const ok = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) })
-+      .then((r) => r.ok, () => false);
-+    setSent((cur) => ({ ...cur, [id]: ok ? (decision === "approve" ? "starting paper…" : "rejected") : "could not save, try again" }));
-+  };
 +  return (
 +    <section className="block boot-stagger" style={{ animationDelay: "0.34s" }}>
 +      <SectionTitle title="Strategy Lab" tick={busy ? (lab.status === "testing" ? `TESTING · ${lab.now}` : "THINKING") : lab.status === "error" ? "LAST RUN FAILED" : "BTC · PAPER"} />
@@ -219,13 +398,13 @@ index 998ff4b..5bf9b3c 100644
 +          <button className="lab-name" onClick={() => onRead(w.name, w.report)}>#{w.id} {w.name}</button>
 +          <span>{signed(w.return)} vs hold {signed(w.hold)} · Sharpe {w.sharpe.toFixed(2)} · DD {w.drawdown.toFixed(0)}%</span>
 +          {w.stage === "launch_failed" && <span className="lab-failed">Start failed: {w.reason}</span>}
-+          {w.stage === "launching" || (sent[w.id] && !sent[w.id].startsWith("could not") && w.stage !== "launch_failed") ? (
-+            <span role="status">{sent[w.id] ?? "starting paper…"}</span>
++          {w.stage === "launching" || (sent[w.id]?.ok && w.stage !== "launch_failed") ? (
++            <span role="status">{sent[w.id]?.text ?? "starting paper…"}</span>
 +          ) : (
 +            <div className="lab-actions">
 +              <button disabled={!listening} onClick={() => void decide(w.id, "approve")}>{w.stage === "launch_failed" ? "Try again" : "Start on paper"}</button>
 +              <button disabled={!listening} onClick={() => void decide(w.id, "reject")}>Reject</button>
-+              {sent[w.id]?.startsWith("could not") && <span role="status">{sent[w.id]}</span>}
++              {sent[w.id] && !sent[w.id].ok && <span role="status">{sent[w.id].text}</span>}
 +            </div>
 +          )}
 +        </div>
@@ -241,7 +420,7 @@ index 998ff4b..5bf9b3c 100644
  // recent deliverables — every run that produced a document, newest first.
  // The reveal chip is one-shot; this is the persistent trail.
  const Documents = memo(function Documents({
-@@ -848,6 +945,10 @@ export default function HUD() {
+@@ -848,6 +940,10 @@ export default function HUD() {
      },
      [pushLine]
    );
@@ -252,7 +431,16 @@ index 998ff4b..5bf9b3c 100644
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.liveReport)?current.filter(card=>!card.liveReport):current)},[liveCall.state]);
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.target.startsWith('live:'))?current.filter(card=>!card.target.startsWith('live:')):current)},[liveCall.state]);
  
-@@ -1156,6 +1257,7 @@ export default function HUD() {
+@@ -1143,7 +1239,7 @@ export default function HUD() {
+         <button aria-pressed={provider === "claude"} disabled={selecting} onClick={() => void chooseProvider("claude").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 2l8 20M2 8l20 8M2 16l20-8M8 22l8-20" /></svg>Claude Code</button>
+         <button aria-pressed={provider === "codex"} disabled={selecting} onClick={() => void chooseProvider("codex").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18" /></svg>Codex</button>
+       </nav>
+-      <div className="preview-banner">V2 <span>·</span> Connected vault <span>·</span> Shared agent terminals</div>
++      <div className="preview-banner"><a className="trade-link" href="/trade">交易大脑 →</a> <span>·</span> Connected vault <span>·</span> Shared agent terminals</div>
+       {selectionError && <div role="alert" className="selection-error">{selectionError}</div>}
+ 
+       <div className="scrim scrim-l" aria-hidden="true" />
+@@ -1156,6 +1252,7 @@ export default function HUD() {
  
          <div className="hud-left">
            {state && <Vitals state={state} hot={hotPanels.includes("vitals")} provider={provider} />}
@@ -260,7 +448,7 @@ index 998ff4b..5bf9b3c 100644
            {state && (
              <Priorities
                state={state}
-@@ -1264,6 +1366,7 @@ export default function HUD() {
+@@ -1264,6 +1361,7 @@ export default function HUD() {
              onQueued={onQueued}
            />
            <AudioIO mode={mode} voiceMode={voiceMode} call={liveCall} message={voiceMessage} provider={provider} tasks={work.tasks} target={work.target} selectionError={work.selectionError} onTarget={async id=>{setVoiceMessage('');await work.selectVoice(id);voice.syncLiveContext()}} onOpen={()=>work.setOpen(true)} />
@@ -268,11 +456,471 @@ index 998ff4b..5bf9b3c 100644
            {state && <details className="dashboard-details"><summary>Schedule <span>{state.daily?.date||'Today'}</span></summary><Schedule state={state} hot={hotPanels.includes("schedule")} /></details>}
            {state && <Wire state={state} onOpen={openReport} />}
          </div>
+diff --git a/jarvis-v2/components/ParticleSphere.tsx b/jarvis-v2/components/ParticleSphere.tsx
+new file mode 100644
+index 0000000..df8bd41
+--- /dev/null
++++ b/jarvis-v2/components/ParticleSphere.tsx
+@@ -0,0 +1,47 @@
++"use client";
++
++import { useEffect, useRef } from "react";
++
++const COUNT = 4200;
++
++/** A slowly turning shell of particles, brightest at the rim. Ambient art: only its speed and glow say "busy". */
++export default function ParticleSphere({ busy }: { busy: boolean }) {
++  const ref = useRef<HTMLCanvasElement>(null);
++  const active = useRef(busy);
++  active.current = busy;
++  useEffect(() => {
++    const canvas = ref.current!, ctx = canvas.getContext("2d")!;
++    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
++    const size = canvas.clientWidth * Math.min(devicePixelRatio, 2);
++    canvas.width = canvas.height = size;
++    // An even spiral over the sphere, slightly roughened.
++    const points = Array.from({ length: COUNT }, (_, i) => {
++      const y = 1 - (2 * (i + 0.5)) / COUNT, ring = Math.sqrt(1 - y * y), a = i * 2.39996, r = 1 + (Math.random() - 0.5) * 0.05;
++      return [Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r, Math.random()];
++    });
++    let frame = 0, angle = 0, glow = 0, last = 0;
++    const draw = (time: number) => {
++      const dt = Math.min(50, time - last);
++      last = time;
++      glow += ((active.current ? 1 : 0) - glow) * 0.03;
++      angle += dt * (0.00008 + glow * 0.00022);
++      ctx.clearRect(0, 0, size, size);
++      const sin = Math.sin(angle), cos = Math.cos(angle), half = size / 2, radius = size * 0.44;
++      const sweep = time * 0.0004;
++      for (const [x, y, z, seed] of points) {
++        const px = x * cos - z * sin, pz = x * sin + z * cos;
++        const rim = Math.pow(Math.min(1, Math.hypot(px, y)), 7);
++        // A brighter patch wanders around the rim.
++        const patch = Math.max(0, px * Math.cos(sweep) + y * Math.sin(sweep)) ** 6;
++        const alpha = (0.14 + rim * 0.85 + patch * (0.5 + glow * 0.5)) * (pz > 0 ? 1 : 0.6) * (0.7 + 0.3 * Math.sin(time * 0.002 + seed * 40));
++        ctx.fillStyle = patch > 0.3 ? `rgba(150,190,255,${alpha})` : `rgba(226,232,245,${alpha})`;
++        const dot = (size / 420) * (0.8 + seed * 0.9);
++        ctx.fillRect(half + px * radius, half + y * radius, dot, dot);
++      }
++      if (!still) frame = requestAnimationFrame(draw);
++    };
++    frame = requestAnimationFrame(draw);
++    return () => cancelAnimationFrame(frame);
++  }, []);
++  return <canvas ref={ref} className="tb-sphere" aria-hidden="true" />;
++}
+diff --git a/jarvis-v2/components/TradeBrain.tsx b/jarvis-v2/components/TradeBrain.tsx
+new file mode 100644
+index 0000000..02016f7
+--- /dev/null
++++ b/jarvis-v2/components/TradeBrain.tsx
+@@ -0,0 +1,382 @@
++"use client";
++
++import { useEffect, useMemo, useState, type PointerEvent } from "react";
++import type { DeskState, LabState, Metric } from "@/lib/vault";
++import { useLabDecision } from "@/lib/labDecision";
++import ParticleSphere from "./ParticleSphere";
++import ReportOverlay from "./ReportOverlay";
++
++interface Bucket { label: string; pnl: number; trades: number; wins: number }
++interface Result {
++  return: number; hold_return: number | null; drawdown: number; trades: number; win_rate: number; payoff: number | null; sharpe: number | null;
++  curve: [string, number, number | null][]; months: [string, number][]; weekdays: Bucket[]; sessions: Bucket[];
++  last_trades: { side: string; entry: string; exit: string; entry_price: number; exit_price: number; pnl: number; reason: string }[];
++}
++interface Strategy {
++  id: number; name: string; timeframe: string; market: string; leverage: number; error: string | null; result: Result | null;
++  paper: { since: string; pnl: number; fills: number };
++}
++interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; strategies: Strategy[] }
++type Read = (title: string, content: string) => void;
++
++const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
++const signed = (n: number, digits = 1) => `${n > 0 ? "+" : ""}${num(n, digits)}`;
++const pct = (n: number | null, digits = 1) => (n === null ? "—" : `${signed(n, digits)}%`);
++const tone = (n: number) => (n > 0 ? "tb-up" : n < 0 ? "tb-down" : "");
++const REASONS: Record<string, string> = { stop_loss: "止损", bull_trend_shift: "转多", bear_trend_shift: "转空", death_cross: "均线死叉", ema_trend_exit: "趋势结束", lab_exit: "信号结束" };
++
++// ---------------------------------------------------------------------------
++// Home: where ideas come from, what the lab made of them, and what waits for a person
++// ---------------------------------------------------------------------------
++
++const ROWS = [95, 210, 325];
++
++function Brain({ lab, busy }: { lab: LabState; busy: boolean }) {
++  const left = [["Claude 自己", lab.sources.own], ["arXiv 论文", lab.sources.arxiv], ["GitHub", lab.sources.github]] as const;
++  const right = [["已回测", lab.funnel.tested], ["已淘汰", lab.failed], ["通过", lab.funnel.passed]] as const;
++  const node = (x: number, y: number, label: string, value: number, side: string) => (
++    <g key={label} className={`tb-node ${side}`} transform={`translate(${x} ${y - 21})`}>
++      <rect width="164" height="42" rx="11" />
++      <circle cx="17" cy="21" r="3" />
++      <text x="30" y="26">{label}</text>
++      <text x="150" y="26" textAnchor="end" className="tb-num">{value}</text>
++    </g>
++  );
++  const flow = (d: string, i: number, live: boolean) => (
++    <g key={d}>
++      <path d={d} className="tb-wire" />
++      {live && <circle r="2.4" className="tb-pulse"><animateMotion dur={busy ? "2s" : "5s"} begin={`${i * -0.7}s`} repeatCount="indefinite" path={d} /></circle>}
++    </g>
++  );
++  return (
++    <div className="tb-brain">
++      <ParticleSphere busy={busy} />
++      <svg viewBox="0 0 1000 420" role="img" aria-label={[...left, ...right].map(([label, value]) => `${label} ${value}`).join("，")}>
++        {left.map(([, value], i) => flow(`M164 ${ROWS[i]} C 250 ${ROWS[i]}, 250 ${210 + (i - 1) * 50}, ${i === 1 ? 312 : 326} ${210 + (i - 1) * 50}`, i, value > 0))}
++        {right.map(([, value], i) => flow(`M${i === 1 ? 688 : 674} ${210 + (i - 1) * 50} C 750 ${210 + (i - 1) * 50}, 750 ${ROWS[i]}, 836 ${ROWS[i]}`, i + 3, value > 0))}
++        {left.map(([label, value], i) => node(0, ROWS[i], label, value, "is-in"))}
++        {right.map(([label, value], i) => node(836, ROWS[i], label, value, i === 2 ? "is-good" : ""))}
++      </svg>
++    </div>
++  );
++}
++
++function Waiting({ lab, onRead }: { lab: LabState; onRead: Read }) {
++  const { sent, decide } = useLabDecision({ sending: "正在提交…", approved: "正在启动模拟盘…", rejected: "已否决", failed: "没有保存成功，请再试" });
++  const listening = Date.now() / 1000 - lab.alive < 1200;
++  return (
++    <section className="tb-card tb-waiting">
++      <header><h2>等你决定</h2><span>{lab.waiting.length} 项</span></header>
++      {lab.waiting.map((w) => {
++        const failed = w.stage === "launch_failed";
++        const pending = w.stage === "launching" || (sent[w.id]?.ok && !failed);
++        return (
++          <article key={w.id}>
++            <button className="tb-link" onClick={() => onRead(w.name, w.report)}>#{w.id} {w.name}</button>
++            <p>终审收益 {pct(w.return)}，持有 BTC {pct(w.hold)}。夏普 {num(w.sharpe, 2)}，最大回撤 {num(w.drawdown)}%。</p>
++            {failed && <p className="tb-down">启动失败：{w.reason}</p>}
++            {pending ? <p role="status">{sent[w.id]?.text ?? "正在启动模拟盘…"}</p> : (
++              <div className="tb-actions">
++                <button disabled={!listening} onClick={() => void decide(w.id, "approve")}>{failed ? "重试" : "上模拟盘"}</button>
++                <button disabled={!listening} onClick={() => void decide(w.id, "reject")}>否决</button>
++                {sent[w.id] && !sent[w.id].ok && <span role="status">{sent[w.id].text}</span>}
++              </div>
++            )}
++          </article>
++        );
++      })}
++      {!lab.waiting.length && <p>现在没有要你决定的策略。实验室每晚 02:00 后提出一批新想法，通过全部测试的会出现在这里。</p>}
++      {!listening && <p className="tb-down">多 Agent 服务没有响应，按钮暂时不可用。</p>}
++      {lab.latest.length > 0 && (
++        <button className="tb-foot" onClick={() => onRead("最近一批想法", lab.report)}>最近一批想法（{lab.latest.length}）<span aria-hidden="true">›</span></button>
++      )}
++    </section>
++  );
++}
++
++function Funnel({ lab }: { lab: LabState }) {
++  const f = lab.funnel;
++  const steps = [["想法", f.ideas], ["已回测", f.tested], ["过初筛", f.screened], ["过终审", f.passed], ["模拟盘", f.paper]] as const;
++  // Half-height of the stream at each step; an empty step keeps a hairline.
++  const half = steps.map(([, n]) => Math.max(0.7, (f.ideas ? n / f.ideas : 0) * 30));
++  const edge = (sign: number) => half.map((h, i) => [i * 200, 32 + sign * h]);
++  const curve = (points: number[][]) => points.slice(1).map(([x, y], i) => `C ${(points[i][0] + x) / 2} ${points[i][1]}, ${(points[i][0] + x) / 2} ${y}, ${x} ${y}`).join(" ");
++  const top = [...edge(-1), [1000, 32 - half[4]]], bottom = [...edge(1), [1000, 32 + half[4]]].reverse();
++  return (
++    <section className="tb-card">
++      <header><h2>从想法到模拟盘</h2><span>累计，百分比是占上一步的比例</span></header>
++      <div className="tb-steps">
++        {steps.map(([label, n], i) => (
++          <div key={label}>
++            <span>{label}</span>
++            <b>{num(n)}{i > 0 && steps[i - 1][1] > 0 && <small>{Math.round((n / steps[i - 1][1]) * 100)}%</small>}</b>
++          </div>
++        ))}
++      </div>
++      <svg className="tb-stream" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
++        <defs><linearGradient id="tb-stream"><stop offset="0" stopColor="#8d96a8" /><stop offset=".5" stopColor="#5d86c9" /><stop offset="1" stopColor="#1aa39a" /></linearGradient></defs>
++        <path d={`M${top[0].join(" ")} ${curve(top)} L${bottom[0].join(" ")} ${curve(bottom)} Z`} fill="url(#tb-stream)" opacity=".65" />
++      </svg>
++    </section>
++  );
++}
++
++function Desk({ desk, running, onRead }: { desk: DeskState; running: boolean; onRead: Read }) {
++  return (
++    <section className="tb-card">
++      <header>
++        <h2>多 Agent 讨论</h2>
++        <span>{running ? "正在讨论" : desk.rating ? `上次结论 ${desk.rating}` : "还没有结论"}，模拟账户 {num(desk.equity, 2)} USDT，BTC {Math.round(desk.weight * 100)}%{desk.halted ? "，已停止交易" : ""}</span>
++      </header>
++      <div className="tb-agents">
++        {desk.agents.map((a) => (
++          <button key={a.role} disabled={!a.report} onClick={() => onRead(a.title, a.report)}>
++            <b>{a.title}</b>
++            <span>{a.headline || (running && a.state === "thinking" ? "思考中…" : "等待发言")}</span>
++          </button>
++        ))}
++      </div>
++    </section>
++  );
++}
++
++// ---------------------------------------------------------------------------
++// Strategies: a daily backtest of everything that runs on paper
++// ---------------------------------------------------------------------------
++
++const W = 1000, LEFT = 52, TOP = 12, BASE = 270, DD_TOP = 296, DD_BASE = 346;
++
++function Equity({ result }: { result: Result }) {
++  const [at, setAt] = useState<number | null>(null);
++  const plot = useMemo(() => {
++    const rows = result.curve, values = rows.flatMap(([, v, h]) => (h === null ? [v] : [v, h]));
++    const low = Math.min(...values), high = Math.max(...values), span = high - low || 1;
++    const x = (i: number) => LEFT + (i / Math.max(1, rows.length - 1)) * (W - LEFT - 8);
++    const y = (v: number) => BASE - ((v - low) / span) * (BASE - TOP);
++    let peak = -Infinity;
++    const falls = rows.map(([, v]) => { peak = Math.max(peak, v); return (v / peak - 1) * 100; });
++    const deepest = Math.min(...falls, -0.01);
++    const line = rows.map(([, v], i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
++    const held = rows.map(([, , h], i) => [h, i] as const).filter(([h]) => h !== null);
++    return {
++      x, y, falls, line,
++      hold: held.map(([h, i], n) => `${n ? "L" : "M"}${x(i).toFixed(1)} ${y(h!).toFixed(1)}`).join(""),
++      fall: falls.map((f, i) => `L${x(i).toFixed(1)} ${(DD_TOP + (f / deepest) * (DD_BASE - DD_TOP)).toFixed(1)}`).join(""),
++      grid: [0, 1, 2, 3].map((n) => low + (span * n) / 3),
++      days: [0, 1, 2, 3, 4].map((n) => Math.round(((rows.length - 1) * n) / 4)),
++    };
++  }, [result]);
++  const rows = result.curve;
++  const move = (event: PointerEvent<SVGSVGElement>) => {
++    const box = event.currentTarget.getBoundingClientRect();
++    const share = (((event.clientX - box.left) / box.width) * W - LEFT) / (W - LEFT - 8);
++    setAt(Math.max(0, Math.min(rows.length - 1, Math.round(share * (rows.length - 1)))));
++  };
++  const i = at === null || at >= rows.length ? rows.length - 1 : at;
++  return (
++    <section className="tb-card">
++      <header>
++        <h2>资金曲线</h2>
++        <span className="tb-readout">
++          {rows[i][0]}
++          <span><i className="tb-key" />策略 {num(rows[i][1])}</span>
++          {rows[i][2] !== null && <span><i className="tb-key is-hold" />持有 BTC {num(rows[i][2]!)}</span>}
++          <span>回撤 {num(plot.falls[i], 1)}%</span>
++        </span>
++      </header>
++      <svg className="tb-equity" viewBox={`0 0 ${W} 372`} role="img" onPointerMove={move} onPointerLeave={() => setAt(null)}
++        aria-label={`资金曲线：策略 ${pct(result.return)}，持有 BTC ${pct(result.hold_return)}，最大回撤 ${num(result.drawdown, 1)}%`}>
++        <defs><linearGradient id="tb-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1aa39a" stopOpacity=".32" /><stop offset="1" stopColor="#1aa39a" stopOpacity="0" /></linearGradient></defs>
++        {plot.grid.map((v) => <g key={v}><line x1={LEFT} x2={W - 8} y1={plot.y(v)} y2={plot.y(v)} /><text x={LEFT - 8} y={plot.y(v) + 4} textAnchor="end">{num(v)}</text></g>)}
++        <path d={`${plot.line}L${plot.x(rows.length - 1)} ${BASE}L${LEFT} ${BASE}Z`} fill="url(#tb-area)" />
++        <path d={plot.hold} className="tb-hold" />
++        <path d={plot.line} className="tb-line" />
++        <text x={LEFT - 8} y={DD_TOP + 8} textAnchor="end">回撤</text>
++        <path d={`M${LEFT} ${DD_TOP}${plot.fall}L${plot.x(rows.length - 1)} ${DD_TOP}Z`} className="tb-fall" />
++        {plot.days.map((d, n) => <text key={n} x={plot.x(d)} y="366" textAnchor={n === 0 ? "start" : n === 4 ? "end" : "middle"}>{rows[d][0].slice(0, 7)}</text>)}
++        {at !== null && <><line x1={plot.x(i)} x2={plot.x(i)} y1={TOP} y2={DD_BASE} className="tb-cross" /><circle cx={plot.x(i)} cy={plot.y(rows[i][1])} r="4.5" className="tb-dot" /></>}
++      </svg>
++    </section>
++  );
++}
++
++function Months({ months }: { months: Result["months"] }) {
++  const by = new Map(months), years = [...new Set(months.map(([m]) => m.slice(0, 4)))].reverse();
++  return (
++    <section className="tb-card">
++      <header><h2>每月收益 %</h2><span>盈利 {months.filter(([, v]) => v > 0).length} 个月，共 {months.length} 个月</span></header>
++      <table className="tb-months">
++        <thead><tr><th scope="col">年</th>{Array.from({ length: 12 }, (_, m) => <th scope="col" key={m}>{m + 1}月</th>)}</tr></thead>
++        <tbody>
++          {years.map((year) => (
++            <tr key={year}>
++              <th scope="row">{year}</th>
++              {Array.from({ length: 12 }, (_, m) => {
++                const v = by.get(`${year}-${String(m + 1).padStart(2, "0")}`);
++                const depth = v ? 0.16 + Math.min(1, Math.abs(v) / 15) * 0.5 : 0;
++                return <td key={m} style={v === undefined ? undefined : { background: v ? `rgba(${v > 0 ? "26,163,154" : "229,103,79"},${depth})` : "#1b2029" }}>{v === undefined ? "" : signed(v)}</td>;
++              })}
++            </tr>
++          ))}
++        </tbody>
++      </table>
++    </section>
++  );
++}
++
++function When({ result }: { result: Result }) {
++  const [view, setView] = useState<"sessions" | "weekdays">("sessions");
++  const rows = result[view], top = Math.max(...rows.map((r) => Math.abs(r.pnl)), 0.01);
++  return (
++    <section className="tb-card">
++      <header>
++        <h2>什么时候有效</h2>
++        <div className="tb-toggle">
++          <button aria-pressed={view === "sessions"} onClick={() => setView("sessions")}>时段</button>
++          <button aria-pressed={view === "weekdays"} onClick={() => setView("weekdays")}>星期</button>
++        </div>
++      </header>
++      <div className="tb-bars">
++        {rows.map((r) => (
++          <div key={r.label}>
++            <span>{r.label}</span>
++            <div><i className={r.pnl < 0 ? "is-loss" : ""} style={{ width: `${(Math.abs(r.pnl) / top) * 50}%` }} /></div>
++            <b>{r.trades ? signed(r.pnl, 0) : "—"}</b>
++            <small>{r.trades ? `${r.trades} 笔，胜 ${Math.round((r.wins / r.trades) * 100)}%` : "没有交易"}</small>
++          </div>
++        ))}
++      </div>
++      <p>按开仓时间（UTC）统计，单位 USDT。{result.trades < 100 && `只有 ${result.trades} 笔交易，这里的差别很可能是巧合。`}</p>
++    </section>
++  );
++}
++
++function Strategies({ strategies }: { strategies: Strategy[] }) {
++  const [picked, pick] = useState<number | null>(null);
++  const s = strategies.find((item) => item.id === picked) ?? strategies.find((item) => item.result) ?? strategies[0];
++  if (!s) return <p className="tb-empty">没有正在运行的模拟盘策略。</p>;
++  const r = s.result;
++  return (
++    <div className="tb-strategies">
++      <nav className="tb-card tb-list" aria-label="策略">
++        <header><h2>模拟盘策略</h2><span>回测夏普</span></header>
++        {strategies.map((item) => {
++          const values = item.result?.curve.map(([, v]) => v) ?? [], low = Math.min(...values), span = Math.max(...values) - low || 1;
++          return (
++            <button key={item.id} aria-current={item.id === s.id} onClick={() => pick(item.id)}>
++              <span>{item.name.replace(" (paper)", "")}<small>{item.timeframe}，{item.market === "spot" ? "现货" : "合约"}</small></span>
++              <svg viewBox="0 0 60 22" aria-hidden="true"><polyline points={values.map((v, i) => `${((i / Math.max(1, values.length - 1)) * 60).toFixed(1)},${(20 - ((v - low) / span) * 18).toFixed(1)}`).join(" ")} /></svg>
++              <b>{item.result?.sharpe == null ? "—" : num(item.result.sharpe, 2)}</b>
++            </button>
++          );
++        })}
++      </nav>
++      <div className="tb-detail">
++        <section className="tb-card">
++          <header>
++            <h2 className="tb-title">{s.name.replace(" (paper)", "")}</h2>
++            <span>模拟盘 {s.paper.since} 开始，成交 {s.paper.fills} 笔，盈亏 <b className={tone(s.paper.pnl)}>{signed(s.paper.pnl, 2)}</b> USDT</span>
++          </header>
++          {s.error && <p className="tb-down">今天的回测没有完成：{s.error}</p>}
++          {!r && !s.error && <p>正在回测，几分钟后出现。</p>}
++          {r && (
++            <dl className="tb-stats">
++              <div><dt>回测收益</dt><dd className={tone(r.return)}>{pct(r.return)}</dd><small>持有 BTC {pct(r.hold_return)}</small></div>
++              <div><dt>最大回撤</dt><dd>{num(r.drawdown, 1)}%</dd><small>从高点到低点</small></div>
++              <div><dt>胜率</dt><dd>{num(r.win_rate, 1)}%</dd><small>{r.trades} 笔已平仓</small></div>
++              <div><dt>盈亏比</dt><dd>{r.payoff == null ? "—" : num(r.payoff, 2)}</dd><small>平均盈利除以平均亏损</small></div>
++              <div><dt>夏普</dt><dd>{r.sharpe == null ? "—" : num(r.sharpe, 2)}</dd><small>年化</small></div>
++            </dl>
++          )}
++          {r && <p>平台引擎回测，{r.curve[0][0]} 到 {r.curve[r.curve.length - 1][0]}，每边成本 0.15%{s.market === "swap" ? "，不含资金费率" : ""}。过去的结果不代表以后。</p>}
++        </section>
++        {r && <>
++          <Equity result={r} />
++          <div className="tb-pair"><Months months={r.months} /><When result={r} /></div>
++          <section className="tb-card">
++            <header><h2>最近的回测交易</h2><span>最新 {r.last_trades.length} 笔</span></header>
++            <table className="tb-trades">
++              <thead><tr><th scope="col">开仓 UTC</th><th scope="col">平仓 UTC</th><th scope="col">方向</th><th scope="col">开仓价</th><th scope="col">平仓价</th><th scope="col">盈亏 USDT</th><th scope="col">离场原因</th></tr></thead>
++              <tbody>
++                {r.last_trades.map((t) => (
++                  <tr key={t.entry + t.exit}>
++                    <td>{t.entry.slice(0, 16).replace("T", " ")}</td><td>{t.exit.slice(0, 16).replace("T", " ")}</td><td>{t.side === "short" ? "做空" : "做多"}</td>
++                    <td>{num(t.entry_price, 1)}</td><td>{num(t.exit_price, 1)}</td><td className={tone(t.pnl)}>{signed(t.pnl, 2)}</td><td>{REASONS[t.reason] ?? t.reason}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </section>
++        </>}
++      </div>
++    </div>
++  );
++}
++
++// ---------------------------------------------------------------------------
++
++export default function TradeBrain() {
++  const [data, setData] = useState<Trade | null>(null);
++  const [offline, setOffline] = useState(false);
++  const [view, setView] = useState<"home" | "strategies">("home");
++  const [report, setReport] = useState<{ path: string; content: string } | null>(null);
++  useEffect(() => {
++    const load = () => fetch("/api/trade").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { setData(d); setOffline(false); }, () => setOffline(true));
++    void load();
++    const timer = setInterval(load, 10_000);
++    const escape = (event: KeyboardEvent) => event.key === "Escape" && setReport(null);
++    addEventListener("keydown", escape);
++    return () => { clearInterval(timer); removeEventListener("keydown", escape); };
++  }, []);
++  const read: Read = (path, content) => setReport({ path, content });
++
++  const { lab = null, desk = null, strategies = [] } = data ?? {};
++  const now = Date.now() / 1000;
++  const testing = !!lab && (lab.status === "testing" || lab.status === "proposing") && now - lab.updated < 1200;
++  const debating = desk?.status === "running" && now - desk.updated < 600;
++  const metric = (name: string) => data?.metrics.find((m) => m.metric === name);
++  const price = metric("btc_price"), pnl = metric("paper_pnl");
++  const live = offline ? "连接不上 Jarvis 服务" : !data ? "正在读取…"
++    : testing ? (lab!.status === "testing" ? `实验室正在测试 ${lab!.now}` : "Claude 正在想新策略")
++    : debating ? "多 Agent 正在讨论" : `${strategies.length} 个策略在模拟盘运行`;
++
++  return (
++    <main className="tb">
++      <header className="tb-top">
++        <a href="/" className="tb-brand"><b>Jarvis</b><span>交易大脑</span></a>
++        <div className={`tb-live ${offline ? "is-off" : ""}`} role="status"><i />{live}</div>
++        <div className="tb-price">{price && <>BTC <b>{num(price.value)}</b></>}</div>
++      </header>
++      <nav className="tb-rail" aria-label="页面">
++        <button aria-current={view === "home"} onClick={() => setView("home")}>
++          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z" /></svg>首页</button>
++        <button aria-current={view === "strategies"} onClick={() => setView("strategies")}>
++          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l5-5 3 3 6-7" /></svg>策略</button>
++        <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-6v3a4 4 0 0 0 8 0V8M12 17v3m-4 0h8" /></svg>语音</a>
++      </nav>
++      <div className="tb-page">
++        {view === "strategies" ? data && <Strategies strategies={strategies} /> : (
++          <>
++            {lab && (
++              <div className="tb-hero">
++                <div className="tb-main">
++                  <div className="tb-count">
++                    <b>{num(lab.funnel.tested)}</b>
++                    <span>个策略想法已回测</span>
++                    {pnl && <small>模拟盘合计 <b className={tone(pnl.value)}>{signed(pnl.value, 2)}</b> USDT</small>}
++                  </div>
++                  <Brain lab={lab} busy={testing || debating} />
++                </div>
++                <Waiting lab={lab} onRead={read} />
++              </div>
++            )}
++            {data && !lab && <p className="tb-empty">策略实验室还没有数据。请确认 agents-worker 已启动。</p>}
++            {lab && <Funnel lab={lab} />}
++            {desk && <Desk desk={desk} running={debating} onRead={read} />}
++          </>
++        )}
++      </div>
++      {report && <ReportOverlay report={report} onClose={() => setReport(null)} />}
++    </main>
++  );
++}
+diff --git a/jarvis-v2/lib/labDecision.ts b/jarvis-v2/lib/labDecision.ts
+new file mode 100644
+index 0000000..a2f42ef
+--- /dev/null
++++ b/jarvis-v2/lib/labDecision.ts
+@@ -0,0 +1,13 @@
++import { useState } from "react";
++
++/** Sends a person's decision on a strategy idea; `sent` holds the reply per idea. */
++export function useLabDecision(text: { sending: string; approved: string; rejected: string; failed: string }) {
++  const [sent, setSent] = useState<Record<number, { ok: boolean; text: string }>>({});
++  const decide = async (id: number, decision: "approve" | "reject") => {
++    setSent((cur) => ({ ...cur, [id]: { ok: true, text: text.sending } }));
++    const ok = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) })
++      .then((r) => r.ok, () => false);
++    setSent((cur) => ({ ...cur, [id]: { ok, text: ok ? (decision === "approve" ? text.approved : text.rejected) : text.failed } }));
++  };
++  return { sent, decide };
++}
 diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
-index 45a8dea..0813e63 100644
+index 45a8dea..e66351d 100644
 --- a/jarvis-v2/lib/vault.ts
 +++ b/jarvis-v2/lib/vault.ts
-@@ -83,7 +83,35 @@ export interface DailyNote {
+@@ -83,7 +83,37 @@ export interface DailyNote {
    focus: string;
  }
  
@@ -297,6 +945,8 @@ index 45a8dea..0813e63 100644
 +  alive: number;
 +  updated: number;
 +  funnel: { ideas: number; tested: number; screened: number; passed: number; paper: number };
++  failed: number;
++  sources: { own: number; arxiv: number; github: number };
 +  waiting: { id: number; name: string; stage: string; reason: string; sharpe: number; return: number; hold: number; drawdown: number; report: string }[];
 +  latest: { id: number; name: string; verdict: string }[];
 +  report: string;
@@ -308,7 +958,7 @@ index 45a8dea..0813e63 100644
    generated_at: string;
    vault_root: string;
    metrics: Metric[];
-@@ -184,6 +212,49 @@ export function readRunnerStatus(): RunnerStatus | null {
+@@ -184,6 +214,51 @@ export function readRunnerStatus(): RunnerStatus | null {
    };
  }
  
@@ -346,6 +996,8 @@ index 45a8dea..0813e63 100644
 +    alive: n(j.alive),
 +    updated: n(j.updated),
 +    funnel: { ideas: n(j.funnel.ideas), tested: n(j.funnel.tested), screened: n(j.funnel.screened), passed: n(j.funnel.passed), paper: n(j.funnel.paper) },
++    failed: n(j.failed),
++    sources: { own: n(j.sources?.own), arxiv: n(j.sources?.arxiv), github: n(j.sources?.github) },
 +    waiting: j.waiting.map((w: any) => ({
 +      id: n(w?.id), name: s(w?.name), stage: s(w?.stage), reason: s(w?.reason), sharpe: n(w?.sharpe),
 +      return: n(w?.return), hold: n(w?.hold), drawdown: n(w?.drawdown), report: s(w?.report),
@@ -358,7 +1010,7 @@ index 45a8dea..0813e63 100644
  // --- latest-video.json --------------------------------------------------------
  export function readLatestVideo(): LatestVideo | null {
    const j = safeJson<Record<string, unknown>>(
-@@ -696,6 +767,8 @@ export function readVaultState(includeRuntime=true): VaultState {
+@@ -696,6 +771,8 @@ export function readVaultState(includeRuntime=true): VaultState {
      generated_at: new Date().toISOString(),
      vault_root: VAULT_ROOT,
      metrics: readMetrics(),

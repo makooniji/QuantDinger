@@ -69,7 +69,7 @@ case "${1:-}" in
     VAULT="$vault"
     add_buttons
     start_feeder
-    echo "HUD: http://127.0.0.1:3217"
+    echo "HUD: http://127.0.0.1:3217  Trade page: http://127.0.0.1:3217/trade"
     ;;
   voice)
     need_install
@@ -92,7 +92,7 @@ JS
     need_install
     aos start
     start_feeder
-    echo "HUD: http://127.0.0.1:3217"
+    echo "HUD: http://127.0.0.1:3217  Trade page: http://127.0.0.1:3217/trade"
     ;;
   stop)
     need_install
@@ -114,6 +114,8 @@ JS
       if [ $((turn % 20)) -eq 0 ]; then
         "$here/metrics.py" "$VAULT" || echo "$(date) reading failed; retrying in 5 minutes"
         "$here/agents.py" "$VAULT" || echo "$(date) agent desk not read; retrying in 15 seconds"
+        # In the background: the daily backtests take minutes, and a second copy exits at once.
+        "$here/strategies.py" "$VAULT" &
       else
         "$here/agents.py" "$VAULT" 2>/dev/null || true
       fi

@@ -29,6 +29,8 @@ select json_build_object(
   'counts', (select coalesce(json_object_agg(stage, n), '{{}}') from (select stage, count(*) n from qd_strategy_lab_ideas where user_id = {USER_ID} group by 1) c),
   'ideas', (select coalesce(json_agg(i order by id), '[]') from qd_strategy_lab_ideas i where user_id = {USER_ID} and (stage in ('waiting', 'launch_failed')
             or batch_id in (select id from qd_strategy_lab_batches where user_id = {USER_ID} order by id desc limit 3))),
+  'sources', (select coalesce(json_object_agg(kind, n), '{{}}') from (select case when idea->>'source' ilike 'arxiv%' then 'arxiv'
+            when idea->>'source' ilike 'github%' then 'github' else 'own' end kind, count(*) n from qd_strategy_lab_ideas where user_id = {USER_ID} group by 1) k),
   'tested', (select count(eras) from qd_strategy_lab_ideas where user_id = {USER_ID}))
 """
 
@@ -80,7 +82,7 @@ def lab_view(data):
     waiting = [row for row in data["ideas"] if row["stage"] in ("waiting", "launch_failed") and row["final"]][-5:]
     return {"status": "testing" if testing else {"proposing": "proposing", "error": "error"}.get(last.get("status"), "idle"),
             "now": testing["idea"]["name"] if testing else "", "alive": data["account"]["worker_seen_at"], "updated": data["account"]["worker_seen_at"],
-            "funnel": funnel(data),
+            "funnel": funnel(data), "sources": data["sources"], "failed": sum(data["counts"].get(stage, 0) for stage in ("broken", "tested", "final_failed")),
             "waiting": [{"id": r["id"], "name": r["idea"]["name"], "stage": r["stage"], "reason": r["reason"] or "", "sharpe": r["final"]["sharpe"],
                          "return": r["final"]["return"], "hold": r["final"]["hold_return"], "drawdown": r["final"]["drawdown"], "report": describe(r)} for r in waiting],
             "latest": [{"id": r["id"], "name": r["idea"]["name"], "verdict": VERDICTS[r["stage"]]} for r in latest],
@@ -147,11 +149,11 @@ def self_test():
     data = {"account": {"cash": 500.0, "btc": 5.0, "halted": False, "worker_seen_at": 7}, "mark": {"ts": 1, "price": 100.0, "equity": 1000.0},
             "rounds": [{"status": "running", "said": {"technical": said["technical"]}, "active": ["news"]},
                        {"status": "done", "said": said, "active": [], "finished_at": 1797508800, "rating": "Buy", "price": 100.0, "side": None, "weight": 0.5, "risk_cap": 0.5}],
-            "batches": [{"id": 9, "status": "done", "started_at": 1797508800}], "ideas": [row], "counts": {"waiting": 1, "tested": 2, "new": 1}, "tested": 3}
+            "batches": [{"id": 9, "status": "done", "started_at": 1797508800}], "ideas": [row], "counts": {"waiting": 1, "tested": 2, "new": 1}, "tested": 3, "sources": {"own": 4}}
     view = desk_view(data)
     assert view["weight"] == 0.5 and [a["state"] for a in view["agents"]][:3] == ["done", "thinking", "waiting"]
     lab = lab_view(data)
-    assert lab["status"] == "idle" and lab["waiting"][0]["sharpe"] == 1.2 and lab["funnel"] == {"ideas": 4, "tested": 3, "screened": 1, "passed": 1, "paper": 0}
+    assert lab["status"] == "idle" and lab["waiting"][0]["sharpe"] == 1.2 and lab["failed"] == 2 and lab["funnel"] == {"ideas": 4, "tested": 3, "screened": 1, "passed": 1, "paper": 0}
     written = notes(data)
     assert len(written) == 2 and all("\n# " in text for text in written.values())
     print("agents.py self-test OK")
