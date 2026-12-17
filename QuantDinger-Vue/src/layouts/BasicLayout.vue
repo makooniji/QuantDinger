@@ -431,6 +431,7 @@ export default {
         '/strategy-ide',
         '/backtest-center',
         '/strategy-center',
+        '/multi-agent',
         '/broker-accounts',
         '/billing',
         '/profile',
@@ -454,7 +455,7 @@ export default {
       const groups = [
         { key: 'overview', paths: ['/portfolio', '/ai-asset-analysis'] },
         { key: 'strategyLab', title: 'menu.group.strategyLab', paths: ['/indicator-community', '/indicator-ide', '/strategy-ide', '/backtest-center'] },
-        { key: 'autoTrading', title: 'menu.group.autoTrading', paths: ['/strategy-center', '/broker-accounts'] },
+        { key: 'autoTrading', title: 'menu.group.autoTrading', paths: ['/strategy-center', '/multi-agent', '/broker-accounts'] },
         { key: 'account', title: 'menu.group.account', paths: ['/billing', '/profile'] },
         { key: 'admin', title: 'menu.group.admin', paths: ['/user-manage', '/agent-tokens', '/ai-skills', '/settings'] }
       ].map(group => ({ ...group, title: group.title && this.$t(group.title), menus: [] }))

@@ -14,6 +14,7 @@ The production deployment uses one backend image with independent process roles.
 | Scheduler | `python -m app.commands.scheduler` | Portfolio monitoring, deployment schedules, payment scans, signal alerts |
 | Celery Worker | `celery -A app.celery_app:celery_app worker -Q ai,maintenance` | AI, reports, and maintenance jobs |
 | Backtest Worker | `celery -A app.celery_app:celery_app worker -Q backtest` | Backtests, factor research, and finite experiment jobs; each child exits after one task |
+| Agents Worker (optional) | `celery -A app.celery_app:celery_app worker -Q agents` | Paper-only agent desk and strategy lab; the only image with the Claude CLI |
 | Celery Beat | `celery -A app.celery_app:celery_app beat` | Periodic maintenance dispatch |
 
 ## Ownership rules
@@ -64,7 +65,9 @@ Celery owns finite jobs that can be serialized, retried, and observed independen
 - market catalog synchronization;
 - bounded order-level venue P&L backfills (`quantdinger.tasks.reconcile_reported_pnl`,
   `maintenance` queue; no order placement or strategy state mutations);
-- runtime metadata cleanup.
+- runtime metadata cleanup;
+- ticks of the optional paper-only agent desk and strategy lab (`agents` queue). PostgreSQL holds their state, an
+  advisory lock keeps ticks from overlapping, and neither can submit an exchange order.
 
 Celery must not own long-lived strategy loops, exchange polling, broker sessions, or grid runtime state. Those remain in the trading process because they require renewable ownership, reconciliation, and controlled shutdown.
 

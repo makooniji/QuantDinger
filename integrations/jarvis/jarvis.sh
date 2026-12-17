@@ -64,7 +64,7 @@ case "${1:-}" in
     fi
     apply_patches
     # Without --voice, setup keeps whatever was chosen before (off on a new install).
-    aos setup --vault "$vault" --provider claude --autostart no
+    aos setup --vault "$vault" --provider claude --autostart no --rebuild
     printf 'VAULT=%q\nAOS_DIR=%q\n' "$vault" "$AOS_DIR" > "$config"
     VAULT="$vault"
     add_buttons
@@ -108,9 +108,17 @@ JS
     ;;
   feed) # internal: started by install/start
     need_install
+    turn=0
     while true; do
-      "$here/metrics.py" "$VAULT" || echo "$(date) reading failed; retrying in 5 minutes"
-      sleep 300
+      # The agents' debate changes by the minute; the metrics history needs one point every 5 minutes.
+      if [ $((turn % 20)) -eq 0 ]; then
+        "$here/metrics.py" "$VAULT" || echo "$(date) reading failed; retrying in 5 minutes"
+        "$here/agents.py" "$VAULT" || echo "$(date) agent desk not read; retrying in 15 seconds"
+      else
+        "$here/agents.py" "$VAULT" 2>/dev/null || true
+      fi
+      turn=$((turn + 1))
+      sleep 15
     done
     ;;
   *) sed -n '2,3p' "$0"; exit 1 ;;

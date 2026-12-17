@@ -55,6 +55,7 @@ celery_app.conf.update(
         "app.tasks.maintenance",
         "app.tasks.fundamental_sync",
         "app.tasks.reported_pnl",
+        "app.tasks.multi_agent",
     ),
     task_routes={
         "quantdinger.tasks.copilot_advance": {"queue": "ai"},
@@ -71,6 +72,8 @@ celery_app.conf.update(
         "quantdinger.tasks.worker_heartbeat": {"queue": "maintenance"},
         "quantdinger.tasks.cleanup_runtime_metadata": {"queue": "maintenance"},
         "quantdinger.tasks.reconcile_reported_pnl": {"queue": "maintenance"},
+        "quantdinger.tasks.agent_desk_tick": {"queue": "agents"},
+        "quantdinger.tasks.agent_lab_tick": {"queue": "agents"},
     },
     beat_schedule={
         "copilot-recovery": {"task": "quantdinger.tasks.copilot_recover", "schedule": 30.0},
@@ -102,5 +105,13 @@ celery_app.conf.update(
         },
     },
 )
+
+# Only the optional agents worker consumes this queue, so nothing is sent without it.
+# Ticks expire before the next one, so they never pile up behind a long job.
+if os.getenv("MULTI_AGENT_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}:
+    celery_app.conf.beat_schedule.update({
+        "agent-desk": {"task": "quantdinger.tasks.agent_desk_tick", "schedule": 300.0, "options": {"expires": 290}},
+        "agent-lab": {"task": "quantdinger.tasks.agent_lab_tick", "schedule": 60.0, "options": {"expires": 55}},
+    })
 
 __all__ = ["celery_app"]

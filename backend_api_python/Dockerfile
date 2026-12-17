@@ -78,6 +78,24 @@ RUN set -eux; \
     apt-get upgrade -y --no-install-recommends; \
     rm -rf /var/lib/apt/lists/*
 
+# Only the optional agents worker image carries the Claude CLI (pinned and checksum-verified).
+ARG CLAUDE_CLI=""
+RUN set -eux; \
+    if [ -n "$CLAUDE_CLI" ]; then \
+      VERSION=2.1.345; \
+      case "$(dpkg --print-architecture)" in \
+        arm64) ARCH=arm64; SHA=e6685d4edc1ea4371505f7f1991eb8f679e150d71a408853984ff2c36313c0fa1724c3fad8593982a3dd79ea352e5a5019d6742f5d6a8263ef2ad5d048aad7e6 ;; \
+        amd64) ARCH=x64; SHA=1dc7c95eff44ee9ab573ebd3e7f81e4e4113afcccefaa73106e4716c9cb8a9df85a28fae34f3ecf8a528ca7df5b9bcbdc5626ef7e63c32b110383fc07e7cde06 ;; \
+        *) echo "The Claude CLI has no build for this architecture" >&2; exit 1 ;; \
+      esac; \
+      curl -fsSL --retry 3 -o /tmp/claude.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-$ARCH/-/claude-code-linux-$ARCH-$VERSION.tgz"; \
+      echo "$SHA  /tmp/claude.tgz" | sha512sum -c -; \
+      tar -xzf /tmp/claude.tgz -C /usr/local/bin --strip-components=1 package/claude; \
+      chown root:root /usr/local/bin/claude; \
+      chmod 755 /usr/local/bin/claude; \
+      rm /tmp/claude.tgz; \
+    fi
+
 COPY . .
 
 RUN groupadd --gid 10001 quantdinger \

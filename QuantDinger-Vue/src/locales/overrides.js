@@ -81,6 +81,7 @@ import legacyFeatureCompletionMessages from './legacy-feature-completion.json'
 import uiCompletionMessages from './lang/ui-completion'
 import uiFeedbackMessages from './lang/ui-feedback'
 import backtestReplayMessages from './lang/backtest-replay'
+import multiAgentMessages from './lang/multi-agent'
 
 function composeOverrides (lang) {
   return {
@@ -167,7 +168,8 @@ function composeOverrides (lang) {
     ...(uiCompletionMessages[lang] || {}),
     ...(uiFeedbackMessages[lang] || {}),
     ...(creditTopupMessages[lang] || {}),
-    ...(adminLedgerMessages[lang] || {})
+    ...(adminLedgerMessages[lang] || {}),
+    ...(multiAgentMessages[lang] || {})
   }
 }
 

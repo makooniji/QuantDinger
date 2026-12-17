@@ -62,6 +62,13 @@ export const asyncRouterMap = [
         hidden: true,
         meta: { title: 'menu.dashboard.universeManager', keepAlive: true, icon: 'database', permission: ['dashboard'] }
       },
+      // Paper-only agent desk and strategy lab.
+      {
+        path: '/multi-agent',
+        name: 'MultiAgent',
+        component: () => import('@/views/multi-agent'),
+        meta: { title: 'menu.dashboard.multiAgent', keepAlive: false, icon: 'team', permission: ['dashboard'] }
+      },
       // Broker accounts.
       {
         path: '/broker-accounts',

@@ -1,5 +1,35 @@
+diff --git a/jarvis-v2/app/api/lab/route.ts b/jarvis-v2/app/api/lab/route.ts
+new file mode 100644
+index 0000000..9f10e6a
+--- /dev/null
++++ b/jarvis-v2/app/api/lab/route.ts
+@@ -0,0 +1,24 @@
++import fs from "node:fs";
++import path from "node:path";
++import { serverBridge as bridge } from "@/lib/bridge-server";
++import { sameOrigin } from "@/lib/preview";
++
++export const dynamic = "force-dynamic";
++
++// Leaves the person's decision for QuantDinger's strategy lab (app/services/multi_agent/lab.py), which checks it again.
++export async function POST(request: Request) {
++  if (!sameOrigin(request)) return Response.json({ error: "Origin not allowed" }, { status: 403 });
++  try {
++    const { id, decision } = await request.json();
++    if (!Number.isInteger(id) || id < 1 || !["approve", "reject"].includes(decision)) {
++      return Response.json({ error: "Invalid decision" }, { status: 400 });
++    }
++    const { vault } = await bridge("/status");
++    const file = path.join(vault, "system", "metrics", `strategy-lab-decision-${id}.json`);
++    fs.writeFileSync(`${file}.tmp`, JSON.stringify({ id, decision }));
++    fs.renameSync(`${file}.tmp`, file);
++    return Response.json({ ok: true });
++  } catch {
++    return Response.json({ error: "The decision could not be saved" }, { status: 503 });
++  }
++}
 diff --git a/jarvis-v2/app/hud-refinements.css b/jarvis-v2/app/hud-refinements.css
-index d2d11a7..ca88685 100644
+index d2d11a7..1bab9a4 100644
 --- a/jarvis-v2/app/hud-refinements.css
 +++ b/jarvis-v2/app/hud-refinements.css
 @@ -1,4 +1,5 @@
@@ -8,10 +38,54 @@ index d2d11a7..ca88685 100644
  .metric-youtube {--metric-accent:#ff8b7d;--spark-delay:-2s;}
  .metric-instagram {--metric-accent:#c2a0ff;--spark-delay:-5s;}
  .metric-video {--metric-accent:#7ed5ed;--spark-delay:-8s;}
+@@ -132,3 +133,34 @@
+ .live-call button:hover { background:#433550; }
+ .live-call button:disabled { opacity:.5; cursor:default; }
+ .live-staged p { margin:0 0 7px; }
++
++/* Multi-agent desk. Bull and bear keep their usual colours; names always say who is speaking. */
++.desk-account {font-size:10px;color:var(--ink-dim);padding:2px 0 6px;}
++.desk-row {display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;width:100%;padding:5px 0;border:0;background:none;text-align:left;font:11px/1.45 var(--font-mono),monospace;color:var(--ink-dim);cursor:pointer;}
++.desk-row:disabled {cursor:default;}
++.desk-row:not(:disabled):hover .desk-line,.desk-all:hover {color:var(--ink);}
++.desk-row:focus-visible,.desk-all:focus-visible {outline:1px solid var(--ember);outline-offset:2px;}
++.desk-name {color:var(--ember-hot);}
++.desk-bull .desk-name,.desk-bull_rebuttal .desk-name {color:#6fd6a3;}
++.desk-bear .desk-name,.desk-bear_rebuttal .desk-name {color:#ff8b7d;}
++.desk-manager .desk-line {color:var(--ink);}
++.desk-line {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
++.is-thinking .desk-line {animation:desk-think 1.6s ease-in-out infinite;}
++.desk-all {margin-top:6px;padding:0;border:0;background:none;font:10px var(--font-mono),monospace;color:var(--ink-dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
++@keyframes desk-think {50% {opacity:.35;}}
++@media(prefers-reduced-motion:reduce){.is-thinking .desk-line{animation:none;}}
++
++/* Strategy lab: the funnel and the decisions that need a person. */
++.lab-funnel>div {display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:8px;align-items:center;padding:3px 0;font-size:10px;color:var(--ink-dim);}
++.lab-funnel i {height:5px;border-radius:2px;background:var(--ember);transition:width .6s;}
++.lab-funnel b {grid-column:3;text-align:right;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;}
++.lab-waiting {margin:10px 0 4px;font-size:10px;color:var(--ink-dim);}
++.lab-card {display:grid;gap:6px;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:6px;font-size:10px;line-height:1.5;color:var(--ink-dim);}
++.lab-card button {font:11px var(--font-mono),monospace;color:var(--ink);cursor:pointer;}
++.lab-name {padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px;}
++.lab-actions {display:flex;flex-wrap:wrap;gap:8px;}
++.lab-actions button {padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:none;}
++.lab-actions button:first-child {background:var(--ink);color:var(--bg);}
++.lab-actions button:disabled {opacity:.4;cursor:default;}
++.lab-card button:focus-visible {outline:1px solid var(--ember);outline-offset:2px;}
++.lab-failed {font-size:10px;line-height:1.5;color:#ff8b7d;overflow-wrap:anywhere;}
 diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
-index 998ff4b..3e40d0f 100644
+index 998ff4b..5bf9b3c 100644
 --- a/jarvis-v2/components/HUD.tsx
 +++ b/jarvis-v2/components/HUD.tsx
+@@ -4,7 +4,7 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
+ import {SKILLS} from '../../obsidian-v2/shared/contract.mjs';
+ import { memo, useCallback, useEffect, useRef, useState } from "react";
+ import dynamic from "next/dynamic";
+-import type { VaultState, Metric } from "@/lib/vault";
++import type { VaultState, Metric, DeskState, LabState } from "@/lib/vault";
+ import { voice, voicePrefs } from "@/lib/voiceClient";
+ import {initialLive,type LiveSnapshot} from '../../obsidian-v2/shared/live-session';
+ import {liveLabel,liveToggleLabel} from '../../obsidian-v2/shared/live-controls';
 @@ -69,11 +69,11 @@ function findMetric(metrics: Metric[], source: string, metric: string): Metric |
  }
  
@@ -71,3 +145,225 @@ index 998ff4b..3e40d0f 100644
              </span>
              <div className="spark-row">
                <Sparkline animated points={m.history.map((h) => h.value)} />
+@@ -484,6 +492,95 @@ const Priorities = memo(function Priorities({
+   );
+ });
+ 
++// The multi-agent desk: one row per agent while they argue, click for what it said.
++const Desk = memo(function Desk({ desk, onRead }: { desk: DeskState; onRead: (title: string, content: string) => void }) {
++  // Every step updates the file, so a long silence means the desk was stopped mid-round.
++  const running = desk.status === "running" && Date.now() / 1000 - desk.updated < 600;
++  const tick = running
++    ? "DEBATING"
++    : desk.status === "done"
++      ? `${desk.rating.toUpperCase()} · ${fmtTime(new Date(desk.finished * 1000).toISOString())}`
++      : "INTERRUPTED";
++  const spoken = desk.agents.filter((a) => a.report);
++  return (
++    <section className="block boot-stagger" style={{ animationDelay: "0.18s" }}>
++      <SectionTitle title="Agent Desk" tick={tick} />
++      <div className="desk-account">
++        {fmtDigits(desk.equity, 2)} USDT · BTC {Math.round(desk.weight * 100)}% · paper{desk.halted ? " · HALTED" : ""}
++      </div>
++      {desk.agents.map((a) => (
++        <button
++          className={`desk-row desk-${a.role} ${running && a.state === "thinking" ? "is-thinking" : ""}`}
++          key={a.role}
++          disabled={!a.report}
++          title={a.headline}
++          onClick={() => onRead(a.title, a.report)}
++        >
++          <span className="desk-name">{a.title}</span>
++          <span className="desk-line">{a.headline || (running && a.state === "thinking" ? "thinking…" : "—")}</span>
++        </button>
++      ))}
++      {spoken.length > 0 && (
++        <button className="desk-all" onClick={() => onRead("Agent Desk", spoken.map((a) => `## ${a.title}\n\n${a.report}`).join("\n\n"))}>
++          Read the full debate
++        </button>
++      )}
++    </section>
++  );
++});
++
++const LAB_STEPS = [["ideas", "Ideas"], ["tested", "Tested"], ["screened", "Screened"], ["passed", "Passed"], ["paper", "Paper"]] as const;
++const signed = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}%`;
++
++// The strategy lab: how many ideas survive each test, and the ones that need a person's decision.
++const Lab = memo(function Lab({ lab, onRead }: { lab: LabState; onRead: (title: string, content: string) => void }) {
++  const [sent, setSent] = useState<Record<number, string>>({});
++  const now = Date.now() / 1000;
++  const busy = (lab.status === "proposing" || lab.status === "testing") && now - lab.updated < 1200;
++  const listening = now - lab.alive < 120 || busy;
++  const decide = async (id: number, decision: "approve" | "reject") => {
++    setSent((cur) => ({ ...cur, [id]: "sending…" }));
++    const ok = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) })
++      .then((r) => r.ok, () => false);
++    setSent((cur) => ({ ...cur, [id]: ok ? (decision === "approve" ? "starting paper…" : "rejected") : "could not save, try again" }));
++  };
++  return (
++    <section className="block boot-stagger" style={{ animationDelay: "0.34s" }}>
++      <SectionTitle title="Strategy Lab" tick={busy ? (lab.status === "testing" ? `TESTING · ${lab.now}` : "THINKING") : lab.status === "error" ? "LAST RUN FAILED" : "BTC · PAPER"} />
++      <div className="lab-funnel">
++        {LAB_STEPS.map(([key, label]) => (
++          <div key={key}>
++            <span>{label}</span>
++            <i style={{ width: `${lab.funnel.ideas ? Math.max(lab.funnel[key] ? 3 : 0, (lab.funnel[key] / lab.funnel.ideas) * 100) : 0}%` }} aria-hidden="true" />
++            <b>{lab.funnel[key]}</b>
++          </div>
++        ))}
++      </div>
++      <div className="lab-waiting">{lab.waiting.length ? "Waiting for you" : "Nothing waits for your decision"}</div>
++      {lab.waiting.map((w) => (
++        <div className="lab-card" key={w.id}>
++          <button className="lab-name" onClick={() => onRead(w.name, w.report)}>#{w.id} {w.name}</button>
++          <span>{signed(w.return)} vs hold {signed(w.hold)} · Sharpe {w.sharpe.toFixed(2)} · DD {w.drawdown.toFixed(0)}%</span>
++          {w.stage === "launch_failed" && <span className="lab-failed">Start failed: {w.reason}</span>}
++          {w.stage === "launching" || (sent[w.id] && !sent[w.id].startsWith("could not") && w.stage !== "launch_failed") ? (
++            <span role="status">{sent[w.id] ?? "starting paper…"}</span>
++          ) : (
++            <div className="lab-actions">
++              <button disabled={!listening} onClick={() => void decide(w.id, "approve")}>{w.stage === "launch_failed" ? "Try again" : "Start on paper"}</button>
++              <button disabled={!listening} onClick={() => void decide(w.id, "reject")}>Reject</button>
++              {sent[w.id]?.startsWith("could not") && <span role="status">{sent[w.id]}</span>}
++            </div>
++          )}
++        </div>
++      ))}
++      {lab.waiting.length > 0 && !listening && <div className="lab-failed">The lab is stopped. Run lab.py start to use these buttons.</div>}
++      {lab.latest.length > 0 && (
++        <button className="desk-all" onClick={() => onRead("Strategy Lab", lab.report)}>Read the last batch ({lab.latest.length})</button>
++      )}
++    </section>
++  );
++});
++
+ // recent deliverables — every run that produced a document, newest first.
+ // The reveal chip is one-shot; this is the persistent trail.
+ const Documents = memo(function Documents({
+@@ -848,6 +945,10 @@ export default function HUD() {
+     },
+     [pushLine]
+   );
++  const readAgent = useCallback((title: string, content: string) => {
++    reportRequest.current++;artifactPresenter.current?.close();
++    setReport({ path: title, content });
++  }, []);
+   useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.liveReport)?current.filter(card=>!card.liveReport):current)},[liveCall.state]);
+   useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.target.startsWith('live:'))?current.filter(card=>!card.target.startsWith('live:')):current)},[liveCall.state]);
+ 
+@@ -1156,6 +1257,7 @@ export default function HUD() {
+ 
+         <div className="hud-left">
+           {state && <Vitals state={state} hot={hotPanels.includes("vitals")} provider={provider} />}
++          {state?.desk && <Desk desk={state.desk} onRead={readAgent} />}
+           {state && (
+             <Priorities
+               state={state}
+@@ -1264,6 +1366,7 @@ export default function HUD() {
+             onQueued={onQueued}
+           />
+           <AudioIO mode={mode} voiceMode={voiceMode} call={liveCall} message={voiceMessage} provider={provider} tasks={work.tasks} target={work.target} selectionError={work.selectionError} onTarget={async id=>{setVoiceMessage('');await work.selectVoice(id);voice.syncLiveContext()}} onOpen={()=>work.setOpen(true)} />
++          {state?.lab && <Lab lab={state.lab} onRead={readAgent} />}
+           {state && <details className="dashboard-details"><summary>Schedule <span>{state.daily?.date||'Today'}</span></summary><Schedule state={state} hot={hotPanels.includes("schedule")} /></details>}
+           {state && <Wire state={state} onOpen={openReport} />}
+         </div>
+diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
+index 45a8dea..0813e63 100644
+--- a/jarvis-v2/lib/vault.ts
++++ b/jarvis-v2/lib/vault.ts
+@@ -83,7 +83,35 @@ export interface DailyNote {
+   focus: string;
+ }
+ 
++/** QuantDinger's multi-agent desk, written by integrations/jarvis/agents.py. */
++export interface DeskState {
++  status: string; // running | done | error
++  started: number;
++  finished: number;
++  updated: number;
++  rating: string;
++  price: number;
++  equity: number;
++  weight: number;
++  halted: boolean;
++  agents: { role: string; title: string; state: string; headline: string; report: string }[];
++}
++
++/** QuantDinger's strategy lab, written by app/services/multi_agent/lab.py. */
++export interface LabState {
++  status: string; // proposing | testing | idle | error
++  now: string;
++  alive: number;
++  updated: number;
++  funnel: { ideas: number; tested: number; screened: number; passed: number; paper: number };
++  waiting: { id: number; name: string; stage: string; reason: string; sharpe: number; return: number; hold: number; drawdown: number; report: string }[];
++  latest: { id: number; name: string; verdict: string }[];
++  report: string;
++}
++
+ export interface VaultState {
++  desk?: DeskState | null;
++  lab?: LabState | null;
+   generated_at: string;
+   vault_root: string;
+   metrics: Metric[];
+@@ -184,6 +212,49 @@ export function readRunnerStatus(): RunnerStatus | null {
+   };
+ }
+ 
++export function readDesk(): DeskState | null {
++  const j = safeJson<Record<string, unknown>>(path.join(VAULT_ROOT, "system", "metrics", "multi-agent.json"));
++  if (!j || !Array.isArray(j.agents)) return null;
++  return {
++    status: String(j.status ?? ""),
++    started: Number(j.started ?? 0),
++    finished: Number(j.finished ?? 0),
++    updated: Number(j.updated ?? 0),
++    rating: String(j.rating ?? ""),
++    price: Number(j.price ?? 0),
++    equity: Number(j.equity ?? 0),
++    weight: Number(j.weight ?? 0),
++    halted: j.halted === true,
++    agents: j.agents.map((a) => ({
++      role: String(a?.role ?? ""),
++      title: String(a?.title ?? ""),
++      state: String(a?.state ?? ""),
++      headline: String(a?.headline ?? ""),
++      report: String(a?.report ?? ""),
++    })),
++  };
++}
++
++export function readLab(): LabState | null {
++  const j = safeJson<Record<string, any>>(path.join(VAULT_ROOT, "system", "metrics", "strategy-lab.json"));
++  if (!j || !j.funnel || !Array.isArray(j.waiting) || !Array.isArray(j.latest)) return null;
++  const n = (value: unknown) => Number(value ?? 0) || 0;
++  const s = (value: unknown) => String(value ?? "");
++  return {
++    status: s(j.status),
++    now: s(j.now),
++    alive: n(j.alive),
++    updated: n(j.updated),
++    funnel: { ideas: n(j.funnel.ideas), tested: n(j.funnel.tested), screened: n(j.funnel.screened), passed: n(j.funnel.passed), paper: n(j.funnel.paper) },
++    waiting: j.waiting.map((w: any) => ({
++      id: n(w?.id), name: s(w?.name), stage: s(w?.stage), reason: s(w?.reason), sharpe: n(w?.sharpe),
++      return: n(w?.return), hold: n(w?.hold), drawdown: n(w?.drawdown), report: s(w?.report),
++    })),
++    latest: j.latest.map((i: any) => ({ id: n(i?.id), name: s(i?.name), verdict: s(i?.verdict) })),
++    report: s(j.report),
++  };
++}
++
+ // --- latest-video.json --------------------------------------------------------
+ export function readLatestVideo(): LatestVideo | null {
+   const j = safeJson<Record<string, unknown>>(
+@@ -696,6 +767,8 @@ export function readVaultState(includeRuntime=true): VaultState {
+     generated_at: new Date().toISOString(),
+     vault_root: VAULT_ROOT,
+     metrics: readMetrics(),
++    desk: readDesk(),
++    lab: readLab(),
+     runner: includeRuntime?readRunnerStatus():null as any,
+     latestVideo: readLatestVideo(),
+     daily: readDailyNote(),

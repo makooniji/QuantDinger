@@ -1,7 +1,8 @@
 # Jarvis HUD for QuantDinger
 
 Connects [Agentic OS V2](https://github.com/ctskool/agentic-os-starter-v2) (MIT, third-party) to a local
-QuantDinger stack and an existing Obsidian vault. Everything here only reads from QuantDinger.
+QuantDinger stack and an existing Obsidian vault. Everything here only reads from QuantDinger, except
+the strategy lab buttons, which can approve or reject an idea; approval only starts simulation.
 
 ```bash
 integrations/jarvis/jarvis.sh install "/absolute/path/to/vault"   # once; safe to repeat
@@ -16,7 +17,8 @@ Needs Node.js 22+, Docker with the QuantDinger stack running, and a signed-in `c
 | --- | --- |
 | `jarvis.sh` | Install, start and stop the HUD and the metrics feed. Start-at-login stays off. |
 | `metrics.py` | Every 5 minutes, writes BTC price, paper P&L, open BTC and running strategies to the vault's `system/metrics/metrics.csv`. Test: `metrics.py --self-test`. |
-| `hud-quantdinger.patch` | Shows those readings in the HUD's left panel instead of YouTube and Instagram counts. |
+| `agents.py` | Every 15 seconds, mirrors the [agent desk and strategy lab](../../backend_api_python/app/services/multi_agent/README.md) to the HUD, saves finished rounds and batches as notes, and passes on decisions made on the HUD. Test: `agents.py --self-test`. |
+| `hud-quantdinger.patch` | Shows those readings in the HUD's left panel instead of YouTube and Instagram counts, and adds the two agent panels. |
 | `speech-zh.patch` | Adds Mandarin to the voice service: Whisper listens, the macOS voice Tingting speaks. |
 | `qd_data.sh` | Read-only data snapshot used by the two skills below. |
 

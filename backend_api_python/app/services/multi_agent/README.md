@@ -1,0 +1,54 @@
+# Agent desk and strategy lab (paper only)
+
+Two optional jobs for one user's BTC/USDT research. The debate design is inspired by
+[TradingAgents](https://github.com/TauricResearch/TradingAgents); no code is taken from it.
+
+## Turn it on
+
+1. Run `claude setup-token` on a computer signed in to Claude. Usage counts toward that subscription.
+2. In the project-root `.env`, set `COMPOSE_PROFILES=agents`, `MULTI_AGENT_ENABLED=true` and
+   `CLAUDE_CODE_OAUTH_TOKEN=<the token>`. `MULTI_AGENT_USER_ID` picks the owning user (default 1).
+3. Run `docker compose up -d --build`. The page is **Agent Desk** in the web menu.
+
+Without a token, only the paper stop-loss and drawdown checks run. To turn it off, set `MULTI_AGENT_ENABLED=false`
+and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, because the published image has no Claude CLI.
+
+## How it runs
+
+| Task | Schedule | Work |
+| --- | --- | --- |
+| `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
+| `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00 |
+
+`agents-worker` consumes both from the `agents` queue. State is in the `qd_agent_desk_*` and `qd_strategy_lab_*` tables; a
+PostgreSQL advisory lock keeps ticks from overlapping, and an interrupted idea is tested again.
+
+To propose a batch now: `docker exec quantdinger-agents-worker python -m app.commands.multi_agent propose 6`.
+
+## Desk
+
+1. A technical analyst and a news and sentiment analyst report.
+2. A bull and a bear open without seeing each other, then rebut each other.
+3. A risk officer caps the position; the portfolio manager rates Buy, Overweight, Hold, Underweight or Sell, knowing how
+   its earlier ratings turned out.
+4. The code turns the rating into a trade on a 1,000 USDT paper account, with fees and slippage.
+
+Limits live in the code, not in prompts: long or flat, at most 50% in BTC, 5% stop-loss, no added exposure after losing 3%
+in a UTC day, and a permanent halt at 12% drawdown. The account is separate from strategies, and the desk has no order path.
+
+News is one 24-hour timeline merged from the RSS feeds in `FEEDS`, in the style of [Folo](https://github.com/RSSNext/Folo).
+A feed that fails is skipped and reported to the analyst. Agents get no tools and no platform secrets, because headlines
+are untrusted text. Model decisions cannot be backtested honestly, since the model may already know past prices; judge the
+desk on its forward record against holding BTC.
+
+## Strategy lab
+
+1. **Propose.** Claude reads recent arXiv and GitHub entries and its own past results, then writes one signal function per
+   idea. A fixed template owns the market, size, costs (0.1% fee, 0.05% slippage per side) and stop.
+2. **Judge.** An idea must make money in both 2021-2022 and 2023-2024, beat holding BTC for the risk taken, and survive its
+   parameters moving by 20%. Survivors get one look at the data since 2025. That bar rises with every idea that had a look,
+   because the best of many worthless ideas looks good by luck.
+3. **Improve.** The next batch sees past results, but never the numbers of the final test.
+
+Nothing starts by itself. Approving an idea starts it in simulated `signal` mode with 1,000 USDT; there is no way to start
+live trading from here. Most batches should produce nothing. Only the paper record after approval is a truly unseen test.

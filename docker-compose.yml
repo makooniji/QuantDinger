@@ -29,7 +29,7 @@
 x-backend-build: &backend-build
   context: ./backend_api_python
   dockerfile: Dockerfile
-  args:
+  args: &backend-build-args
     BASE_IMAGE: ${PYTHON_BASE_IMAGE:-docker.1ms.run/library/python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016}
     BUILD_REGION: ${BUILD_REGION:-global}
     APP_VERSION: ${APP_VERSION:-}
@@ -631,6 +631,51 @@ services:
       retries: 3
       start_period: 45s
 
+  # Optional paper-only agent desk and strategy lab. Enable it in .env with COMPOSE_PROFILES=agents,
+  # MULTI_AGENT_ENABLED=true and CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`).
+  agents-worker:
+    <<: *backend-runtime
+    profiles: ["agents"]
+    build:
+      <<: *backend-build
+      args:
+        <<: *backend-build-args
+        CLAUDE_CLI: "1"
+    image: ${AGENTS_LOCAL_IMAGE:-quantdinger-agents:local}
+    container_name: quantdinger-agents-worker
+    restart: unless-stopped
+    # Two processes: one for a long lab test, one for the desk's stop-loss check.
+    command: ["celery", "-A", "app.celery_app:celery_app", "worker", "--loglevel=INFO", "-Q", "agents", "--concurrency=2", "--max-tasks-per-child=20", "--max-memory-per-child=${CELERY_BACKTEST_MAX_MEMORY_KB:-1572864}"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redis-jobs:
+        condition: service_healthy
+      migration:
+        condition: service_completed_successfully
+    volumes:
+      - backend_logs:/app/logs
+      - backend_data:/app/data
+      - ./.env:/app/.env
+    environment:
+      <<: *worker-environment
+      QD_PROCESS_ROLE: celery
+      DB_APPLICATION_NAME: quantdinger-agents-worker
+      MULTI_AGENT_USER_ID: ${MULTI_AGENT_USER_ID:-1}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      BACKTEST_KLINE_CACHE_MAX_BYTES: ${BACKTEST_KLINE_CACHE_MAX_BYTES:-134217728}
+      STRATEGY_SHARED_FRAME_CACHE_MAX_BYTES: ${STRATEGY_SHARED_FRAME_CACHE_MAX_BYTES:-268435456}
+    networks:
+      - quantdinger-network
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+
   celery-beat:
     <<: *backend-runtime
     build: *backend-build
@@ -653,6 +698,7 @@ services:
       <<: *worker-environment
       QD_PROCESS_ROLE: celery
       DB_APPLICATION_NAME: quantdinger-celery-beat
+      MULTI_AGENT_ENABLED: ${MULTI_AGENT_ENABLED:-false}
     networks:
       - quantdinger-network
     healthcheck:

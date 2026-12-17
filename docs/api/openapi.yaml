@@ -10619,4 +10619,70 @@ paths:
       operationId: postApiQuickTradePositionProtection
       summary: Post Api Quick Trade Position Protection
       x-visibility: private
+  /api/multi-agent:
+    get:
+      responses:
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumanErrorEnvelope'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumanSuccessEnvelope'
+      summary: Read the caller's agent desk and strategy lab.
+      tags:
+      - Strategy
+      operationId: getApiMultiAgent
+      x-visibility: internal
+  /api/multi-agent/ideas/{idea_id}/decision:
+    post:
+      responses:
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumanErrorEnvelope'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HumanSuccessEnvelope'
+      summary: Post Api Multi Agent Ideas Idea Id Decision
+      tags:
+      - Strategy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - approve
+              properties:
+                approve:
+                  type: boolean
+      operationId: postApiMultiAgentIdeasIdeaIdDecision
+      description: Reject a tested idea, or start it in simulation. Live trading cannot
+        be started here.
+      parameters:
+      - name: idea_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      x-visibility: internal
+    parameters:
+    - in: path
+      name: idea_id
+      required: true
+      schema:
+        type: integer
+        minimum: 0
 openapi: 3.0.3
