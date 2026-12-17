@@ -1,0 +1,165 @@
+diff --git a/obsidian-v2/runner/speech.py b/obsidian-v2/runner/speech.py
+index 37e21bf..0c81641 100644
+--- a/obsidian-v2/runner/speech.py
++++ b/obsidian-v2/runner/speech.py
+@@ -9,6 +9,7 @@ import os
+ import re
+ import secrets
+ import struct
++import subprocess
+ import sys
+ import tempfile
+ import threading
+@@ -18,11 +19,32 @@ from speech_runtime import CaptureController, HotkeyListener, accepts_mode
+ 
+ 
+ ENGLISH = {'language': 'en', 'model': 'small.en', 'voice': 'bm_george', 'kokoro_lang': 'en-gb'}
+-SENTENCE_END = re.compile('(?<=[.!?…]) +')
++SENTENCE_END = re.compile('(?<=[.!?…]) +|(?<=[。！？；])')
+ # Voice names begin with the accent or language they were recorded in. A voice is only offered, and only
+ # accepted, for the language the service is running: an English voice reading Portuguese is not a choice.
+-VOICE_FAMILIES = {'en': 'ab', 'es': 'e', 'fr': 'f', 'it': 'i', 'pt': 'p'}
++VOICE_FAMILIES = {'en': 'ab', 'es': 'e', 'fr': 'f', 'it': 'i', 'pt': 'p', 'zh': 'z'}
+ VOICE_LANGUAGE = {'a': 'en-us', 'b': 'en-gb'}
++# Whisper mixes Simplified and Traditional characters unless the hint is itself in Simplified.
++SIMPLIFIED_HINT = '以下是普通话的句子，使用简体中文。'
++
++
++class MacChineseVoice:
++    """Kokoro's interface over the macOS Mandarin voice."""
++    def __init__(self):
++        self.create('好')  # fail at startup, where the caller falls back to English
++
++    def get_voices(self):
++        return ['zf_tingting']
++
++    def create(self, text, voice=None, speed=1.0, lang=None):
++        import soundfile as sf
++        rate = [] if speed == 1.0 else ['-r', str(round(180 * speed))]
++        with tempfile.TemporaryDirectory(prefix='aos-say-') as directory:
++            target = os.path.join(directory, 'speech.wav')
++            # Text goes through stdin so a leading dash is not an option; [[ ]] would be a speech command.
++            subprocess.run(['/usr/bin/say', '-v', 'Tingting', *rate, '-o', target, '--data-format=LEI16@24000', '-f', '-'],
++                input=text.replace('[[', ' ').replace(']]', ' ').encode('utf-8'), check=True, capture_output=True, timeout=60)
++            return sf.read(target, dtype='float32')
+ 
+ 
+ def speech_chunks(text):
+@@ -85,6 +107,8 @@ def load_engines(assets, model='small.en', language='en'):
+         whisper = usable(WhisperModel(name, device='cuda', compute_type='float16', local_files_only=True))
+     except Exception:
+         whisper = WhisperModel(name, device='cpu', compute_type='int8', local_files_only=True)
++    if language == 'zh':
++        return whisper, MacChineseVoice()
+     return whisper, Kokoro(os.path.join(assets, 'kokoro-v1.0.onnx'), os.path.join(assets, 'voices-v1.0.bin'))
+ 
+ 
+@@ -125,6 +149,7 @@ def create_app(assets, engines=None, capture_factory=CaptureController, hotkey_f
+     whisper, kokoro = engines
+     # Next to this installation's voice files: .runtime/voice-words.json.
+     vocabulary = vocabulary_reader(words_file or os.path.join(os.path.dirname(os.path.abspath(assets)), 'voice-words.json'))
++    hint = (lambda: (vocabulary() or '') + SIMPLIFIED_HINT) if speech['language'] == 'zh' else vocabulary
+     lock, clients = threading.Lock(), set()
+     loop = None
+ 
+@@ -143,7 +168,7 @@ def create_app(assets, engines=None, capture_factory=CaptureController, hotkey_f
+         import numpy as np
+         audio = np.frombuffer(pcm, dtype='<i2').astype(np.float32) / 32768.0
+         with lock:
+-            segments, _ = whisper.transcribe(audio, language=speech['language'], vad_filter=True, initial_prompt=vocabulary())
++            segments, _ = whisper.transcribe(audio, language=speech['language'], vad_filter=True, initial_prompt=hint())
+             return ' '.join(segment.text.strip() for segment in segments)
+ 
+     # On macOS, the selected Obsidian/HUD surface owns microphone capture
+@@ -261,7 +286,7 @@ def create_app(assets, engines=None, capture_factory=CaptureController, hotkey_f
+             return Response(status_code=400)
+         def transcribe():
+             with lock:
+-                segments, _ = whisper.transcribe(io.BytesIO(b''.join(chunks)), language=speech['language'], vad_filter=True, initial_prompt=vocabulary())
++                segments, _ = whisper.transcribe(io.BytesIO(b''.join(chunks)), language=speech['language'], vad_filter=True, initial_prompt=hint())
+                 return ' '.join(segment.text.strip() for segment in segments)
+         return {'text': await asyncio.to_thread(transcribe)}
+ 
+diff --git a/obsidian-v2/runner/spoken-answer.mjs b/obsidian-v2/runner/spoken-answer.mjs
+index 26deee1..d45ea75 100644
+--- a/obsidian-v2/runner/spoken-answer.mjs
++++ b/obsidian-v2/runner/spoken-answer.mjs
+@@ -4,7 +4,7 @@ import {createJiti} from 'jiti';
+ // Loaded once with this module. Measure the real number/Markdown formatter,
+ // which can expand a short written sentence beyond the spoken-text budget.
+ const {formatSpeech, isSpeechQualification, completionSpeech} = createJiti(import.meta.url)('../shared/speech-text.ts');
+-export const SPOKEN_REPLY_STYLE = 'Write the spoken reply as one to three natural conversational sentences. Answer the actual question with the available facts and preserve important uncertainty, missing information, and qualifications. Lead with the answer, use natural contractions and short sentences, and explain sequences with ordinary transitions. For follow-ups, continue the subject without repeating the question or introducing yourself again. Use a calm, direct tone; avoid canned praise, repeated acknowledgments, theatrical enthusiasm and unnecessary sign-offs. Give exact values when precision matters; do not round prices, identifiers, or requested exact figures. Use plain language, not headings, Markdown, tables, raw file paths, or a repeated request. Do not invent facts or imply unfinished work is complete.';
++export const SPOKEN_REPLY_STYLE = 'Reply in the language the user spoke. Write the spoken reply as one to three natural conversational sentences. Answer the actual question with the available facts and preserve important uncertainty, missing information, and qualifications. Lead with the answer, use natural contractions and short sentences, and explain sequences with ordinary transitions. For follow-ups, continue the subject without repeating the question or introducing yourself again. Use a calm, direct tone; avoid canned praise, repeated acknowledgments, theatrical enthusiasm and unnecessary sign-offs. Give exact values when precision matters; do not round prices, identifiers, or requested exact figures. Use plain language, not headings, Markdown, tables, raw file paths, or a repeated request. Do not invent facts or imply unfinished work is complete.';
+ export const WORKER_SPOKEN_STYLE = 'When your output format permits it, lead your final answer with a brief conversational answer or outcome that can be spoken aloud, including important uncertainty, partial completion, or anything still blocked. Put all material limitations and failures in that opening, even if they are also explained later. Use short sentences, natural contractions, and ordinary transitions for sequences. Give enough subject context to identify the result without repeating the dictated request. For follow-ups, continue naturally; skip canned praise, needless introductions and sign-offs. Put a blank line before the full written details, sources, or artifact links. Describe the actual result, not the original request or terminal mechanics. Exact-output requests and existing workflow deliverable formats take precedence: never add a preface to a required document, schema, code-only answer, or other exact format. Do not add hidden markers, separate metadata, or another tool or model call for speech.';
+ export {ARTIFACT_HANDOFF_INSTRUCTIONS,artifactHandoffInstructions} from './artifact-instructions.mjs';
+ 
+diff --git a/obsidian-v2/shared/speech-language.mjs b/obsidian-v2/shared/speech-language.mjs
+index c91bafc..1e3a103 100644
+--- a/obsidian-v2/shared/speech-language.mjs
++++ b/obsidian-v2/shared/speech-language.mjs
+@@ -22,6 +22,8 @@ export const SPEECH_LANGUAGES = Object.freeze({
+   fr: Object.freeze({name: 'French', whisper: 'small', voice: 'ff_siwis', kokoro: 'fr-fr', phrase: 'Bonjour, ceci est un test, un deux trois.', heard: ['bonjour', 'test']}),
+   it: Object.freeze({name: 'Italian', whisper: 'small', voice: 'if_sara', kokoro: 'it', phrase: 'Prova della voce, uno due tre.', heard: ['prova', 'voce']}),
+   pt: Object.freeze({name: 'Portuguese (Brazil)', whisper: 'small', voice: 'pf_dora', kokoro: 'pt-br', phrase: 'Teste de voz, um dois três.', heard: ['teste', 'voz']}),
++  // Spoken by the macOS voice Tingting (runner/speech.py), not Kokoro; "heard" accepts both scripts.
++  zh: Object.freeze({name: 'Chinese (Mandarin, macOS)', whisper: 'small', voice: 'zf_tingting', kokoro: 'cmn', phrase: '语音测试，一二三。', heard: ['语音', '測試', '测试', '語音']}),
+ });
+ export const SPEECH_LANGUAGE_CODES = Object.freeze(Object.keys(SPEECH_LANGUAGES));
+ 
+diff --git a/obsidian-v2/shared/spoken-text.ts b/obsidian-v2/shared/spoken-text.ts
+index 384aabe..54a2d11 100644
+--- a/obsidian-v2/shared/spoken-text.ts
++++ b/obsidian-v2/shared/spoken-text.ts
+@@ -97,6 +97,8 @@ function speechMarkup(text: string): string {
+ 
+ export function normalizeForSpeech(text: string): string {
+   let t = speechMarkup(text);
++  // Everything below spells numbers and dates in English words; a Chinese voice reads the figures itself.
++  if (/\p{Script=Han}/u.test(t)) return t.replace(/\*\*|__|`/g, '').replace(/^\s{0,3}#{1,6}\s+/gm, '').replace(/\s{2,}/g, ' ').trim();
+ 
+   // A colon is not necessarily a clock: distinguish explicitly identified
+   // media durations, ratios and clock times. Leave unlabeled 01:30 literal.
+diff --git a/obsidian-v2/tests/speech-language.test.mjs b/obsidian-v2/tests/speech-language.test.mjs
+index 3c467cd..b0c06a2 100644
+--- a/obsidian-v2/tests/speech-language.test.mjs
++++ b/obsidian-v2/tests/speech-language.test.mjs
+@@ -25,7 +25,7 @@ test('English is the language unless the vault names another one we support', ()
+ });
+ 
+ test('every language has a voice, a model and a check that survives speech-to-text', () => {
+-  assert.deepEqual(SPEECH_LANGUAGE_CODES, ['en', 'es', 'fr', 'it', 'pt']);
++  assert.deepEqual(SPEECH_LANGUAGE_CODES, ['en', 'es', 'fr', 'it', 'pt', 'zh']);
+   for (const [code, language] of Object.entries(SPEECH_LANGUAGES)) {
+     assert.equal(language.whisper, code === 'en' ? 'small.en' : 'small', 'only English may use the English-only model');
+     assert.match(language.voice, /^[a-z]{2}_[a-z]+$/);
+diff --git a/obsidian-v2/tests/speech-runtime.test.py b/obsidian-v2/tests/speech-runtime.test.py
+index 6b0f776..9f99287 100644
+--- a/obsidian-v2/tests/speech-runtime.test.py
++++ b/obsidian-v2/tests/speech-runtime.test.py
+@@ -228,6 +228,14 @@ class ServerTests(unittest.TestCase):
+             self.assertEqual(client.get('/speak', params={'text': 'Teste de voz'}).status_code, 200)
+             self.assertEqual(client.post('/stt', content=b'0' * 2000).json(), {'text': 'Teste de voz'})
+         self.assertEqual(calls, [('speak', 'pf_dora', 'pt-br'), ('hear', 'pt')])
++        # Chinese also asks speech-to-text for Simplified characters, and splits on Chinese punctuation.
++        calls.clear()
++        app, _, _ = self.app(engines=(Whisper(), Kokoro()), speech={'language': 'zh', 'model': 'small', 'voice': 'zf_tingting', 'kokoro_lang': 'cmn'})
++        with TestClient(app) as client:
++            self.assertEqual(client.post('/stt', content=b'0' * 2000).status_code, 200)
++        self.assertEqual(calls, [('hear', 'zh')])
++        self.assertEqual(speech_chunks('你好。价格是 1.5 美元！'), ['你好。', '价格是 1.5 美元！'])
++        calls.clear()
+         # No setting at all: English, exactly as before the setting existed.
+         calls.clear()
+         app, _, _ = self.app(engines=(Whisper(), Kokoro()))
+diff --git a/obsidian-v2/tests/spoken-normalization.test.mjs b/obsidian-v2/tests/spoken-normalization.test.mjs
+index 3620162..22f518b 100644
+--- a/obsidian-v2/tests/spoken-normalization.test.mjs
++++ b/obsidian-v2/tests/spoken-normalization.test.mjs
+@@ -84,3 +84,7 @@ test('normalizing twice in client and bridge is stable and does not modify the w
+   assert.equal(input, original);
+  }
+ });
++
++test('Chinese text keeps its figures for the Chinese voice and loses only markup', () => {
++ assert.equal(normalize('**比特币**现在 $84,000，涨了 1.5%。'), '比特币现在 $84,000，涨了 1.5%。');
++});

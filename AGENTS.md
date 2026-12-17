@@ -10,6 +10,7 @@ This is the canonical instruction file for coding agents working in this reposit
 - `docker-compose*.yml` and `scripts/`: deployment topology and lifecycle tooling.
 - `QuantDinger-Vue/` and `QuantDinger-Mobile/`: web and mobile clients, imported with `git subtree`. `docker-compose.yml` pulls their prebuilt images; `docker-compose.build.yml` builds them from source.
 - `QuantDinger-Desktop/`: Tauri (Rust) desktop shell that opens the local web client; build it with `scripts/build_desktop.sh`.
+- `integrations/jarvis/`: optional, read-only link to the third-party Agentic OS HUD and an Obsidian vault; see its [README](integrations/jarvis/README.md).
 
 ## Read by task
 

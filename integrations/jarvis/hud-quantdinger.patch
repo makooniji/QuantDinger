@@ -1,0 +1,73 @@
+diff --git a/jarvis-v2/app/hud-refinements.css b/jarvis-v2/app/hud-refinements.css
+index d2d11a7..ca88685 100644
+--- a/jarvis-v2/app/hud-refinements.css
++++ b/jarvis-v2/app/hud-refinements.css
+@@ -1,4 +1,5 @@
+ /* Silver remains the hero. Color identifies the three audience signals. */
++.metric-quantdinger {--metric-accent:#f7931a;--spark-delay:-2s;}
+ .metric-youtube {--metric-accent:#ff8b7d;--spark-delay:-2s;}
+ .metric-instagram {--metric-accent:#c2a0ff;--spark-delay:-5s;}
+ .metric-video {--metric-accent:#7ed5ed;--spark-delay:-8s;}
+diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
+index 998ff4b..3e40d0f 100644
+--- a/jarvis-v2/components/HUD.tsx
++++ b/jarvis-v2/components/HUD.tsx
+@@ -69,11 +69,11 @@ function findMetric(metrics: Metric[], source: string, metric: string): Metric |
+ }
+ 
+ // relative age of an ISO timestamp; stale = older than two missed 6h pulls
+-function fmtAge(ts: string | null): { label: string; stale: boolean } {
++function fmtAge(ts: string | null, staleMs = 13 * 3600 * 1000): { label: string; stale: boolean } {
+   if (!ts) return { label: "—", stale: true };
+   const ms = Date.now() - Date.parse(ts);
+   if (Number.isNaN(ms)) return { label: "—", stale: true };
+-  const stale = ms > 13 * 3600 * 1000;
++  const stale = ms > staleMs;
+   const m = Math.floor(ms / 60000);
+   if (m < 1) return { label: "now", stale };
+   if (m < 60) return { label: `${m}m`, stale };
+@@ -206,13 +206,21 @@ function runAnnouncement(skill: string, status: string, summary: string, label?:
+ // panels (memoized — only re-render when their slice of state changes)
+ // ---------------------------------------------------------------------------
+ 
+-const SOCIAL_DEFS: { source: string; metric: string; label: string }[] = [
+-  { source: "youtube", metric: "subscribers", label: "YT Subscribers" },
+-  { source: "instagram", metric: "followers", label: "Instagram" },
++const SOCIAL_DEFS: { source: string; metric: string; label: string; digits: number }[] = [
++  { source: "quantdinger", metric: "btc_price", label: "BTC / USDT", digits: 0 },
++  { source: "quantdinger", metric: "paper_pnl", label: "Paper P&L USDT", digits: 2 },
++  { source: "quantdinger", metric: "btc_position", label: "Open BTC", digits: 4 },
++  { source: "quantdinger", metric: "strategies_running", label: "Strategies", digits: 0 },
+ ];
++const fmtDigits = (n: number, digits: number) =>
++  n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
++const fmtTime = (ts: string) => new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
++
++// QuantDinger readings arrive every 5 minutes; three missed ones are stale.
++const QD_STALE_MS = 15 * 60 * 1000;
+ 
+ function VitalLabel({ m, label }: { m: Metric; label: string }) {
+-  const age = fmtAge(m.timestamp);
++  const age = m.source === "quantdinger" ? fmtAge(m.timestamp, QD_STALE_MS) : fmtAge(m.timestamp);
+   return (
+     <span className="label">
+       <i className={`status-dot ${m.status !== "ok" ? m.status : ""}`} />
+@@ -239,15 +247,15 @@ const Vitals = memo(function Vitals({ state, hot, provider }: { state: VaultStat
+         if (!m) return null;
+         const dw = m.deltaWeek;
+         const deltaCls = !dw ? "zero" : dw < 0 ? "neg" : "";
+-        const age = fmtAge(m.timestamp);
++        const age = fmtAge(m.timestamp, QD_STALE_MS);
+         return (
+           <div className={`vital metric-${def.source} ${age.stale ? "is-stale" : ""}`} key={`${def.source}:${def.metric}`}>
+             <VitalLabel m={m} label={def.label} />
+             <span className="value">
+-              <CountUp value={m.value} />
++              {fmtDigits(m.value, def.digits)}
+             </span>
+             <span className={`delta ${deltaCls}`}>
+-              {dw === null ? "—" : dw === 0 ? "steady /wk" : `${dw > 0 ? "▲" : "▼"} ${fmt(Math.abs(dw))} /wk`}
++              {dw === null ? "—" : dw === 0 ? "steady" : `${dw > 0 ? "▲" : "▼"} ${fmtDigits(Math.abs(dw), def.digits)} since ${fmtTime(m.history[0].timestamp)}`}
+             </span>
+             <div className="spark-row">
+               <Sparkline animated points={m.history.map((h) => h.value)} />
