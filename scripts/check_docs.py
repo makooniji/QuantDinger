@@ -25,6 +25,7 @@ IGNORED_DIRECTORIES = {
     "data",
     "logs",
     "node_modules",
+    "target",
 }
 
 MARKDOWN_LINK_RE = re.compile(r"(!?)\[[^\]]*\]\(([^)]+)\)")
