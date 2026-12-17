@@ -167,17 +167,17 @@ test('professional evidence table inherits report theme colors in dark mode', ()
   assert.match(report, /\.evidence-collapse \/deep\/ \.ant-collapse-header[\s\S]*?color: var\(--report-text\)/)
   assert.match(report, /\.evidence-collapse \/deep\/ \.ant-collapse-content[\s\S]*?background: var\(--report-bg\)/)
   assert.match(report, /\.evidence-row strong, \.evidence-row > span \{ color: var\(--report-text\)/)
-  assert.match(report, /\.theme-dark \/deep\/ \.ant-progress-circle \.ant-progress-text[\s\S]*?color: var\(--report-text\) !important/)
+  assert.match(report, /\/deep\/ \.ant-progress-circle \.ant-progress-text \{ color: var\(--report-text\)/)
 })
 
 test('professional loading workflow follows the active theme color', () => {
   const report = read('src/views/ai-analysis/components/ProfessionalAnalysisReport.vue')
 
   assert.doesNotMatch(report, /loadingScope" :key="item" color="blue"/)
-  assert.match(report, /\.research-loading__mark[\s\S]*?var\(--primary-color/)
-  assert.match(report, /\.research-stage\.is-active \.research-stage__icon[\s\S]*?var\(--primary-color/)
-  assert.match(report, /\.research-scope \/deep\/ \.ant-tag[\s\S]*?var\(--primary-color/)
-  assert.match(report, /getPropertyValue\('--primary-color'\)/)
+  assert.match(report, /\.research-loading__mark[\s\S]*?var\(--qd-accent/)
+  assert.match(report, /\.research-stage\.is-active \.research-stage__icon[\s\S]*?var\(--qd-accent/)
+  assert.match(report, /\.research-scope \/deep\/ \.ant-tag[\s\S]*?var\(--qd-accent/)
+  assert.match(report, /designToken\('accent'/)
 })
 
 test('professional evidence rows constrain long labels and observations', () => {
@@ -247,7 +247,7 @@ test('mobile users can reopen historical professional reports', () => {
 
   assert.match(workbench, /:aria-expanded="historyVisible" @click="historyVisible = !historyVisible"/)
   assert.match(workbench, /<a-drawer[\s\S]*?:visible="historyVisible"[\s\S]*?width="min\(460px, 100vw\)"/)
-  assert.match(workbench, /wrap-class-name="research-history-drawer"/)
+  assert.match(workbench, /wrap-class-name="qd-ui research-history-drawer"/)
   assert.match(workbench, /@close="historyVisible = false"/)
   assert.match(workbench, /class="session-card" @click="loadHistory\(session.id\)"/)
   assert.match(workbench, /async loadHistory \(sessionId\)[\s\S]*?this\.historyVisible = false/)

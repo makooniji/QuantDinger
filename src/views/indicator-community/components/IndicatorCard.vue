@@ -107,7 +107,7 @@
           {{ indicator.purchase_count || 0 }}
         </span>
         <span class="stat-item">
-          <a-icon type="star" theme="filled" :style="{ color: '#faad14' }" />
+          <a-icon type="star" theme="filled" :style="{ color: 'var(--qd-warning)' }" />
           {{ formatRating(indicator.avg_rating) }}
         </span>
         <span class="stat-item">
@@ -316,7 +316,7 @@ export default {
 
 <style lang="less" scoped>
 .indicator-card {
-  border-radius: 8px;
+  border-radius: var(--qd-radius-md);
   overflow: hidden;
   transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
   height: 100%;
@@ -324,8 +324,8 @@ export default {
   flex-direction: column;
 
   &:hover {
-    border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, rgba(15, 23, 42, 0.12));
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    border-color: var(--qd-border);
+    box-shadow: none;
   }
 
   .card-cover {
@@ -349,7 +349,7 @@ export default {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      color: var(--qd-text);
       position: relative;
       overflow: hidden;
 
@@ -361,7 +361,7 @@ export default {
         width: 80%;
         height: 80%;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
+        background: var(--qd-surface);
       }
 
       &::after {
@@ -372,13 +372,12 @@ export default {
         width: 60%;
         height: 60%;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.08);
+        background: var(--qd-surface);
       }
 
       .cover-title {
         font-size: 36px;
-        font-weight: 700;
-        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        font-weight: 600;
         z-index: 1;
         letter-spacing: 2px;
       }
@@ -430,7 +429,7 @@ export default {
       align-items: center;
       max-width: 96px;
       padding: 4px 8px;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       font-size: 12px;
       font-weight: 600;
       line-height: 1;
@@ -440,13 +439,13 @@ export default {
       pointer-events: auto;
 
       &.free {
-        background: #52c41a;
-        color: #fff;
+        background: var(--qd-surface);
+        color: var(--qd-gain);
       }
 
       &.paid {
-        background: var(--primary-color, #f25a2b);
-        color: #fff;
+        background: var(--qd-surface);
+        color: var(--qd-text);
       }
     }
 
@@ -456,30 +455,29 @@ export default {
       bottom: 8px;
       left: 8px;
       padding: 2px 8px;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       font-size: 11px;
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
+      background: var(--qd-surface);
+      color: var(--qd-text);
       z-index: 2;
     }
 
     .purchased-tag {
-      background: rgba(82, 196, 26, 0.85);
+      color: var(--qd-gain);
     }
 
     .asset-type-badge {
       padding: 4px 8px;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       font-size: 12px;
       font-weight: 600;
-      color: #fff;
+      color: var(--qd-text);
       display: flex;
       align-items: center;
       gap: 4px;
       max-width: 118px;
-      background: rgba(0, 0, 0, 0.48);
+      background: var(--qd-surface);
       box-shadow: none;
-      backdrop-filter: blur(4px);
       pointer-events: auto;
 
       .anticon { font-size: 12px; }
@@ -492,24 +490,23 @@ export default {
 
     .score-badge {
       padding: 3px 8px 3px 6px;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       font-size: 12px;
       font-weight: 600;
-      color: #fff;
+      color: var(--qd-text);
       display: flex;
       align-items: center;
       gap: 4px;
       box-shadow: none;
-      backdrop-filter: blur(4px);
       pointer-events: auto;
 
       .anticon { font-size: 12px; }
       .score-num { letter-spacing: 0.5px; }
 
-      &--top { background: #d97706; }
-      &--good { background: #2563a6; }
-      &--mid { background: #6b7280; }
-      &--low { background: rgba(0, 0, 0, 0.55); }
+      &--top { color: var(--qd-warning); background: var(--qd-warning-soft); }
+      &--good { color: var(--qd-accent-text); background: var(--qd-tint); }
+      &--mid { color: var(--qd-text-secondary); background: var(--qd-surface-hover); }
+      &--low { color: var(--qd-text-secondary); background: var(--qd-surface-hover); }
     }
 
   }
@@ -517,14 +514,13 @@ export default {
   .vip-free-tag {
     display: inline-flex;
     align-items: center;
-    max-width: 82px;
     padding: 4px 8px;
-    border-radius: 4px;
+    border-radius: var(--qd-radius-sm);
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
-    background: rgba(250, 173, 20, 0.92);
-    color: #1f1f1f;
+    background: var(--qd-warning-soft);
+    color: var(--qd-warning);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -540,7 +536,7 @@ export default {
     .strategy-card-head {
       margin-bottom: 8px;
       padding-bottom: 10px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      border-bottom: 1px solid var(--qd-border);
     }
 
     .strategy-card-title-row {
@@ -571,7 +567,7 @@ export default {
       .vip-free-tag {
         flex: 0 0 auto;
         padding: 3px 7px;
-        font-size: 10px;
+        font-size: 11px;
       }
     }
 
@@ -599,35 +595,35 @@ export default {
       align-items: center;
       gap: 4px;
       padding: 3px 7px;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.2;
       white-space: nowrap;
     }
 
     .strategy-score-badge {
-      color: #fff;
-      &.score-badge--top { background: linear-gradient(135deg, #f5af19, #f12711); }
-      &.score-badge--good { background: linear-gradient(135deg, #36d1dc, #5b86e5); }
-      &.score-badge--mid { background: linear-gradient(135deg, #8e8e8e, #b4b4b4); }
-      &.score-badge--low { background: rgba(0, 0, 0, 0.55); }
+      color: var(--qd-text);
+      &.score-badge--top { color: var(--qd-warning); background: var(--qd-warning-soft); }
+      &.score-badge--good { color: var(--qd-accent-text); background: var(--qd-tint); }
+      &.score-badge--mid { color: var(--qd-text-secondary); background: var(--qd-surface-hover); }
+      &.score-badge--low { color: var(--qd-text-secondary); background: var(--qd-surface-hover); }
     }
 
     .price-tag {
-      color: #fff;
-      &.free { background: #52c41a; }
-      &.paid { background: linear-gradient(135deg, #f5af19 0%, #f12711 100%); }
+      color: var(--qd-text);
+      &.free { color: var(--qd-gain); background: var(--qd-gain-soft); }
+      &.paid { background: var(--qd-surface-hover); }
     }
 
     .strategy-ownership-tag {
       margin-top: 7px;
-      color: rgba(0, 0, 0, 0.58);
-      background: rgba(0, 0, 0, 0.05);
+      color: var(--qd-text-secondary);
+      background: var(--qd-surface-hover);
 
       &--purchased {
-        color: #389e0d;
-        background: rgba(82, 196, 26, 0.1);
+        color: var(--qd-gain);
+        background: var(--qd-gain-soft);
       }
     }
 
@@ -635,7 +631,7 @@ export default {
       font-size: 14px;
       font-weight: 600;
       margin: 0 0 6px 0;
-      color: rgba(0, 0, 0, 0.85);
+      color: var(--qd-text);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -643,7 +639,7 @@ export default {
 
     .card-desc {
       font-size: 12px;
-      color: rgba(0, 0, 0, 0.45);
+      color: var(--qd-text-muted);
       margin: 0 0 8px 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -657,9 +653,9 @@ export default {
     .visual-summary {
       padding: 8px;
       margin: 4px 0 8px;
-      background: linear-gradient(135deg, rgba(24, 144, 255, 0.08), rgba(82, 196, 26, 0.08));
-      border-radius: 6px;
-      border: 1px solid rgba(24, 144, 255, 0.12);
+      background: var(--qd-tint);
+      border-radius: var(--qd-radius-md);
+      border: 1px solid var(--qd-outline);
     }
 
     .visual-summary__head {
@@ -668,7 +664,7 @@ export default {
       justify-content: space-between;
       gap: 8px;
       font-size: 11px;
-      color: rgba(0, 0, 0, 0.48);
+      color: var(--qd-text-muted);
 
       span {
         display: inline-flex;
@@ -679,7 +675,7 @@ export default {
 
       strong {
         font-weight: 600;
-        color: rgba(0, 0, 0, 0.78);
+        color: var(--qd-text);
         white-space: nowrap;
       }
     }
@@ -694,9 +690,9 @@ export default {
       &__bar {
         border-radius: 999px;
         opacity: 0.95;
-        &--trend { background: #1890ff; }
-        &--signal { background: #52c41a; }
-        &--zone { background: #faad14; }
+        &--trend { background: var(--qd-accent-fill); }
+        &--signal { background: var(--qd-gain); }
+        &--zone { background: var(--qd-warning); }
       }
     }
 
@@ -711,10 +707,10 @@ export default {
         gap: 3px;
         max-width: 100%;
         padding: 2px 6px;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, 0.62);
-        color: rgba(0, 0, 0, 0.58);
-        font-size: 10px;
+        border-radius: var(--qd-radius-sm);
+        background: var(--qd-surface);
+        color: var(--qd-text-secondary);
+        font-size: 11px;
         line-height: 16px;
       }
     }
@@ -725,35 +721,37 @@ export default {
       gap: 4px;
       padding: 6px 4px;
       margin: 4px 0 8px;
-      background: rgba(0, 0, 0, 0.025);
-      border-radius: 6px;
+      background: var(--qd-surface-subtle);
+      border-radius: var(--qd-radius-md);
 
       .kpi-cell {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         text-align: center;
         min-width: 0;
       }
 
       .kpi-label {
-        font-size: 10px;
-        color: rgba(0, 0, 0, 0.4);
+        font-size: 11px;
+        color: var(--qd-text-muted);
         line-height: 1.4;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
+        hyphens: auto;
       }
 
       .kpi-value {
         font-size: 12px;
         font-weight: 600;
-        color: rgba(0, 0, 0, 0.75);
+        color: var(--qd-text-secondary);
         line-height: 1.4;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
 
-        &.kpi-pos { color: #389e0d; }
+        &.kpi-pos { color: var(--qd-gain); }
         &.kpi-neg,
-        &.kpi-dd { color: #cf1322; }
+        &.kpi-dd { color: var(--qd-loss); }
       }
     }
 
@@ -769,15 +767,15 @@ export default {
         line-height: 18px;
         padding: 0 6px;
         border: none;
-        border-radius: 4px;
+        border-radius: var(--qd-radius-sm);
       }
-      .tag-symbol { background: rgba(24, 144, 255, 0.08); color: var(--primary-color, #1890ff); }
-      .tag-tf { background: rgba(82, 196, 26, 0.08); color: #389e0d; }
-      .tag-visibility { background: rgba(0, 0, 0, 0.045); color: rgba(0, 0, 0, 0.62); }
-      .tag-params { background: rgba(114, 46, 209, 0.08); color: #722ed1; }
+      .tag-symbol { background: var(--qd-tint); color: var(--qd-accent); }
+      .tag-tf { background: var(--qd-gain-soft); color: var(--qd-gain); }
+      .tag-visibility { background: var(--qd-surface-hover); color: var(--qd-text-secondary); }
+      .tag-params { background: var(--qd-tint); color: var(--qd-accent); }
       .tag-extra {
-        background: rgba(0, 0, 0, 0.04);
-        color: rgba(0, 0, 0, 0.45);
+        background: var(--qd-surface-hover);
+        color: var(--qd-text-muted);
         font-weight: 600;
       }
     }
@@ -789,7 +787,7 @@ export default {
       gap: 6px 14px;
       min-height: 20px;
       margin: 2px 0 12px;
-      color: rgba(0, 0, 0, 0.48);
+      color: var(--qd-text-muted);
       font-size: 11px;
 
       span {
@@ -804,7 +802,7 @@ export default {
 
       .anticon {
         flex: 0 0 auto;
-        color: var(--primary-color, #1890ff);
+        color: var(--qd-accent);
       }
     }
 
@@ -816,7 +814,7 @@ export default {
       .author-name {
         margin-left: 8px;
         font-size: 12px;
-        color: rgba(0, 0, 0, 0.65);
+        color: var(--qd-text-secondary);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -833,7 +831,7 @@ export default {
         align-items: center;
         gap: 4px;
         font-size: 11px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
 
         .anticon {
           font-size: 14px;
@@ -842,149 +840,7 @@ export default {
     }
   }
 }
-
-.theme-dark .indicator-card,
-.dark-theme .indicator-card,
-[data-theme='dark'] .indicator-card {
-  background: #1f1f1f;
-  border-color: #303030;
-
-  .card-content {
-    .strategy-card-head { border-bottom-color: rgba(255, 255, 255, 0.09); }
-    .strategy-ownership-tag {
-      color: rgba(255, 255, 255, 0.62);
-      background: rgba(255, 255, 255, 0.07);
-      &--purchased {
-        color: #95de64;
-        background: rgba(82, 196, 26, 0.14);
-      }
-    }
-
-    .card-title {
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .card-desc {
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    .card-author .author-name {
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    .card-stats .stat-item {
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    .visual-summary {
-      background: linear-gradient(135deg, rgba(24, 144, 255, 0.14), rgba(82, 196, 26, 0.12));
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .visual-summary__head {
-      color: rgba(255, 255, 255, 0.46);
-
-      strong {
-        color: rgba(255, 255, 255, 0.78);
-      }
-    }
-
-    .visual-chips span {
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.56);
-    }
-
-    .card-kpi {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-
-      .kpi-label {
-        color: rgba(255, 255, 255, 0.48);
-      }
-
-      .kpi-value {
-        color: rgba(255, 255, 255, 0.82);
-
-        &.kpi-pos { color: #52c41a; }
-        &.kpi-neg,
-        &.kpi-dd { color: #ff4d4f; }
-      }
-    }
-
-    .card-tags {
-      .tag-symbol { background: rgba(24, 144, 255, 0.16); color: #69c0ff; }
-      .tag-tf { background: rgba(82, 196, 26, 0.16); color: #95de64; }
-      .tag-visibility { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.68); }
-      .tag-params { background: rgba(114, 46, 209, 0.18); color: #b37feb; }
-      .tag-extra { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.45); }
-    }
-  }
-}
 </style>
 
 <!-- The market card lives inside a themed page owned by the parent component.
      These selectors must remain unscoped so the ancestor theme class can match. -->
-<style lang="less">
-.theme-dark .indicator-card,
-.dark-theme .indicator-card,
-[data-theme='dark'] .indicator-card {
-  background: #1f1f1f;
-  border-color: #343434;
-
-  .ant-card-body {
-    background: #1f1f1f;
-  }
-
-  .card-content {
-    .strategy-card-head { border-bottom-color: rgba(255, 255, 255, 0.09); }
-    .strategy-ownership-tag {
-      color: rgba(255, 255, 255, 0.62);
-      background: rgba(255, 255, 255, 0.07);
-      &--purchased {
-        color: #95de64;
-        background: rgba(82, 196, 26, 0.14);
-      }
-    }
-    .card-title { color: rgba(255, 255, 255, 0.9); }
-    .card-desc { color: rgba(255, 255, 255, 0.58); }
-    .card-author .author-name { color: rgba(255, 255, 255, 0.76); }
-    .card-stats .stat-item { color: rgba(255, 255, 255, 0.55); }
-
-    .card-kpi {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.055);
-
-      .kpi-label { color: rgba(255, 255, 255, 0.56); }
-      .kpi-value {
-        color: rgba(255, 255, 255, 0.88);
-        &.kpi-pos { color: #73d13d; }
-        &.kpi-neg,
-        &.kpi-dd { color: #ff7875; }
-      }
-    }
-
-    .strategy-card-facts {
-      color: rgba(255, 255, 255, 0.58);
-
-      .anticon {
-        color: var(--primary-color-hover, #69c0ff);
-      }
-    }
-
-    .visual-summary {
-      border-color: rgba(255, 255, 255, 0.09);
-      background: linear-gradient(135deg, rgba(24, 144, 255, 0.14), rgba(82, 196, 26, 0.12));
-    }
-
-    .visual-summary__head {
-      color: rgba(255, 255, 255, 0.56);
-      strong { color: rgba(255, 255, 255, 0.82); }
-    }
-
-    .visual-chips span {
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.65);
-    }
-  }
-}
-</style>

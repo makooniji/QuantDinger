@@ -34,11 +34,6 @@ export default {
 
 <style scoped lang="less">
 .chart-indicator-chip {
-  --chip-text: #434651;
-  --chip-muted: #7b8492;
-  --chip-surface: #f7f9fc;
-  --chip-hover: #e9edf3;
-  --chip-border: #e2e8f0;
 
   display: inline-flex;
   flex: 0 0 auto;
@@ -47,20 +42,12 @@ export default {
   height: 30px;
   max-width: 100%;
   padding: 0 3px 0 8px;
-  border: 1px solid var(--chip-border);
-  border-radius: 6px;
-  background: var(--chip-surface);
-  color: var(--chip-text);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface-subtle);
+  color: var(--qd-text);
   white-space: nowrap;
   pointer-events: auto;
-
-  &--dark {
-    --chip-text: #c5cad3;
-    --chip-muted: #929aa7;
-    --chip-surface: #1d1f22;
-    --chip-hover: #30343b;
-    --chip-border: #30343b;
-  }
 
   &__label,
   &__action {
@@ -71,7 +58,7 @@ export default {
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--qd-radius-sm);
     background: transparent;
     box-shadow: none;
     color: inherit;
@@ -81,7 +68,7 @@ export default {
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid var(--primary-color, #1890ff);
+      outline: 2px solid var(--qd-accent);
       outline-offset: 1px;
     }
   }
@@ -97,15 +84,15 @@ export default {
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    &:hover { color: var(--primary-color, #1890ff); }
+    &:hover { color: var(--qd-accent); }
   }
 
   &__action {
     flex: 0 0 24px;
     width: 24px;
-    color: var(--chip-muted);
+    color: var(--qd-text-muted);
 
-    &:hover { background: var(--chip-hover); color: var(--chip-text); }
+    &:hover { background: var(--qd-surface-hover); color: var(--qd-text); }
   }
 
   &--hidden .chart-indicator-chip__label { opacity: 0.55; }
@@ -114,13 +101,13 @@ export default {
     height: 22px;
     padding: 0 4px;
     border-color: transparent;
-    border-radius: 4px;
+    border-radius: var(--qd-radius-sm);
     background: transparent;
 
-    &:hover { background: var(--chip-surface); border-color: var(--chip-border); }
+    &:hover { background: var(--qd-surface-subtle); border-color: var(--qd-border); }
 
     .chart-indicator-chip__label,
-    .chart-indicator-chip__action { height: 20px; font-size: 10px; }
+    .chart-indicator-chip__action { height: 20px; font-size: 11px; }
     .chart-indicator-chip__action { flex-basis: 16px; width: 16px; }
   }
 }

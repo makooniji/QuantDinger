@@ -13,5 +13,5 @@ export default {
 }
 </script>
 <style scoped>
-.account-sync-status { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 12px; font-size: 11px; line-height: 1.5; color: var(--text-secondary, var(--text-3, #768396)); }
+.account-sync-status { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 12px; font-size: 11px; line-height: 1.5; color: var(--qd-text-secondary); }
 </style>

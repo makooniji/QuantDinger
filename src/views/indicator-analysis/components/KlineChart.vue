@@ -100,7 +100,7 @@
             :trigger="['click']"
             placement="bottomLeft"
             :get-popup-container="chartModalGetContainer"
-            :overlay-class-name="chartTheme === 'dark' ? 'chart-indicator-menu chart-indicator-menu--dark' : 'chart-indicator-menu'"
+            :overlay-class-name="chartTheme === 'dark' ? 'qd-ui chart-indicator-menu chart-indicator-menu--dark' : 'qd-ui chart-indicator-menu'"
           >
             <a-button size="small" class="indicator-library-trigger">
               <a-icon type="plus" />
@@ -193,7 +193,7 @@
 
       <div v-if="loading && !klineData.length" class="chart-overlay">
         <a-spin size="large">
-          <a-icon slot="indicator" type="loading" style="font-size: 24px; color: #13c2c2" spin />
+          <a-icon slot="indicator" type="loading" style="font-size: 24px; color: var(--qd-accent)" spin />
         </a-spin>
       </div>
       <div v-else-if="loading" class="chart-refresh-indicator" aria-live="polite">
@@ -209,7 +209,7 @@
 
       <div v-if="error" class="chart-overlay">
         <div class="error-box">
-          <a-icon type="warning" style="font-size: 24px; color: #ef5350; margin-bottom: 10px" />
+          <a-icon type="warning" style="font-size: 24px; color: var(--qd-loss); margin-bottom: 10px" />
           <span>{{ error }}</span>
           <a-button type="primary" size="small" ghost @click="handleRetry" style="margin-top: 12px">
             {{ $t('dashboard.indicator.retry') }}
@@ -219,7 +219,7 @@
 
       <div v-if="pyodideLoadFailed" class="chart-overlay pyodide-warning">
         <div class="warning-box">
-          <a-icon type="warning" style="font-size: 32px; color: #faad14; margin-bottom: 12px" />
+          <a-icon type="warning" style="font-size: 32px; color: var(--qd-warning); margin-bottom: 12px" />
           <div class="warning-title">{{ $t('dashboard.indicator.warning.pyodideLoadFailed') }}</div>
           <div class="warning-desc">{{ $t('dashboard.indicator.warning.pyodideLoadFailedDesc') }}</div>
         </div>
@@ -227,7 +227,7 @@
 
       <div v-if="!symbol && !loading && !error && !pyodideLoadFailed" class="chart-overlay initial-hint">
         <div class="hint-box">
-          <a-icon type="line-chart" style="font-size: 48px; color: var(--primary-color, #1890ff); margin-bottom: 16px" />
+          <a-icon type="line-chart" style="font-size: 48px; color: var(--qd-accent); margin-bottom: 16px" />
           <div class="hint-title">{{ $t('dashboard.indicator.hint.selectSymbol') }}</div>
           <div class="hint-desc">{{ $t('dashboard.indicator.hint.selectSymbolDesc') }}</div>
         </div>
@@ -289,6 +289,7 @@ import request from '@/utils/request'
 import DingerChartLayout from '@/components/DingerChart/DingerChartLayout.vue'
 import ChartIndicatorChip from './ChartIndicatorChip.vue'
 import ChartPriceLabel from '@/components/ChartPriceLabel.vue'
+import { chartNeutrals, designToken } from '@/utils/designTokens'
 import { inferMarketPricePrecision } from '@/utils/marketPricePrecision.mjs'
 import { buildRenkoBricks } from '@/utils/renko.mjs'
 import { buildHeikinAshiRows, buildHlcAreaRows, buildRangeBars } from '@/utils/price-chart-transforms.mjs'
@@ -841,7 +842,6 @@ export default {
         if (!(entryPrice > 0)) return
         const side = position.side === 'short' ? 'short' : 'long'
         const markerSide = side === 'short' ? 'sell' : 'buy'
-        const color = side === 'short' ? '#f04438' : '#12b76a'
         const rawEntryTimestamp = Number(position.entryTimestamp)
         const hasEntryTimestamp = Number.isFinite(rawEntryTimestamp) && rawEntryTimestamp > 0
         const entryBarTimestamp = hasEntryTimestamp ? alignKlineTimestampMs(rawEntryTimestamp) : null
@@ -872,7 +872,6 @@ export default {
             ],
             extendData: {
               text: position.entryLabel || '',
-              color,
               side: markerSide,
               source: 'quick-trade',
               fontSize: 10
@@ -1253,7 +1252,7 @@ export default {
     })
 
     const indicatorEditorModalWrapClass = computed(() => {
-      return chartTheme.value === 'dark' ? 'indicator-editor-modal indicator-editor-modal--dark' : 'indicator-editor-modal'
+      return chartTheme.value === 'dark' ? 'qd-ui indicator-editor-modal indicator-editor-modal--dark' : 'qd-ui indicator-editor-modal'
     })
 
     const chartModalGetContainer = () => {
@@ -1498,47 +1497,30 @@ export default {
       runStrategy: pyodideRunStrategy
     } = usePyodide()
 
+    // Canvas colours come from the design tokens so the chart follows the page theme
+    // and the saved accent colour. Reading the accent keeps the cache in step with it.
+    const chartTokens = computed(() => {
+      const savedAccent = proxy.$store?.state?.app?.color
+      const neutrals = chartNeutrals(chartTheme.value === 'dark')
+      return {
+        ...neutrals,
+        savedAccent,
+        crosshair: designToken('border-strong', '#d3d8e0'),
+        accent: designToken('accent', '#0071e3'),
+        gain: designToken('gain', '#0b7f56'),
+        loss: designToken('loss', '#c5303b'),
+        warning: designToken('warning', '#96600b')
+      }
+    })
+
     const themeConfig = computed(() => {
-      if (chartTheme.value === 'dark') {
-        return {
-          backgroundColor: '#141414',
-          textColor: '#d1d4dc',
-          textColorSecondary: '#787b86',
-          borderColor: '#2a2a2a',
-          gridLineColor: 'rgba(255, 255, 255, 0.055)',
-          gridLineColorDashed: '#4a4d57',
-          tooltipBg: 'rgba(27, 27, 27, 0.96)',
-          tooltipBorder: '#303030',
-          tooltipText: '#d1d4dc',
-          tooltipTextSecondary: '#787b86',
-          axisLabelColor: '#787b86',
-          splitAreaColor: ['rgba(250,250,250,0.05)', 'rgba(200,200,200,0.02)'],
-          dataZoomBorder: '#2a2a2a',
-          dataZoomFiller: 'rgba(41, 98, 255, 0.15)',
-          dataZoomHandle: '#13c2c2',
-          dataZoomText: 'transparent',
-          dataZoomBg: '#252525'
-        }
-      } else {
-        return {
-          backgroundColor: '#fff',
-          textColor: '#131722',
-          textColorSecondary: '#6a6d78',
-          borderColor: '#e0e3eb',
-          gridLineColor: '#f0f3fa',
-          gridLineColorDashed: '#d6d9e0',
-          tooltipBg: 'rgba(255, 255, 255, 0.95)',
-          tooltipBorder: '#e0e3eb',
-          tooltipText: '#131722',
-          tooltipTextSecondary: '#6a6d78',
-          axisLabelColor: '#6a6d78',
-          splitAreaColor: ['rgba(250,250,250,0.05)', 'rgba(200,200,200,0.02)'],
-          dataZoomBorder: '#e8e8e8',
-          dataZoomFiller: 'rgba(24, 144, 255, 0.15)',
-          dataZoomHandle: 'var(--primary-color, #1890ff)',
-          dataZoomText: '#999',
-          dataZoomBg: '#f0f2f5'
-        }
+      const tokens = chartTokens.value
+      return {
+        textColorSecondary: tokens.text,
+        borderColor: tokens.grid,
+        gridLineColor: withAlpha(tokens.grid, 0.6),
+        gridLineColorDashed: tokens.crosshair,
+        axisLabelColor: tokens.muted
       }
     })
 
@@ -1791,6 +1773,13 @@ const withAlpha = (color, alpha) => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+// Text on a filled signal tag: page surface on the theme's own gain/loss colours,
+// white on colours chosen by the indicator author.
+const signalLabelTextColor = (color) => {
+  const themed = [designToken('gain', '#0b7f56'), designToken('loss', '#c5303b')].includes(color)
+  return themed ? designToken('surface', '#ffffff') : '#ffffff'
+}
+
 const isSolidHexColor = (color) => /^#?[0-9a-fA-F]{6}$/.test(String(color || '').trim())
 
 const resolveLayerColor = (color, fallback, alpha) => {
@@ -1903,10 +1892,8 @@ const defaultSignalText = (signal, side) => {
   return side === 'buy' ? 'B' : 'S'
 }
 
-const defaultSignalColor = (signal, side) => {
-  if (signal?.color) return signal.color
-  return side === 'buy' ? '#22C55E' : '#EF4444'
-}
+// Resolved when a marker is drawn, so it follows a theme switch.
+const defaultSignalColor = side => side === 'buy' ? designToken('gain', '#0b7f56') : designToken('loss', '#c5303b')
 
 const parseSignalValue = (value) => {
   if (value == null || value === false) {
@@ -2025,7 +2012,7 @@ const normalizeIndicatorRenderResult = (rawResult = {}, internalData = []) => {
         text = entry.text
       }
 
-      const color = entry.color || defaultSignalColor(signal, side)
+      const color = entry.color || signal.color || ''
       const key = `${timestamp}:${side}:${String(text)}`
       if (seenSignalKeys.has(key)) continue
       seenSignalKeys.add(key)
@@ -2065,7 +2052,7 @@ registerOverlay({
 
       createPointFigures: ({ coordinates, overlay, bounding }) => {
         const { text } = overlay.extendData || {}
-        const color = overlay.extendData?.color || '#555555'
+        const color = overlay.extendData?.color || defaultSignalColor(overlay.extendData?.side || overlay.extendData?.type || 'buy')
         // `markerStyle === 'dashed'` is used by the indicator IDE to render a
         // "signal bar" marker alongside the regular "execution bar" marker.
         // Visual: hollow box with dashed border + lower-opacity fill, so the
@@ -2105,7 +2092,7 @@ registerOverlay({
           const dotY = anchorY
           const edgeLineEndY = isBuy ? compactY : (compactY + compactHeight)
           const labelFill = isDashed ? 'rgba(0,0,0,0)' : color
-          const labelTextColor = isDashed ? withAlpha(color, 0.86) : '#ffffff'
+          const labelTextColor = isDashed ? withAlpha(color, 0.86) : signalLabelTextColor(color)
           return [
             {
               type: 'line',
@@ -2175,7 +2162,7 @@ registerOverlay({
           ? { style: 'stroke', color: color, dashedValue: isDashed ? [3, 2] : [4, 3] }
           : { style: 'stroke', color: color, dashedValue: [2, 2] }
         const circleRadius = isBacktest ? 3 : 4
-        const solidTextColor = '#ffffff'
+        const solidTextColor = signalLabelTextColor(color)
         const textWeight = isBacktest ? 'bold' : 'bold'
 
         if (isDashed) {
@@ -2297,8 +2284,8 @@ registerOverlay({
         const text = String(data.text || '')
         const lowerText = text.toLowerCase()
         const semanticAccent = lowerText.includes('risk') || lowerText.includes('atr')
-          ? '#fa8c16'
-          : (lowerText.includes('support') ? '#13c2c2' : (lowerText.includes('resistance') ? '#f5222d' : 'var(--primary-color, #1890ff)'))
+          ? chartTokens.value.warning
+          : (lowerText.includes('support') ? chartTokens.value.gain : (lowerText.includes('resistance') ? chartTokens.value.loss : chartTokens.value.accent))
         const color = data.color || semanticAccent
         const opacity = Number.isFinite(Number(data.opacity)) ? Math.min(Number(data.opacity), 0.10) : (isDark ? 0.075 : 0.055)
         const fillColor = resolveLayerColor(data.fillColor, color, opacity)
@@ -2328,7 +2315,7 @@ registerOverlay({
             attrs: { x: labelX, y: labelY, width: labelWidth, height: labelHeight, r: 5 },
             styles: {
               style: 'stroke_fill',
-              color: isDark ? 'rgba(14, 18, 25, 0.78)' : 'rgba(255, 255, 255, 0.78)',
+              color: withAlpha(chartTokens.value.tooltip, 0.82),
               borderColor: resolveLayerColor(data.borderColor, color, isDark ? 0.38 : 0.30),
               borderSize: 1
             },
@@ -2363,7 +2350,7 @@ registerOverlay({
         if (!coordinates[0] || !coordinates[1]) return []
         const data = overlay.extendData || {}
         const isDark = chartTheme.value === 'dark'
-        const color = data.color || 'var(--primary-color, #1890ff)'
+        const color = data.color || chartTokens.value.accent
         const lineStart = { x: coordinates[0].x, y: coordinates[0].y }
         let lineEnd = { x: coordinates[1].x, y: coordinates[1].y }
         if (
@@ -2433,7 +2420,7 @@ registerOverlay({
         if (!text) return []
         const isDark = chartTheme.value === 'dark'
         const lowerText = text.toLowerCase()
-        const color = data.color || (lowerText.includes('bull') ? '#12b76a' : (lowerText.includes('bear') ? '#f04438' : '#1677ff'))
+        const color = data.color || (lowerText.includes('bull') ? chartTokens.value.gain : (lowerText.includes('bear') ? chartTokens.value.loss : chartTokens.value.accent))
         const horizontalAnchor = normalizeIndicatorLabelAnchor(data.side)
         const anchor = normalizeIndicatorLabelAnchor(data.anchor || data.side)
         const fontSize = normalizeIndicatorLabelFontSize(data.fontSize)
@@ -2460,7 +2447,7 @@ registerOverlay({
               style: 'stroke_fill',
               color: data.fillColor
                 ? resolveLayerColor(data.fillColor, color, isDark ? 0.20 : 0.12)
-                : (isDark ? 'rgba(14, 18, 25, 0.76)' : 'rgba(255, 255, 255, 0.82)'),
+                : withAlpha(chartTokens.value.tooltip, 0.82),
               borderColor: data.borderColor ? resolveLayerColor(data.borderColor, color, 0.46) : withAlpha(color, 0.46),
               borderSize: 1
             },
@@ -2500,7 +2487,7 @@ registerOverlay({
       createPointFigures: ({ coordinates, overlay, bounding }) => {
         if (!coordinates[0] || !Number.isFinite(bounding?.width)) return []
         const isDark = chartTheme.value === 'dark'
-        const color = isDark ? '#d8ad5c' : '#a66b16'
+        const color = chartTokens.value.warning
         const lineColor = withAlpha(color, isDark ? 0.76 : 0.68)
         const startX = Math.max(0, coordinates[0].x)
         const endX = Math.max(startX, bounding.width)
@@ -2525,7 +2512,7 @@ registerOverlay({
         if (!label && !price) return []
 
         const isDark = chartTheme.value === 'dark'
-        const color = isDark ? '#d8ad5c' : '#a66b16'
+        const color = chartTokens.value.warning
         const tagHeight = 38
         const tagWidth = Math.max(1, bounding.width - 2)
         const tagX = 1
@@ -2538,7 +2525,7 @@ registerOverlay({
             attrs: { x: tagX, y: tagY, width: tagWidth, height: tagHeight, r: 4 },
             styles: {
               style: 'stroke_fill',
-              color: isDark ? 'rgba(54, 43, 22, 0.98)' : 'rgba(166, 107, 22, 0.96)',
+              color,
               borderColor: withAlpha(color, isDark ? 0.72 : 0.62),
               borderSize: 1
             },
@@ -2554,7 +2541,7 @@ registerOverlay({
               baseline: 'middle'
             },
             styles: {
-              color: isDark ? 'rgba(244, 225, 184, 0.82)' : 'rgba(255, 255, 255, 0.82)',
+              color: chartTokens.value.surface,
               size: 9,
               weight: '500',
               backgroundColor: 'transparent'
@@ -2571,7 +2558,7 @@ registerOverlay({
               baseline: 'middle'
             },
             styles: {
-              color: isDark ? '#fff4d6' : '#ffffff',
+              color: chartTokens.value.surface,
               size: 11,
               weight: '700',
               backgroundColor: 'transparent'
@@ -2583,8 +2570,7 @@ registerOverlay({
     })
 
     const getMeasureOverlayTheme = () => {
-      const isDark = chartTheme.value === 'dark'
-      const accent = '#26a69a'
+      const { accent, tooltip, grid, strongText } = chartTokens.value
       return {
         point: {
           color: accent,
@@ -2597,15 +2583,15 @@ registerOverlay({
           activeRadius: 5
         },
         text: {
-          color: isDark ? 'rgba(236, 240, 245, 0.92)' : 'rgba(38, 44, 52, 0.88)',
+          color: strongText,
           backgroundColor: 'transparent',
           size: 11,
           weight: 'normal'
         },
         rect: {
           style: 'stroke_fill',
-          color: isDark ? 'rgba(22, 26, 35, 0.94)' : 'rgba(255, 255, 255, 0.96)',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+          color: tooltip,
+          borderColor: grid,
           borderSize: 1,
           borderRadius: 6
         }
@@ -2677,14 +2663,14 @@ registerOverlay({
       }
 
       const isUp = priceChange >= 0
-      const isDark = chartTheme.value === 'dark'
-      const accentColor = isUp ? '#26a69a' : '#ef5350'
-      const accentSoft = isUp ? 'rgba(38, 166, 154, 0.55)' : 'rgba(239, 83, 80, 0.55)'
-      const labelBg = isDark ? 'rgba(22, 26, 35, 0.94)' : 'rgba(255, 255, 255, 0.96)'
-      const labelBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'
-      const labelText = isDark ? 'rgba(236, 240, 245, 0.92)' : 'rgba(38, 44, 52, 0.88)'
-      const labelMuted = isDark ? 'rgba(180, 187, 198, 0.78)' : 'rgba(96, 105, 118, 0.82)'
-      const dotFill = isDark ? '#161a23' : '#ffffff'
+      const tokens = chartTokens.value
+      const accentColor = isUp ? tokens.gain : tokens.loss
+      const accentSoft = withAlpha(accentColor, 0.55)
+      const labelBg = tokens.tooltip
+      const labelBorder = tokens.grid
+      const labelText = tokens.strongText
+      const labelMuted = tokens.muted
+      const dotFill = tokens.surface
 
       const x1 = coordinates[0].x
       const y1 = coordinates[0].y
@@ -2840,8 +2826,8 @@ registerOverlay({
           attrs: { x, y, width, height },
           styles: {
             style: 'stroke_fill',
-            color: chartTheme.value === 'dark' ? 'rgba(41, 98, 255, 0.10)' : 'rgba(41, 98, 255, 0.08)',
-            borderColor: '#5b8cff',
+            color: withAlpha(chartTokens.value.accent, 0.1),
+            borderColor: chartTokens.value.accent,
             borderSize: 1
           }
         }]
@@ -2869,7 +2855,7 @@ registerOverlay({
           x: end.x - headLength * Math.cos(angle + Math.PI / 6),
           y: end.y - headLength * Math.sin(angle + Math.PI / 6)
         }
-        const styles = { style: 'stroke', color: '#5b8cff', size: 1.5 }
+        const styles = { style: 'stroke', color: chartTokens.value.accent, size: 1.5 }
         return [
           { type: 'line', attrs: { coordinates: [start, end] }, styles },
           { type: 'line', attrs: { coordinates: [end, wingOne] }, styles },
@@ -3936,12 +3922,12 @@ registerOverlay({
       if (!chartRef.value) return
 
       const theme = themeConfig.value
-      const isDark = chartTheme.value === 'dark'
+      const tokens = chartTokens.value
       const chartFontFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-      const upColor = '#089981'
-      const downColor = '#f23645'
+      const upColor = tokens.gain
+      const downColor = tokens.loss
       const lineOnly = props.candleType === 'line'
-      const areaLineColor = isDark ? '#5b8cff' : '#2962ff'
+      const areaLineColor = tokens.accent
 
       chartRef.value.setStyles({
         grid: {
@@ -3992,7 +3978,7 @@ registerOverlay({
               },
               text: {
                 show: true,
-                color: '#ffffff',
+                color: tokens.surface,
                 size: 11,
                 family: chartFontFamily,
                 weight: '600',
@@ -4059,18 +4045,27 @@ registerOverlay({
             value: 'close',
             smooth: false,
             backgroundColor: lineOnly
-              ? 'rgba(41, 98, 255, 0)'
+              ? 'transparent'
               : [
-                  { offset: 0, color: isDark ? 'rgba(91, 140, 255, 0.24)' : 'rgba(41, 98, 255, 0.22)' },
-                  { offset: 1, color: 'rgba(41, 98, 255, 0.01)' }
+                  { offset: 0, color: withAlpha(tokens.accent, 0.22) },
+                  { offset: 1, color: withAlpha(tokens.accent, 0.01) }
                 ],
             point: { show: false, animation: false, animationDuration: 0 }
           }
         },
         indicator: {
+          bars: [{
+            style: 'fill',
+            borderStyle: 'solid',
+            borderSize: 1,
+            borderDashedValue: [2, 2],
+            upColor: withAlpha(tokens.gain, 0.6),
+            downColor: withAlpha(tokens.loss, 0.6),
+            noChangeColor: theme.axisLabelColor
+          }],
           ohlc: {
-            upColor: 'rgba(8, 153, 129, 0.72)',
-            downColor: 'rgba(242, 54, 69, 0.72)',
+            upColor: withAlpha(tokens.gain, 0.72),
+            downColor: withAlpha(tokens.loss, 0.72),
             noChangeColor: theme.axisLabelColor
           },
           lastValueMark: {
@@ -4146,7 +4141,7 @@ registerOverlay({
           size: 1,
           color: theme.borderColor,
           fill: true,
-          activeBackgroundColor: isDark ? 'rgba(120, 123, 134, 0.12)' : 'rgba(106, 109, 120, 0.08)'
+          activeBackgroundColor: withAlpha(tokens.muted, 0.12)
         },
         crosshair: {
           show: true,
@@ -4161,8 +4156,8 @@ registerOverlay({
             },
             text: {
               show: true,
-              color: '#ffffff',
-              backgroundColor: isDark ? '#363a45' : '#6a6d78',
+              color: tokens.surface,
+              backgroundColor: tokens.text,
               size: 11,
               family: chartFontFamily,
               weight: 'normal',
@@ -4184,8 +4179,8 @@ registerOverlay({
             },
             text: {
               show: true,
-              color: '#ffffff',
-              backgroundColor: isDark ? '#363a45' : '#6a6d78',
+              color: tokens.surface,
+              backgroundColor: tokens.text,
               size: 11,
               family: chartFontFamily,
               weight: 'normal',
@@ -4202,17 +4197,17 @@ registerOverlay({
         },
         overlay: {
           point: {
-            color: isDark ? '#6b7a8c' : '#94a0ad',
-            borderColor: isDark ? '#6b7a8c' : '#94a0ad',
+            color: tokens.muted,
+            borderColor: tokens.muted,
             borderSize: 2,
             radius: 4,
-            activeColor: '#26a69a',
-            activeBorderColor: '#26a69a',
+            activeColor: tokens.accent,
+            activeBorderColor: tokens.accent,
             activeBorderSize: 2,
             activeRadius: 5
           },
           text: {
-            color: isDark ? 'rgba(236, 240, 245, 0.9)' : 'rgba(38, 44, 52, 0.88)',
+            color: tokens.strongText,
             backgroundColor: 'transparent',
             size: 11
           }
@@ -4652,7 +4647,7 @@ registerOverlay({
         const open = Number(point && point.open)
         const close = Number(point && point.close)
         if (Number.isFinite(open) && Number.isFinite(close)) {
-          return close >= open ? '#089981' : '#f23645'
+          return close >= open ? chartTokens.value.gain : chartTokens.value.loss
         }
         return plot.color || '#64748b'
       }
@@ -4822,7 +4817,7 @@ registerOverlay({
           const figures = (indicator.figures || []).filter(figure => figure?.lamp)
           if (!figures.length || !result.length) return false
 
-          const isDark = chartTheme.value === 'dark'
+          const tokens = chartTokens.value
           const leftPad = 12
           const topPad = 26
           const bottomPad = 8
@@ -4843,13 +4838,13 @@ registerOverlay({
 
           ctx.save()
 
-          const panelBg = isDark ? 'rgba(255,255,255,0.018)' : 'rgba(17,24,39,0.022)'
-          const rowBg = isDark ? 'rgba(255,255,255,0.026)' : 'rgba(17,24,39,0.03)'
-          const rowLine = isDark ? 'rgba(255,255,255,0.045)' : 'rgba(17,24,39,0.06)'
-          const labelBg = isDark ? 'rgba(8,12,18,0.72)' : 'rgba(255,255,255,0.84)'
-          const labelBorder = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.10)'
-          const textColor = isDark ? 'rgba(220,226,235,0.82)' : 'rgba(45,55,72,0.84)'
-          const mutedText = isDark ? 'rgba(215,222,232,0.86)' : 'rgba(45,55,72,0.88)'
+          const panelBg = withAlpha(tokens.strongText, 0.02)
+          const rowBg = withAlpha(tokens.strongText, 0.03)
+          const rowLine = withAlpha(tokens.strongText, 0.06)
+          const labelBg = withAlpha(tokens.tooltip, 0.88)
+          const labelBorder = tokens.grid
+          const textColor = tokens.text
+          const mutedText = tokens.text
 
           drawRoundedRect(ctx, chartLeft + 6, chartTop + 7, Math.max(0, chartWidth - 12), Math.max(0, chartHeight - 14), 8)
           ctx.fillStyle = panelBg
@@ -4965,7 +4960,7 @@ registerOverlay({
         if (!lampBelt?.enabled) return false
 
         try {
-          const isDark = chartTheme.value === 'dark'
+          const tokens = chartTokens.value
           const chartLeft = Number(bounding?.left || 0)
           const chartTop = Number(bounding?.top || 0)
           const chartWidth = Number(bounding?.width || 0)
@@ -4983,13 +4978,13 @@ registerOverlay({
           const lanes = Array.isArray(lampBelt.lanes) ? lampBelt.lanes : []
           const labelByLane = new Map(lanes.map(item => [Number(item.lane), item.label]))
 
-          const panelBg = isDark ? 'rgba(255,255,255,0.018)' : 'rgba(17,24,39,0.022)'
-          const rowBg = isDark ? 'rgba(255,255,255,0.026)' : 'rgba(17,24,39,0.03)'
-          const rowLine = isDark ? 'rgba(255,255,255,0.045)' : 'rgba(17,24,39,0.06)'
-          const labelBg = isDark ? 'rgba(8,12,18,0.84)' : 'rgba(255,255,255,0.9)'
-          const labelBorder = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.12)'
-          const titleColor = isDark ? 'rgba(220,226,235,0.78)' : 'rgba(45,55,72,0.78)'
-          const labelColor = isDark ? 'rgba(226,232,240,0.9)' : 'rgba(31,41,55,0.9)'
+          const panelBg = withAlpha(tokens.strongText, 0.02)
+          const rowBg = withAlpha(tokens.strongText, 0.03)
+          const rowLine = withAlpha(tokens.strongText, 0.06)
+          const labelBg = withAlpha(tokens.tooltip, 0.88)
+          const labelBorder = tokens.grid
+          const titleColor = tokens.text
+          const labelColor = tokens.strongText
 
           const getLaneY = (lane) => {
             const numericLane = Number(lane)
@@ -5120,11 +5115,10 @@ registerOverlay({
             }
           },
           styles: () => {
-            const isDark = chartTheme.value === 'dark'
             return {
               style: 'stroke_fill',
-              color: isDark ? 'rgba(8,12,18,0.86)' : 'rgba(255,255,255,0.92)',
-              borderColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.12)',
+              color: withAlpha(chartTokens.value.tooltip, 0.88),
+              borderColor: chartTokens.value.grid,
               borderSize: 1
             }
           }
@@ -5147,7 +5141,7 @@ registerOverlay({
             }
           },
           styles: () => ({
-            color: chartTheme.value === 'dark' ? 'rgba(226,232,240,0.94)' : 'rgba(31,41,55,0.92)',
+            color: chartTokens.value.strongText,
             size: 10,
             weight: '700'
           })
@@ -5902,7 +5896,7 @@ registerOverlay({
                     const bar = data?.current?.kLineData
                     const midpoint = bar ? (Number(bar.high) + Number(bar.low)) / 2 : 0
                     return {
-                      color: Number(sarValue) < midpoint ? '#089981' : '#f23645',
+                      color: Number(sarValue) < midpoint ? chartTokens.value.gain : chartTokens.value.loss,
                       size: Math.max(2, lineWidth)
                     }
                   }
@@ -6510,6 +6504,8 @@ registerOverlay({
       nextTick(() => _ensureWmLayer())
     })
 
+    watch(() => proxy.$store?.state?.app?.color, () => nextTick(updateChartTheme))
+
     watch(() => props.candleType, () => {
       if (!chartRef.value) return
       updateChartTheme()
@@ -6713,9 +6709,7 @@ registerOverlay({
       const width = Math.max(640, Number(options.width) || 1200)
       const height = Math.max(360, Number(options.height) || 675)
       const headerHeight = 54
-      const background = chartTheme.value === 'dark' ? '#111111' : '#ffffff'
-      const foreground = chartTheme.value === 'dark' ? '#f0f0f0' : '#1f1f1f'
-      const secondary = chartTheme.value === 'dark' ? '#9a9a9a' : '#707070'
+      const { surface: background, strongText: foreground, text: secondary } = chartTokens.value
       const canvas = document.createElement('canvas')
       canvas.width = width
       canvas.height = height
@@ -6908,16 +6902,11 @@ registerOverlay({
   width: 70% !important;
   flex: 0 0 70% !important;
   position: relative;
-  border-right: 1px solid #e8e8e8;
-  background: #fff;
+  border-right: 1px solid var(--qd-border);
+  background: var(--qd-surface);
   transition: background-color 0.3s;
   touch-action: pan-x pan-y;
-  -webkit-overflow-scrolling: touch;
-
-  &.theme-dark {
-    background: #141414;
-    border-right-color: #2a2a2a;
-  }
+  -webkit-overflow-scrolling: touch
 }
 
 .chart-left.chart-left--full {
@@ -6931,22 +6920,18 @@ registerOverlay({
   width: 100%;
   height: 100%;
   position: relative;
-  background: #fff;
+  background: var(--qd-surface);
   transition: background-color 0.3s;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
-  display: flex;
-
-  .theme-dark & {
-    background: #141414;
-  }
+  display: flex
 }
 
 .drawing-toolbar {
   flex-shrink: 0;
   width: 34px;
-  background: #fff;
-  border-right: 1px solid #e0e3eb;
+  background: var(--qd-surface);
+  border-right: 1px solid var(--qd-border);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6957,11 +6942,6 @@ registerOverlay({
   overflow-x: hidden;
 }
 
-.chart-left.theme-dark .drawing-toolbar {
-  background: #141414;
-  border-right-color: #2a2a2a;
-}
-
 .drawing-tool-btn {
   width: 28px;
   height: 28px;
@@ -6969,9 +6949,9 @@ registerOverlay({
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: var(--qd-radius-md);
   transition: all 0.2s;
-  color: #666;
+  color: var(--qd-text-secondary);
   font-size: 16px;
   user-select: none;
 }
@@ -6997,7 +6977,7 @@ registerOverlay({
   fill: currentColor;
   stroke: none;
   font-size: 6px;
-  font-weight: 700;
+  font-weight: 600;
   text-anchor: middle;
 }
 
@@ -7005,30 +6985,15 @@ registerOverlay({
   stroke-dasharray: 2 2;
 }
 
-.chart-left.theme-dark .drawing-tool-btn {
-  color: #787b86;
-}
-
 .drawing-tool-btn:hover {
-  background: #f0f3fa;
-  color: #2962ff;
-}
-
-.chart-left.theme-dark .drawing-tool-btn:hover {
-  background: #252525;
-  color: #d1d4dc;
+  background: var(--qd-surface-subtle);
+  color: var(--qd-accent);
 }
 
 .drawing-tool-btn.active {
-  background: #e8f0ff;
-  color: #2962ff;
+  background: var(--qd-surface-hover);
+  color: var(--qd-accent);
   border: 1px solid transparent;
-}
-
-.chart-left.theme-dark .drawing-tool-btn.active {
-  background: #252525;
-  color: #5b8cff;
-  border-color: transparent;
 }
 
 .drawing-toolbar .ant-divider-vertical {
@@ -7043,8 +7008,8 @@ registerOverlay({
   gap: 6px;
   min-height: 34px;
   padding: 3px 8px;
-  background: #fff;
-  border-bottom: 1px solid #e0e3eb;
+  background: var(--qd-surface);
+  border-bottom: 1px solid var(--qd-border);
   flex-wrap: nowrap;
   z-index: 1;
   position: relative;
@@ -7081,26 +7046,21 @@ registerOverlay({
     height: 30px;
     min-height: 30px;
     padding: 0 10px;
-    border-color: var(--qd-border-strong, #d5dde8);
-    border-radius: 6px;
-    background: var(--qd-surface-subtle, #f7f9fc);
-    color: var(--qd-text-secondary, #5f6b7a);
+    border-color: var(--qd-border-strong);
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface-subtle);
+    color: var(--qd-text-secondary);
     font-size: 12px;
     font-weight: 500;
 
     &:hover,
     &:focus-visible {
-      border-color: var(--primary-color, #1890ff);
-      color: var(--primary-color, #1890ff);
+      border-color: var(--qd-accent);
+      color: var(--qd-accent);
     }
   }
 
   .indicator-active-bar { flex: 0 1 auto; gap: 8px; flex-wrap: wrap; overflow: visible; }
-}
-
-.chart-left.theme-dark .indicator-toolbar--overlay {
-  border: 0;
-  background: transparent;
 }
 
 .indicator-toolbar::-webkit-scrollbar {
@@ -7134,38 +7094,21 @@ registerOverlay({
   gap: 5px;
   height: 27px;
   padding: 0 9px;
-  color: #434651;
-  border-color: #d8dbe3;
-  border-radius: 5px;
-  background: #fff;
+  color: var(--qd-text-secondary);
+  border-color: var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface);
   box-shadow: none;
 }
 
 .indicator-library-trigger:hover,
 .indicator-library-trigger:focus {
-  color: #ff5b22;
-  border-color: #ff8a65;
-}
-
-.chart-left.theme-dark .indicator-library-trigger {
-  color: #d1d4dc;
-  border-color: #36383f;
-  background: #1d1f24;
-}
-
-.chart-left.theme-dark .indicator-library-trigger:hover,
-.chart-left.theme-dark .indicator-library-trigger:focus {
-  color: #ff7a45;
-  border-color: #ff6b35;
+  color: var(--qd-loss);
+  border-color: var(--qd-loss);
 }
 
 .indicator-active-bar::-webkit-scrollbar {
   display: none;
-}
-
-.chart-left.theme-dark .indicator-active-bar {
-  background: transparent;
-  border-color: transparent;
 }
 
 .indicator-editor-form {
@@ -7176,102 +7119,28 @@ registerOverlay({
 
 .indicator-editor-field__label {
   margin-bottom: 8px;
-  color: #262626;
+  color: var(--qd-text);
   font-weight: 600;
 }
 
 .indicator-editor-field__hint {
   margin-top: 6px;
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
 }
 
 .indicator-editor-color {
   width: 100%;
   height: 36px;
   padding: 4px;
-  border: 1px solid #d9d9d9;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface);
   cursor: pointer;
 }
 
-.chart-left.theme-dark .indicator-editor-color {
-  border-color: #434343;
-  background: #1f1f1f;
-}
-
 .indicator-editor-empty {
-  color: #8c8c8c;
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-content {
-  background: #1f1f1f;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-header {
-  background: #1f1f1f;
-  border-bottom: 1px solid #303030;
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-title {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-close {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-close:hover {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-body {
-  background: #1f1f1f;
-}
-
-::v-deep .indicator-editor-modal--dark .ant-modal-footer {
-  background: #1f1f1f;
-  border-top: 1px solid #303030;
-}
-
-::v-deep .indicator-editor-modal--dark .ant-input-number {
-  background: #141414;
-  border-color: #434343;
-}
-
-::v-deep .indicator-editor-modal--dark .ant-input-number-input {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-::v-deep .indicator-editor-modal--dark .ant-input-number-handler-wrap {
-  background: #141414;
-  border-left-color: #303030;
-}
-
-::v-deep .indicator-editor-modal--dark .ant-input-number-handler {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-::v-deep .indicator-editor-modal--dark .ant-input-number:hover,
-::v-deep .indicator-editor-modal--dark .ant-input-number-focused {
-  border-color: var(--primary-color-active, #177ddc);
-}
-
-::v-deep .indicator-editor-modal--dark .indicator-editor-field__label {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-::v-deep .indicator-editor-modal--dark .indicator-editor-field__hint,
-::v-deep .indicator-editor-modal--dark .indicator-editor-empty {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-::v-deep .indicator-editor-modal--dark .indicator-editor-color {
-  background: #141414;
-  border-color: #434343;
+  color: var(--qd-text-muted);
 }
 
 .chart-content-area {
@@ -7288,13 +7157,12 @@ registerOverlay({
   flex: 0 0 auto;
   min-height: 40px;
   margin: 6px 12px 0;
-  color: #6a6d78;
+  color: var(--qd-text-secondary);
   font-size: 11px;
   line-height: 20px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.chart-left.theme-dark .candle-detail-line { color: #9ca3af; }
 
 .qd-wm-layer {
   position: absolute !important;
@@ -7314,14 +7182,13 @@ registerOverlay({
   z-index: 9;
   min-width: 148px;
   max-width: min(360px, calc(100% - 64px));
-  color: #273142;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09);
+  color: var(--qd-text);
+  background: var(--qd-surface);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  box-shadow: none;
   overflow: hidden;
   pointer-events: none;
-  backdrop-filter: blur(4px);
 }
 
 .qd-indicator-table--top-left {
@@ -7349,7 +7216,7 @@ registerOverlay({
   font-size: 11px;
   font-weight: 600;
   line-height: 1.25;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  border-bottom: 1px solid var(--qd-border);
 }
 
 .qd-indicator-table__row {
@@ -7363,42 +7230,21 @@ registerOverlay({
   min-width: 0;
   padding: 4px 7px;
   overflow: hidden;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .qd-indicator-table__row--header {
-  color: #667085;
+  color: var(--qd-text-secondary);
   font-weight: 600;
-  background: rgba(15, 23, 42, 0.035);
+  background: var(--qd-surface-subtle);
 }
 
 .qd-indicator-table--compact .qd-indicator-table__row > span {
   padding-top: 3px;
   padding-bottom: 3px;
-}
-
-.chart-left.theme-dark .qd-indicator-table {
-  color: rgba(255, 255, 255, 0.86);
-  background: rgba(20, 20, 20, 0.92);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-}
-
-.chart-left.theme-dark .qd-indicator-table__title {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-}
-
-.chart-left.theme-dark .qd-indicator-table__row--header {
-  color: rgba(255, 255, 255, 0.58);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.chart-left.theme-dark .indicator-toolbar {
-  background: #141414;
-  border-bottom-color: #2a2a2a;
 }
 
 .indicator-btn {
@@ -7407,10 +7253,10 @@ registerOverlay({
   font-size: 11px;
   font-weight: 500;
   line-height: 22px;
-  color: #6a6d78;
+  color: var(--qd-text-secondary);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--qd-radius-md);
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
@@ -7419,34 +7265,15 @@ registerOverlay({
   user-select: none;
 }
 
-.chart-left.theme-dark .indicator-btn {
-  color: #787b86;
-  background: transparent;
-  border-color: transparent;
-}
-
 .indicator-btn:hover {
-  color: #131722;
+  color: var(--qd-text);
   border-color: transparent;
-  background: #f0f3fa;
-}
-
-.chart-left.theme-dark .indicator-btn:hover {
-  color: #d1d4dc;
-  border-color: transparent;
-  background: #252525;
+  background: var(--qd-surface-subtle);
 }
 
 .indicator-btn.active {
-  color: #2962ff;
-  background: #e8f0ff;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.chart-left.theme-dark .indicator-btn.active {
-  color: #5b8cff;
-  background: rgba(41, 98, 255, 0.16);
+  color: var(--qd-accent);
+  background: var(--qd-surface-hover);
   border-color: transparent;
   box-shadow: none;
 }
@@ -7455,15 +7282,11 @@ registerOverlay({
   flex: 1;
   width: 100%;
   min-width: 0;
-  background: #fff;
+  background: var(--qd-surface);
   transition: background-color 0.3s;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
-  overflow: hidden;
-
-  .theme-dark & {
-    background: #141414;
-  }
+  overflow: hidden
 }
 
 .chart-overlay {
@@ -7472,16 +7295,11 @@ registerOverlay({
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--qd-surface);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1;
-  backdrop-filter: blur(2px);
-}
-
-.chart-left.theme-dark .chart-overlay {
-  background: rgba(20, 20, 20, 0.95);
 }
 
 .chart-refresh-indicator {
@@ -7493,37 +7311,28 @@ registerOverlay({
   height: 30px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface);
+  box-shadow: none;
   z-index: 3;
   pointer-events: none;
-}
-
-.chart-left.theme-dark .chart-refresh-indicator {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(32, 32, 32, 0.9);
 }
 
 .error-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: #333;
+  color: var(--qd-text);
 }
 
 .initial-hint {
-  background: rgba(255, 255, 255, 0.98);
-}
-
-.chart-left.theme-dark .initial-hint {
-  background: rgba(20, 20, 20, 0.98);
+  background: var(--qd-surface);
 }
 
 .hint-box {
   text-align: center;
-  color: #666;
+  color: var(--qd-text-secondary);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7532,16 +7341,12 @@ registerOverlay({
 }
 
 .pyodide-warning {
-  background: rgba(255, 255, 255, 0.98);
-}
-
-.chart-left.theme-dark .pyodide-warning {
-  background: rgba(20, 20, 20, 0.98);
+  background: var(--qd-surface);
 }
 
 .warning-box {
   text-align: center;
-  color: #666;
+  color: var(--qd-text-secondary);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7552,51 +7357,27 @@ registerOverlay({
 .warning-title {
   font-size: 16px;
   font-weight: 600;
-  color: #faad14;
+  color: var(--qd-warning);
   margin-bottom: 8px;
 }
 
 .warning-desc {
   font-size: 14px;
-  color: #666;
+  color: var(--qd-text-secondary);
   line-height: 1.6;
-}
-
-.chart-left.theme-dark .warning-box {
-  color: #d1d4dc;
-}
-
-.chart-left.theme-dark .warning-title {
-  color: #faad14;
-}
-
-.chart-left.theme-dark .warning-desc {
-  color: #868993;
-}
-
-.chart-left.theme-dark .hint-box {
-  color: #d1d4dc;
 }
 
 .hint-title {
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--qd-text);
   margin-bottom: 12px;
-}
-
-.chart-left.theme-dark .hint-title {
-  color: #d1d4dc;
 }
 
 .hint-desc {
   font-size: 14px;
-  color: #999;
+  color: var(--qd-text-muted);
   line-height: 1.6;
-}
-
-.chart-left.theme-dark .hint-desc {
-  color: #787b86;
 }
 
 .history-loading-hint {
@@ -7608,22 +7389,15 @@ registerOverlay({
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.98) !important;
-  border: 1px solid #e8e8e8;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  background: var(--qd-surface) !important;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-sm);
+  box-shadow: none;
   font-size: 14px;
-  color: #666 !important;
-  backdrop-filter: blur(4px);
+  color: var(--qd-text-secondary) !important;
   pointer-events: none;
   visibility: visible !important;
   opacity: 1 !important;
-}
-
-.chart-left.theme-dark .history-loading-hint {
-  background: rgba(20, 20, 20, 0.98) !important;
-  border-color: #2a2a2a;
-  color: #d1d4dc !important;
 }
 
 .history-loading-hint .ant-btn {
@@ -7677,7 +7451,7 @@ registerOverlay({
     width: 100% !important;
     min-width: 100% !important;
     border-right: none;
-    border-bottom: 1px solid #e8e8e8;
+    border-bottom: 1px solid var(--qd-border);
     height: 600px !important;
     min-height: 600px !important;
   }
@@ -7760,15 +7534,15 @@ registerOverlay({
   max-height: 360px;
   padding: 6px;
   overflow-y: auto;
-  border: 1px solid #e0e3eb;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(19, 23, 34, 0.14);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  box-shadow: var(--qd-shadow-raised);
 }
 
 .chart-indicator-menu .ant-dropdown-menu-item {
   min-width: 0;
   padding: 7px 9px;
-  border-radius: 5px;
+  border-radius: var(--qd-radius-md);
 }
 
 .chart-indicator-menu .indicator-library-menu__item {
@@ -7783,22 +7557,6 @@ registerOverlay({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.chart-indicator-menu--dark .ant-dropdown-menu {
-  color: #d1d4dc;
-  background: #1d1f24;
-  border-color: #36383f;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
-}
-
-.chart-indicator-menu--dark .ant-dropdown-menu-item {
-  color: #d1d4dc;
-}
-
-.chart-indicator-menu--dark .ant-dropdown-menu-item:hover {
-  color: #fff;
-  background: #292c33;
 }
 
 @media (max-width: 640px) {

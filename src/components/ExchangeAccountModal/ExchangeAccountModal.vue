@@ -212,8 +212,8 @@ export default {
       return this.allCryptoExchangeList.filter(item => enabled.has(item.id))
     },
     modalWrapClass () {
-      const base = 'profile-exchange-modal'
-      return this.isDarkTheme ? `${base} ${base}--dark` : base
+      const base = 'profile-exchange-modal qd-ui'
+      return this.isDarkTheme ? `${base} profile-exchange-modal--dark` : base
     },
     exchangeSelectDropdownClass () {
       const base = 'profile-exchange-select-dropdown'
@@ -493,12 +493,12 @@ export default {
 </script>
 
 <style lang="less">
-@exchange-dark-bg: #1c1c1c;
-@exchange-dark-border: #2a2a2a;
-@exchange-dark-input: #141414;
-@exchange-dark-text: #c9d1d9;
-@exchange-dark-muted: #8b949e;
-@exchange-dark-title: #e0e6ed;
+@exchange-dark-bg: var(--qd-surface);
+@exchange-dark-border: var(--qd-border-strong);
+@exchange-dark-input: var(--qd-surface);
+@exchange-dark-text: var(--qd-text);
+@exchange-dark-muted: var(--qd-text-secondary);
+@exchange-dark-title: var(--qd-text);
 
 .profile-exchange-modal .exchange-account-form {
   .egress-ip-block {
@@ -512,9 +512,9 @@ export default {
     gap: 12px;
     margin: 0 0 16px;
     padding: 12px 14px;
-    border: 1px solid rgba(24, 144, 255, 0.18);
-    border-radius: 10px;
-    background: linear-gradient(90deg, rgba(24, 144, 255, 0.06) 0%, rgba(82, 196, 26, 0.04) 100%);
+    border: 1px solid var(--qd-outline);
+    border-radius: var(--qd-radius);
+    background: var(--qd-tint);
   }
 
   .exchange-api-doc-callout__content {
@@ -531,8 +531,8 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(24, 144, 255, 0.12);
-    color: var(--primary-color, #1890ff);
+    background: var(--qd-tint);
+    color: var(--qd-accent);
     flex: 0 0 auto;
   }
 
@@ -541,14 +541,14 @@ export default {
   }
 
   .exchange-api-doc-callout__title {
-    color: rgba(0, 0, 0, 0.85);
+    color: var(--qd-text);
     font-size: 13px;
     font-weight: 600;
     line-height: 1.5;
   }
 
   .exchange-api-doc-callout__hint {
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--qd-text-secondary);
     font-size: 12px;
     line-height: 1.5;
     margin-top: 2px;
@@ -583,7 +583,7 @@ export default {
     flex: 0 0 auto;
     min-width: 42px;
     font-size: 12px;
-    color: rgba(0, 0, 0, 0.55);
+    color: var(--qd-text-secondary);
   }
 
   .egress-ip-value {
@@ -592,17 +592,17 @@ export default {
     font-family: Consolas, ui-monospace, monospace;
     font-size: 12px;
     padding: 6px 10px;
-    border-radius: 4px;
-    border: 1px solid #d9d9d9;
-    background: #fafafa;
-    color: #262626;
+    border-radius: var(--qd-radius-sm);
+    border: 1px solid var(--qd-border);
+    background: var(--qd-surface-subtle);
+    color: var(--qd-text);
     word-break: break-all;
   }
 
   .field-hint {
     margin-top: 6px;
     font-size: 12px;
-    color: rgba(0, 0, 0, 0.45);
+    color: var(--qd-text-muted);
     display: flex;
     align-items: flex-start;
     gap: 6px;
@@ -615,10 +615,10 @@ export default {
     align-items: center;
     gap: 6px;
     &.success {
-      color: #52c41a;
+      color: var(--qd-gain);
     }
     &.error {
-      color: #f5222d;
+      color: var(--qd-loss);
     }
   }
 }
@@ -626,7 +626,7 @@ export default {
 .profile-exchange-modal--dark {
   .ant-modal-content {
     background: @exchange-dark-bg;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--qd-shadow-raised);
   }
 
   .ant-modal-header {
@@ -727,16 +727,6 @@ export default {
       color: @exchange-dark-muted !important;
     }
 
-    .exchange-api-doc-callout {
-      background: linear-gradient(90deg, rgba(24, 144, 255, 0.12) 0%, rgba(82, 196, 26, 0.08) 100%);
-      border-color: rgba(88, 166, 255, 0.26);
-    }
-
-    .exchange-api-doc-callout__icon {
-      background: rgba(88, 166, 255, 0.16);
-      color: #58a6ff;
-    }
-
     .exchange-api-doc-callout__title {
       color: @exchange-dark-title;
     }
@@ -746,7 +736,7 @@ export default {
     }
 
     .exchange-api-doc-callout__action {
-      color: #58a6ff;
+      color: var(--qd-accent);
     }
 
     .egress-ip-value {
@@ -756,7 +746,7 @@ export default {
     }
 
     a.egress-ip-action {
-      color: #58a6ff;
+      color: var(--qd-accent);
     }
 
     .egress-ip-kind {
@@ -764,12 +754,12 @@ export default {
     }
 
     .ant-alert {
-      background: rgba(250, 173, 20, 0.12);
-      border-color: rgba(250, 173, 20, 0.45);
+      background: var(--qd-warning-soft);
+      border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
     }
 
     .ant-alert-message {
-      color: #ffc53d;
+      color: var(--qd-warning);
     }
 
     .ant-alert-description {
@@ -777,7 +767,7 @@ export default {
     }
 
     .ant-alert-icon {
-      color: #faad14;
+      color: var(--qd-warning);
     }
 
     .field-hint {
@@ -795,15 +785,7 @@ export default {
     }
 
     .test-result-msg {
-      color: @exchange-dark-text;
-
-      &.success {
-        color: #73d13d;
-      }
-
-      &.error {
-        color: #ff7875;
-      }
+      color: @exchange-dark-text
     }
   }
 }
@@ -816,11 +798,11 @@ export default {
   }
 
   .ant-select-dropdown-menu-item:hover {
-    background: #2a2a2a;
+    background: var(--qd-text-muted);
   }
 
   .ant-select-dropdown-menu-item-selected {
-    background: #2a2a2a !important;
+    background: var(--qd-text-muted) !important;
     color: @exchange-dark-title;
     font-weight: 500;
   }

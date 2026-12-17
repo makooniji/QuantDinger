@@ -18,36 +18,36 @@
     margin-right: 8px;
     font-size: 12px;
     font-weight: 600;
-    color: rgba(0, 0, 0, 0.45);
+    color: var(--qd-text-muted);
   }
 }
 
 body.dark,
 body.realdark {
   .@{header-menu-prefix-cls} {
-    background: #1f1f1f;
-    border: 1px solid #303030;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    background: var(--qd-surface-raised);
+    border: 1px solid var(--qd-border);
+    box-shadow: 0 10px 28px var(--qd-text-muted);
 
     .ant-dropdown-menu-item {
-      color: rgba(255, 255, 255, 0.82);
+      color: var(--qd-text);
 
       &:hover {
-        background: #2a2a2a;
+        background: var(--qd-surface-hover);
       }
     }
 
     .ant-dropdown-menu-item-selected {
-      color: var(--primary-color-hover, #40a9ff);
-      background: rgba(24, 144, 255, 0.14);
+      color: var(--qd-accent-text);
+      background: var(--qd-tint);
     }
 
     .language-code {
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--qd-text-muted);
     }
 
     .ant-dropdown-menu-item-selected .language-code {
-      color: var(--primary-color-hover, #40a9ff);
+      color: var(--qd-accent-text);
     }
   }
 }
@@ -71,7 +71,7 @@ body.realdark {
   }
 
   &:hover {
-    background: rgba(0, 0, 0, 0.04);
+    background: var(--qd-surface-hover);
   }
 
   > i,

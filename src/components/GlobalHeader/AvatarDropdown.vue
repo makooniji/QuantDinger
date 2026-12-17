@@ -2,7 +2,7 @@
   <span v-if="currentUser && currentUser.name" class="ant-pro-account-avatar qd-account-trigger">
     <a-dropdown placement="bottomRight" overlayClassName="qd-account-dropdown">
       <span class="account-identity" @click.stop="handleProfile">
-        <a-avatar :size="28" :src="currentUser.avatar" class="antd-pro-global-header-index-avatar" />
+        <a-avatar :size="28" icon="user" :src="currentUser.avatar" class="antd-pro-global-header-index-avatar" />
         <span class="account-name">{{ currentUser.name }}</span>
       </span>
       <a-menu slot="overlay" mode="vertical" class="qd-account-menu" :selected-keys="[]">
@@ -179,21 +179,19 @@ export default {
     transition: background 0.16s ease, color 0.16s ease;
 
     &:hover {
-      background: rgba(15, 23, 42, 0.05);
-      color: var(--primary-color, #1890ff);
+      background: var(--qd-surface-hover);
     }
   }
 
   .antd-pro-global-header-index-avatar {
     flex: 0 0 auto;
     margin: 0 !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
   }
 
   .account-name {
     max-width: 104px;
     overflow: hidden;
-    color: rgba(15, 23, 42, 0.86);
+    color: var(--qd-text);
     font-size: 13px;
     font-weight: 600;
     text-overflow: ellipsis;
@@ -206,22 +204,22 @@ export default {
     justify-content: center;
     gap: 6px;
     min-width: 64px;
-    height: 38px;
+    height: 34px;
     padding: 0 11px;
-    border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 18%, transparent);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--primary-color, #1890ff);
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    background: transparent;
+    color: var(--qd-text-secondary);
     font-size: 12px;
     font-weight: 600;
-    line-height: 36px;
+    line-height: 32px;
     white-space: nowrap;
     cursor: pointer;
     transition: background 0.16s ease, border-color 0.16s ease;
 
     &:hover {
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 34%, transparent);
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 4%, #fff);
+      border-color: var(--qd-border-strong);
+      background: var(--qd-surface-hover);
     }
 
     .anticon {
@@ -229,9 +227,10 @@ export default {
     }
 
     strong {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-text);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
   }
 
@@ -240,13 +239,12 @@ export default {
     align-items: center;
     justify-content: center;
     min-width: 60px;
-    height: 38px;
+    height: 34px;
     padding: 0 14px;
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
     font-size: 12px;
     font-weight: 600;
     line-height: 36px;
-    box-shadow: 0 2px 6px color-mix(in srgb, var(--primary-color, #1890ff) 18%, transparent);
 
     span {
       line-height: 1;
@@ -299,41 +297,6 @@ export default {
   }
 }
 
-body.dark .qd-account-trigger,
-body.realdark .qd-account-trigger,
-.ant-layout.dark .qd-account-trigger,
-.ant-layout.realdark .qd-account-trigger,
-.ant-pro-layout.dark .qd-account-trigger,
-.ant-pro-layout.realdark .qd-account-trigger {
-  .account-credits {
-    border-color: rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--primary-color, #1890ff) !important;
-
-    &:hover {
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 36%, transparent);
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
-    }
-  }
-
-  .account-identity:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .account-name {
-    color: rgba(248, 250, 252, 0.92) !important;
-  }
-}
-
-body.dark .qd-account-trigger,
-body.realdark .qd-account-trigger,
-.ant-layout.dark .qd-account-trigger,
-.ant-layout.realdark .qd-account-trigger,
-.ant-pro-layout.dark .qd-account-trigger,
-.ant-pro-layout.realdark .qd-account-trigger {
-  background: transparent;
-}
-
 .ant-pro-drop-down {
   .action {
     margin-right: 8px;
@@ -349,13 +312,13 @@ body.realdark .qd-account-trigger,
 
     .account-credits {
       min-width: 58px;
-      height: 38px;
+      height: 34px;
       padding: 0 8px;
     }
 
     .account-recharge {
       min-width: 56px;
-      height: 38px;
+      height: 34px;
       padding: 0 10px;
     }
   }
@@ -383,28 +346,28 @@ body.realdark .qd-account-menu.ant-menu,
 .ant-layout.realdark .qd-account-menu.ant-menu,
 .ant-pro-layout.dark .qd-account-menu.ant-menu,
 .ant-pro-layout.realdark .qd-account-menu.ant-menu {
-  background-color: #1f1f1f;
-  border: 1px solid #303030;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  background-color: var(--qd-surface-raised);
+  border: 1px solid var(--qd-border);
+  box-shadow: var(--qd-shadow-raised);
 
   .ant-dropdown-menu-item,
   .ant-menu-item {
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--qd-text);
 
     &:hover,
     &.ant-dropdown-menu-item-selected,
     &.ant-menu-item-selected {
-      background-color: #262626;
+      background-color: var(--qd-surface-hover);
       color: var(--primary-color, #1890ff);
     }
 
     .anticon {
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--qd-text);
     }
   }
 
   .ant-dropdown-menu-item-divider {
-    background-color: #303030;
+    background-color: var(--qd-border);
   }
 }
 </style>

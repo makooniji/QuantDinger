@@ -335,9 +335,9 @@ export default {
 .market-catalog {
   width: 100%;
   overflow: hidden;
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-surface);
 
   &__scroller {
     width: 100%;
@@ -382,11 +382,11 @@ export default {
   &__head {
     min-height: 36px;
     padding: 0 12px;
-    color: #64748b;
+    color: var(--qd-text-secondary);
     font-size: 11px;
     font-weight: 600;
-    background: #f7f9fb;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    background: var(--qd-surface-subtle);
+    border-bottom: 1px solid var(--qd-border);
 
     .catalog-col {
       overflow: hidden;
@@ -399,11 +399,11 @@ export default {
     width: 100%;
     min-height: 68px;
     padding: 7px 12px;
-    color: #1f2937;
+    color: var(--qd-text);
     font: inherit;
     text-align: left;
     border: 0;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+    border-bottom: 1px solid var(--qd-border);
     background: transparent;
     cursor: pointer;
     transition: background 0.16s ease;
@@ -414,12 +414,12 @@ export default {
 
     &:hover,
     &:focus-visible {
-      background: rgba(19, 194, 194, 0.045);
+      background: var(--qd-tint);
       outline: none;
 
       .catalog-open {
-        color: #fff;
-        background: #13c2c2;
+        color: var(--qd-on-primary);
+        background: var(--qd-accent-fill);
       }
     }
   }
@@ -444,7 +444,7 @@ export default {
   cursor: pointer;
 
   &:focus-visible {
-    color: #13a8a8;
+    color: var(--qd-accent);
     outline: none;
   }
 }
@@ -479,7 +479,7 @@ export default {
   }
 
   &.is-active {
-    color: #13a8a8;
+    color: var(--qd-accent);
     opacity: 1;
   }
 }
@@ -506,9 +506,9 @@ export default {
 
   &__title {
     overflow: hidden;
-    color: #162033;
+    color: var(--qd-text);
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -516,7 +516,7 @@ export default {
 
   &__desc {
     overflow: hidden;
-    color: #7b8798;
+    color: var(--qd-text-muted);
     font-size: 11px;
     line-height: 1.25;
     text-overflow: ellipsis;
@@ -529,8 +529,8 @@ export default {
   width: 82px;
   height: 46px;
   overflow: hidden;
-  border-radius: 5px;
-  background: #111;
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-text-muted);
 
   img {
     width: 100%;
@@ -556,41 +556,41 @@ export default {
 .catalog-vip-free {
   flex-shrink: 0;
   padding: 1px 5px;
-  border-radius: 9px;
-  font-size: 9px;
-  font-weight: 700;
+  border-radius: var(--qd-radius);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .catalog-vip-free {
-  color: #8a5400;
-  background: rgba(250, 173, 20, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(250, 173, 20, 0.32);
+  color: var(--qd-warning);
+  background: var(--qd-warning-soft);
+  box-shadow: none;
 }
 
 .catalog-new {
-  color: #087f78;
-  background: rgba(19, 194, 194, 0.12);
+  color: var(--qd-text);
+  background: var(--qd-tint);
 }
 
 .catalog-owned {
-  color: #64748b;
-  background: #eef2f6;
+  color: var(--qd-text-secondary);
+  background: var(--qd-surface-hover);
 
   &--purchased {
-    color: #2f7a16;
-    background: rgba(82, 196, 26, 0.12);
+    color: var(--qd-gain);
+    background: var(--qd-gain-soft);
   }
 }
 
 .catalog-chip {
   overflow: hidden;
   padding: 2px 6px;
-  color: #41506a;
-  font-size: 10px;
+  color: var(--qd-text-secondary);
+  font-size: 11px;
   line-height: 1.35;
   text-overflow: ellipsis;
-  border-radius: 4px;
-  background: #f0f3f7;
+  border-radius: var(--qd-radius-sm);
+  background: var(--qd-surface-hover);
 
   &--plain {
     justify-content: center;
@@ -598,13 +598,13 @@ export default {
   }
 
   &--source-visible {
-    color: #047857;
-    background: #ecfdf5;
+    color: var(--qd-gain);
+    background: var(--qd-surface-hover);
   }
 
   &--source-hidden {
-    color: #b45309;
-    background: #fff7ed;
+    color: var(--qd-warning);
+    background: var(--qd-surface-subtle);
   }
 }
 
@@ -619,7 +619,7 @@ export default {
   align-items: center;
   gap: 6px;
   overflow: hidden;
-  color: #475569;
+  color: var(--qd-text-secondary);
   font-size: 11px;
 
   > span:last-child {
@@ -631,7 +631,7 @@ export default {
 
 .catalog-muted,
 .catalog-stat {
-  color: #6b778c;
+  color: var(--qd-text-secondary);
   font-size: 11px;
 }
 
@@ -642,7 +642,7 @@ export default {
 }
 
 .catalog-rating .anticon {
-  color: #f5a623;
+  color: var(--qd-warning);
 }
 
 .catalog-score-cell {
@@ -659,63 +659,63 @@ export default {
   padding: 3px 7px;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  font-weight: 750;
+  font-weight: 600;
   border-radius: 999px;
 
   &--top {
-    color: #a85b00;
-    background: rgba(250, 173, 20, 0.17);
+    color: var(--qd-warning);
+    background: var(--qd-warning-soft);
   }
 
   &--good {
-    color: #087f5b;
-    background: rgba(16, 185, 129, 0.12);
+    color: var(--qd-gain);
+    background: var(--qd-gain-soft);
   }
 
   &--mid {
-    color: #5f6b7a;
-    background: rgba(100, 116, 139, 0.12);
+    color: var(--qd-text-secondary);
+    background: var(--qd-surface-hover);
   }
 
   &--low {
-    color: #c2414b;
-    background: rgba(229, 72, 77, 0.11);
+    color: var(--qd-loss);
+    background: var(--qd-loss-soft);
   }
 }
 
 .catalog-number {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 600;
 
   &--positive {
-    color: #16a36a;
+    color: var(--qd-gain);
   }
 
   &--negative {
-    color: #e5484d;
+    color: var(--qd-loss);
   }
 
   &--caution {
-    color: #b7791f;
+    color: var(--qd-warning);
   }
 }
 
 .catalog-price {
   justify-content: center;
   padding: 3px 7px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 650;
+  border-radius: var(--qd-radius-md);
+  font-size: 11px;
+  font-weight: 600;
 
   &--free {
-    color: #2f7a16;
-    background: rgba(82, 196, 26, 0.12);
+    color: var(--qd-gain);
+    background: var(--qd-gain-soft);
   }
 
   &--paid {
-    color: #9a5a00;
-    background: rgba(250, 173, 20, 0.16);
+    color: var(--qd-warning);
+    background: var(--qd-warning-soft);
   }
 }
 
@@ -724,70 +724,11 @@ export default {
   justify-content: center;
   min-width: 52px;
   padding: 4px 8px;
-  color: #099e9e;
-  font-size: 10px;
-  font-weight: 650;
-  border: 1px solid rgba(19, 194, 194, 0.55);
-  border-radius: 5px;
+  color: var(--qd-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--qd-accent);
+  border-radius: var(--qd-radius-md);
   transition: all 0.16s ease;
-}
-
-.market-catalog--dark {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: #1f1f1f;
-
-  .market-catalog__head {
-    color: rgba(255, 255, 255, 0.56);
-    background: #252525;
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .market-catalog__row {
-    color: rgba(255, 255, 255, 0.82);
-    border-bottom-color: rgba(255, 255, 255, 0.07);
-
-    &:hover,
-    &:focus-visible {
-      background: rgba(19, 194, 194, 0.09);
-    }
-  }
-
-  .catalog-item__title {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .catalog-item__desc,
-  .catalog-muted,
-  .catalog-stat,
-  .catalog-author {
-    color: rgba(255, 255, 255, 0.56);
-  }
-
-  .catalog-chip,
-  .catalog-owned {
-    color: rgba(255, 255, 255, 0.68);
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .catalog-vip-free {
-    color: #ffd666;
-    background: rgba(250, 173, 20, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(250, 173, 20, 0.3);
-  }
-
-  .catalog-chip--source-visible {
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.18);
-  }
-
-  .catalog-chip--source-hidden {
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.18);
-  }
-
-  .catalog-score--top { color: #ffd666; }
-  .catalog-score--good { color: #6ee7b7; }
-  .catalog-score--mid { color: #d1d5db; }
-  .catalog-score--low { color: #ff9ca3; }
 }
 </style>

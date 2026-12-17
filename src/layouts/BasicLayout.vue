@@ -16,11 +16,11 @@
     >
 
       <template #menuHeaderRender>
-        <div class="sidebar-logo-wrapper" :class="{ 'sidebar-logo-wrapper--collapsed': collapsed }">
+        <div class="sidebar-logo-wrapper" :class="{ 'sidebar-logo-wrapper--collapsed': collapsed && !isMobile }">
           <brand-identity
             :name="brandName"
             :theme="settings.theme"
-            :compact="collapsed"
+            :compact="collapsed && !isMobile"
             :wide-logo="currentRemoteLogo"
             :compact-logo="collapsedRemoteLogo"
           />
@@ -166,72 +166,6 @@
     >
       <a-icon type="close" />
     </button>
-
-    <div v-if="false" class="custom-menu-footer" :class="{ 'collapsed': collapsed, 'drawer-open': isMobile && isDrawerOpen, 'drawer-animating': isMobile && isDrawerAnimating }">
-      <div v-if="!collapsed" class="menu-footer-content">
-        <div class="footer-section">
-          <div class="section-title">{{ $t('menu.footer.contactUs') }}</div>
-          <div class="section-links">
-            <a :href="menuFooterConfig.contact.support_url" target="_blank">{{ $t('menu.footer.support') }}</a>
-            <span class="separator">|</span>
-            <a :href="menuFooterConfig.contact.feature_request_url" target="_blank">{{ $t('menu.footer.featureRequest') }}</a>
-          </div>
-        </div>
-
-        <div class="footer-section">
-          <div class="section-title">{{ $t('menu.footer.getSupport') }}</div>
-          <div class="section-links">
-            <a :href="'mailto:' + menuFooterConfig.contact.email">{{ $t('menu.footer.email') }}</a>
-            <span class="separator">|</span>
-            <a :href="menuFooterConfig.contact.live_chat_url" target="_blank">{{ $t('menu.footer.liveChat') }}</a>
-          </div>
-        </div>
-
-        <div class="footer-section" v-if="menuFooterConfig.social_accounts && menuFooterConfig.social_accounts.length > 0">
-          <div class="section-title">{{ $t('menu.footer.socialAccounts') }}</div>
-          <div class="social-icons">
-            <a
-              v-for="(account, index) in menuFooterConfig.social_accounts"
-              :key="index"
-              :href="account.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              :title="account.name"
-              class="social-icon"
-            >
-              <Icon :icon="`simple-icons:${account.icon}`" class="social-icon-svg" />
-            </a>
-          </div>
-        </div>
-
-        <div class="footer-section">
-          <div class="section-links">
-            <a
-              v-if="menuFooterConfig.legal.user_agreement_url"
-              :href="menuFooterConfig.legal.user_agreement_url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >{{ $t('menu.footer.userAgreement') }}</a>
-            <a v-else @click="showLegalModal = true">{{ $t('menu.footer.userAgreement') }}</a>
-            <span class="separator">&</span>
-            <a
-              v-if="menuFooterConfig.legal.privacy_policy_url"
-              :href="menuFooterConfig.legal.privacy_policy_url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >{{ $t('menu.footer.privacyPolicy') }}</a>
-            <a v-else @click="showPrivacyModal = true">{{ $t('menu.footer.privacyPolicy') }}</a>
-          </div>
-        </div>
-
-        <div class="footer-section copyright">
-          {{ menuFooterConfig.copyright }}
-        </div>
-        <div class="footer-section version">
-          V{{ appVersion }}
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -306,8 +240,6 @@ export default {
       showLegalModal: false,
       showPrivacyModal: false,
       refreshKey: 0,
-      isDrawerOpen: false,
-      isDrawerAnimating: false,
       isInitialThemeColorLoad: true
     }
   },
@@ -332,23 +264,14 @@ export default {
       return {
         ...this.settings,
         theme,
-        siderWidth: 208,
-        collapsedWidth: 60
+        siderWidth: 216,
+        collapsedWidth: 70
       }
     },
     currentPageTitle () {
       const title = this.$route && this.$route.meta && this.$route.meta.title
       if (!title) return this.title
       return this.$te && this.$te(title) ? this.$t(title) : title
-    },
-    showAdminMenuDivider () {
-      const routes = this.mainMenu.find(item => item.path === '/')
-      const children = (routes && routes.children) || []
-      return children.some(route => {
-        if (route.hidden) return false
-        const perms = (route.meta && route.meta.permission) || []
-        return perms.includes('admin')
-      })
     },
     menuFooterConfig () {
       return this.brandConfig
@@ -446,17 +369,8 @@ export default {
     }, { immediate: true })
   },
   watch: {
-    mainMenu: {
-      handler () {
-        this.scheduleAdminMenuDivider()
-      },
-      deep: true
-    },
-    collapsed () {
-      this.scheduleAdminMenuDivider()
-    },
-    showAdminMenuDivider () {
-      this.scheduleAdminMenuDivider()
+    '$route.path' () {
+      if (this.isMobile) this.closeMobileMenu()
     }
   },
   mounted () {
@@ -478,106 +392,9 @@ export default {
         this.$refs.settingDrawer.showDrawer()
       }
     })
-
-    // Footer config is static for local OSS build
-
-    this.$nextTick(() => {
-      setTimeout(() => {
-        this.updateMenuFooterPosition()
-        this.updateAdminMenuDivider()
-        this.setupAdminMenuDividerObserver()
-      }, 0)
-    })
-
-    window.addEventListener('resize', this.updateMenuFooterPosition)
-
-    if (!this.isMobile) {
-      this._desktopFooterInterval = setInterval(() => {
-        this.updateMenuFooterPosition()
-        this.updateAdminMenuDivider()
-      }, 1000)
-    }
-
-    const observer = new MutationObserver(() => {
-      if (this.isMobile) {
-        const drawer = document.querySelector('.ant-drawer.ant-drawer-open')
-        const wasOpen = this.isDrawerOpen
-        const isOpen = !!drawer
-
-        this.isDrawerOpen = isOpen
-
-        if (wasOpen !== this.isDrawerOpen) {
-          if (this.isDrawerOpen) {
-            this.isDrawerAnimating = true
-            setTimeout(() => {
-              this.isDrawerAnimating = false
-              this.updateMenuFooterPosition()
-              this.scheduleAdminMenuDivider()
-            }, 300)
-          } else {
-            this.isDrawerAnimating = false
-            this.updateMenuFooterPosition()
-          }
-        }
-      }
-    })
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class']
-    })
-
-    this._menuFooterObserver = observer
-
-    this._menuFooterInterval = setInterval(() => {
-      if (this.isMobile) {
-        const drawer = document.querySelector('.ant-drawer.ant-drawer-open')
-        const currentState = !!drawer
-        if (this.isDrawerOpen !== currentState) {
-          this.isDrawerOpen = currentState
-          if (currentState) {
-            this.isDrawerAnimating = true
-            setTimeout(() => {
-              this.isDrawerAnimating = false
-              this.updateMenuFooterPosition()
-            }, 300)
-          } else {
-            this.isDrawerAnimating = false
-            this.updateMenuFooterPosition()
-          }
-        } else if (currentState && !this.isDrawerAnimating) {
-          this.updateMenuFooterPosition()
-        }
-      }
-    }, 200)
   },
   beforeDestroy () {
     this.$root.$off('show-setting-drawer')
-    window.removeEventListener('resize', this.updateMenuFooterPosition)
-
-    if (this._menuFooterObserver) {
-      this._menuFooterObserver.disconnect()
-    }
-
-    if (this._menuFooterInterval) {
-      clearInterval(this._menuFooterInterval)
-    }
-
-    if (this._adminDividerObserver) {
-      this._adminDividerObserver.disconnect()
-      this._adminDividerObserver = null
-    }
-
-    if (this._adminDividerTimer) {
-      clearTimeout(this._adminDividerTimer)
-      this._adminDividerTimer = null
-    }
-
-    if (this._desktopFooterInterval) {
-      clearInterval(this._desktopFooterInterval)
-    }
   },
   methods: {
     renderSponsoredMenu (h, props) {
@@ -586,10 +403,13 @@ export default {
         openChange: props.openChange, select: props.select, click: props.menuClick
       }).filter(([, handler]) => typeof handler === 'function'))
       return h('div', { class: 'workspace-menu' }, [
-        h('div', { class: 'workspace-menu__navigation' }, [h(BaseMenu, {
-          props,
-          on: listeners
-        })]),
+        h('div', { class: 'workspace-menu__navigation' }, this.groupSideMenu(props.menus).map(group => h('div', {
+          key: group.key,
+          class: 'workspace-menu__group'
+        }, [
+          group.title ? h('p', { class: 'workspace-menu__group-title', attrs: { title: group.title } }, [group.title]) : null,
+          h(BaseMenu, { props: { ...props, menus: group.menus }, on: listeners })
+        ]))),
         show ? h('div', { class: 'workspace-menu__banner' }, [h(AdvertisementSlot, { props: { position: 'sidebar' } })]) : null
       ])
     },
@@ -628,6 +448,21 @@ export default {
         const rightPriority = priorities[right.path] ?? Number.MAX_SAFE_INTEGER
         return leftPriority - rightPriority
       })
+    },
+    // Labels only: entries, order and permissions stay as buildSideMenu() returns them.
+    groupSideMenu (routes) {
+      const groups = [
+        { key: 'overview', paths: ['/portfolio', '/ai-asset-analysis'] },
+        { key: 'strategyLab', title: 'menu.group.strategyLab', paths: ['/indicator-community', '/indicator-ide', '/strategy-ide', '/backtest-center'] },
+        { key: 'autoTrading', title: 'menu.group.autoTrading', paths: ['/strategy-center', '/broker-accounts'] },
+        { key: 'account', title: 'menu.group.account', paths: ['/billing', '/profile'] },
+        { key: 'admin', title: 'menu.group.admin', paths: ['/user-manage', '/agent-tokens', '/ai-skills', '/settings'] }
+      ].map(group => ({ ...group, title: group.title && this.$t(group.title), menus: [] }))
+      const more = { key: 'more', menus: [] }
+      ;(routes || []).filter(route => route && !route.hidden).forEach(route => {
+        (groups.find(group => group.paths.includes(route.path)) || more).menus.push(route)
+      })
+      return groups.concat(more).filter(group => group.menus.length)
     },
     buildTopMenuGroups (routes) {
       const accountMenuPaths = ['/billing', '/profile']
@@ -752,158 +587,6 @@ export default {
       if (!title) return ''
       return this.$te && this.$te(title) ? this.$t(title) : title
     },
-    updateAdminMenuDivider () {
-      this.$nextTick(() => {
-        requestAnimationFrame(() => {
-          const menuRoots = Array.from(
-            document.querySelectorAll('.ant-pro-sider .ant-menu, .ant-drawer .ant-menu')
-          )
-          menuRoots.forEach(root => {
-            root.querySelectorAll('.sidebar-admin-divider').forEach(el => el.remove())
-            if (!this.showAdminMenuDivider) return
-
-            const profileItem = this.findProfileMenuItem(root)
-            if (!profileItem) return
-            if (profileItem.nextElementSibling && profileItem.nextElementSibling.classList.contains('sidebar-admin-divider')) {
-              return
-            }
-
-            const divider = document.createElement('li')
-            divider.className = 'ant-menu-item sidebar-admin-divider'
-            divider.setAttribute('role', 'separator')
-            divider.innerHTML = '<span class="sidebar-admin-divider-line" aria-hidden="true"></span>'
-            profileItem.insertAdjacentElement('afterend', divider)
-          })
-        })
-      })
-    },
-    findProfileMenuItem (root) {
-      const routes = this.mainMenu.find(item => item.path === '/')
-      const children = (routes && routes.children) || []
-      const visibleRoutes = children.filter(route => !route.hidden)
-      const profileIndex = visibleRoutes.findIndex(route => route.path === '/profile')
-      const items = root.querySelectorAll('li.ant-menu-item:not(.sidebar-admin-divider)')
-      if (profileIndex >= 0 && items[profileIndex]) {
-        return items[profileIndex]
-      }
-      for (const li of items) {
-        const link = li.querySelector('a')
-        if (!link) continue
-        const href = String(link.getAttribute('href') || '').toLowerCase()
-        if (href.includes('/profile') || href.endsWith('profile')) {
-          return li
-        }
-      }
-      return null
-    },
-    scheduleAdminMenuDivider () {
-      if (this._adminDividerTimer) {
-        clearTimeout(this._adminDividerTimer)
-      }
-      this._adminDividerTimer = setTimeout(() => {
-        this._adminDividerTimer = null
-        this.updateAdminMenuDivider()
-      }, 60)
-    },
-    setupAdminMenuDividerObserver () {
-      if (this._adminDividerObserver) {
-        this._adminDividerObserver.disconnect()
-        this._adminDividerObserver = null
-      }
-      const menuEl = document.querySelector('.ant-pro-sider .ant-menu')
-      if (!menuEl) return
-      this._adminDividerObserver = new MutationObserver(() => {
-        this.scheduleAdminMenuDivider()
-      })
-      this._adminDividerObserver.observe(menuEl, { childList: true })
-    },
-    updateMenuFooterPosition () {
-      this.$nextTick(() => {
-        requestAnimationFrame(() => {
-          const menuFooter = this.$el?.querySelector('.custom-menu-footer')
-          if (!menuFooter) return
-
-          if (this.isMobile) {
-            const drawer = document.querySelector('.ant-drawer.ant-drawer-open')
-            this.isDrawerOpen = !!drawer
-
-            if (drawer && !this.isDrawerAnimating) {
-              // const drawerRect = drawer.getBoundingClientRect()
-              menuFooter.style.position = 'fixed'
-              // menuFooter.style.left = `${drawerRect.left}px`
-              menuFooter.style.bottom = '0px'
-              menuFooter.style.zIndex = '1001'
-              menuFooter.style.display = 'block'
-              menuFooter.style.opacity = '1'
-
-              const footerHeight = menuFooter.offsetHeight || 280
-              const drawerBody = drawer.querySelector('.ant-drawer-body')
-              if (drawerBody) {
-                drawer.style.setProperty('--footer-height', `${footerHeight}px`)
-                drawerBody.style.paddingBottom = `${footerHeight + 10}px`
-                drawerBody.style.overflowY = 'auto'
-                drawerBody.style.overflowX = 'hidden'
-                drawerBody.style.webkitOverflowScrolling = 'touch'
-              }
-
-              return
-            } else if (drawer && this.isDrawerAnimating) {
-              menuFooter.style.opacity = '0'
-              menuFooter.style.display = 'block'
-              return
-            } else {
-              menuFooter.style.display = 'none'
-              menuFooter.style.opacity = '0'
-              const drawer = document.querySelector('.ant-drawer')
-              if (drawer) {
-                const drawerBody = drawer.querySelector('.ant-drawer-body')
-                if (drawerBody) {
-                  drawerBody.style.paddingBottom = ''
-                  drawerBody.style.overflowY = ''
-                  drawerBody.style.overflowX = ''
-                }
-              }
-              return
-            }
-          }
-
-          const sider = this.$el?.querySelector('.ant-pro-sider') || document.querySelector('.ant-pro-sider')
-          if (sider) {
-            const siderRect = sider.getBoundingClientRect()
-          const footerHeight = menuFooter.offsetHeight || 220
-            menuFooter.style.position = 'fixed'
-            menuFooter.style.left = `${siderRect.left}px`
-            menuFooter.style.bottom = '0px'
-            menuFooter.style.zIndex = '100'
-            menuFooter.style.display = 'block'
-          sider.style.setProperty('--menu-footer-height', `${footerHeight}px`)
-          const siderChildren = sider.querySelector('.ant-layout-sider-children')
-          if (siderChildren) {
-            siderChildren.style.paddingBottom = `${footerHeight + 12}px`
-            siderChildren.style.overflowY = 'auto'
-            siderChildren.style.overflowX = 'hidden'
-            siderChildren.style.webkitOverflowScrolling = 'touch'
-          }
-          const menuScroll = sider.querySelector('.ant-pro-sider-menu') ||
-            sider.querySelector('.ant-menu-root') ||
-            sider.querySelector('.ant-menu')
-          if (menuScroll) {
-            const availableHeight = Math.max(siderRect.height - footerHeight - 12, 120)
-            menuScroll.style.maxHeight = `${availableHeight}px`
-            menuScroll.style.overflowY = 'auto'
-            menuScroll.style.overflowX = 'hidden'
-            menuScroll.style.webkitOverflowScrolling = 'touch'
-          }
-          } else {
-            menuFooter.style.position = 'fixed'
-            menuFooter.style.left = '0px'
-            menuFooter.style.bottom = '0px'
-            menuFooter.style.zIndex = '100'
-            menuFooter.style.display = 'block'
-          }
-        })
-      })
-    },
     handleRefresh () {
       this.refreshKey += 1
     },
@@ -911,36 +594,23 @@ export default {
       this.query = val
       if (this.isMobile && !val['screen-xs']) {
         this.isMobile = false
-        this.$nextTick(() => {
-          this.updateMenuFooterPosition()
-        })
+        this.collapsed = !!this._desktopCollapsed
         return
       }
       if (!this.isMobile && val['screen-xs']) {
         this.isMobile = true
-        this.collapsed = false
+        // On phones `collapsed` drives the drawer: start closed, restore on exit.
+        this._desktopCollapsed = this.collapsed
+        this.collapsed = true
         this.settings.contentWidth = CONTENT_WIDTH_TYPE.Fluid
         // this.settings.fixSiderbar = false
-        this.$nextTick(() => {
-          this.updateMenuFooterPosition()
-        })
       }
     },
     handleCollapse (val) {
       this.collapsed = val
-      this.$nextTick(() => {
-        this.updateMenuFooterPosition()
-      })
     },
     closeMobileMenu () {
       this.handleCollapse(true)
-    },
-    handleMobileMenuToggle () {
-      this.$nextTick(() => {
-        setTimeout(() => {
-          this.updateMenuFooterPosition()
-        }, 300) // Wait for the drawer animation to finish.
-      })
     },
     handleSettingChange ({ type, value }) {
       type && (this.settings[type] = value)
@@ -993,390 +663,27 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   padding: 0;
-  box-sizing: border-box;
-
-  &--collapsed {
-    justify-content: center;
-    padding: 0;
-  }
-}
-
-::v-deep .ant-pro-sider-menu-logo {
-  display: flex;
-  align-items: center;
-  padding-left: 0 !important;
-  padding-right: 0;
-
-  > div {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-  }
-
-  h1 {
-    display: none !important;
-  }
-}
-
-.ant-pro-sider-menu-sider.ant-layout-sider-collapsed ::v-deep .ant-pro-sider-menu-logo {
-  padding: 0 !important;
-  justify-content: center;
-
-}
-
-.ant-pro-sider-menu-sider.light .ant-menu-light {
-  height: 60vh!important;
-}
-.basic-layout-wrapper {
-  .ant-layout-footer {
-    display: none !important;
-    height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-  }
 }
 
 .basic-layout-wrapper {
   position: relative;
 
-  .custom-menu-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    z-index: 100;
-    width: 256px;
-    background: #111111;
-    border-top: 1px solid #1c1c1c;
-    transition: left 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-                width 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-                max-width 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-                opacity 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-    max-width: 256px;
-    display: block;
-    opacity: 1;
-
-    &.collapsed {
-      width: 80px;
-      max-width: 80px;
-    }
-
-    @media (max-width: 768px) {
-      z-index: 1001; /* Keep the menu above the drawer at z-index 1000. */
-
-      &:not(.drawer-open) {
-        display: none !important;
-        opacity: 0;
-      }
-
-      &.drawer-animating {
-        opacity: 0;
-        transition: opacity 0.1s ease-out;
-      }
-
-      &.drawer-open:not(.drawer-animating) {
-        opacity: 1;
-        transition: left 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-                    width 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-                    max-width 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-                    opacity 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86) 0.1s; /* Let the drawer appear first. */
-      }
-    }
-
-    .menu-footer-content {
-      padding: 12px 16px;
-      font-size: 11px;
-      color: inherit;
-      max-height: none;
-      overflow: visible;
-
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-      &::-webkit-scrollbar {
-        width: 4px;
-      }
-      &::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 2px;
-      }
-
-      .footer-section {
-        margin-bottom: 12px;
-        text-align: center;
-
-        &:last-child {
-          margin-bottom: 0;
-        }
-
-        .section-title {
-          font-size: 11px;
-          font-weight: 500;
-          margin-bottom: 6px;
-          opacity: 0.8;
-          color: inherit;
-        }
-
-        .section-links {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 4px;
-          flex-wrap: wrap;
-          font-size: 10px;
-          opacity: 0.7;
-
-          a {
-            cursor: pointer;
-            color: inherit;
-            text-decoration: underline;
-            transition: opacity 0.2s;
-
-            &:hover {
-              opacity: 1;
-            }
-          }
-
-          .separator {
-            opacity: 0.5;
-            margin: 0 2px;
-          }
-        }
-
-        .social-icons {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 8px;
-          margin-top: 6px;
-
-          .social-icon {
-            width: 15px;
-            height: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 4px;
-            cursor: pointer;
-            opacity: 0.7;
-            transition: all 0.2s;
-            background: rgba(255, 255, 255, 0.05);
-            text-decoration: none;
-            overflow: hidden;
-
-            &:hover {
-              opacity: 1;
-              background: rgba(255, 255, 255, 0.1);
-              transform: translateY(-2px);
-            }
-
-            .social-icon-svg {
-              width: 15px;
-              height: 15px;
-              color: currentColor;
-            }
-
-            .anticon {
-              font-size: 16px;
-            }
-
-            .social-logo {
-              width: 15px;
-              height: 15px;
-              object-fit: contain;
-            }
-
-            .social-icon-text {
-              font-size: 10px;
-              font-weight: bold;
-            }
-          }
-        }
-
-        &.copyright {
-          margin-top: 12px;
-          padding-top: 12px;
-          border-top: 1px solid #2a2a2a;
-          opacity: 0.6;
-          font-size: 10px;
-        }
-
-        &.version {
-          margin-top: 4px;
-          font-size: 9px;
-          opacity: 0.4;
-          text-align: center;
-          letter-spacing: 1px;
-        }
-      }
-    }
-
-    .menu-footer-content-collapsed {
-      text-align: center;
-      padding: 16px;
-      font-size: 12px;
-      opacity: 0.6;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      .anticon {
-        font-size: 16px;
-      }
-
-      &:hover {
-        opacity: 1;
-      }
-    }
-  }
-
-  ::v-deep .ant-pro-layout {
-    &.ant-pro-sider-collapsed ~ .custom-menu-footer,
-    .ant-pro-sider-collapsed ~ .custom-menu-footer {
-      width: 80px;
-    }
-  }
-}
-
-.basic-layout-wrapper {
-  ::v-deep li.ant-menu-item.sidebar-admin-divider {
-    height: auto !important;
-    line-height: 1 !important;
-    margin: 10px 16px 12px !important;
+  .ant-layout-footer {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
-    pointer-events: none;
-    cursor: default;
-    list-style: none;
-    overflow: hidden;
-
-    &::after {
-      display: none;
-    }
-
-    .anticon,
-    .ant-menu-item-icon {
-      display: none !important;
-    }
-
-    .sidebar-admin-divider-line {
-      display: block;
-      width: 100%;
-      height: 1px;
-      background: rgba(0, 0, 0, 0.1);
-      border-radius: 1px;
-    }
-  }
-
-  .ant-pro-sider.ant-pro-sider-collapsed {
-    ::v-deep li.ant-menu-item.sidebar-admin-divider {
-      margin: 8px 12px !important;
-    }
-  }
-
-  .ant-layout-sider-children {
-    padding-bottom: calc(var(--menu-footer-height, 0px) + 12px);
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-
-    &::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.15);
-      border-radius: 3px;
-    }
-
-    body.dark &,
-    body.realdark &,
-    .ant-pro-layout.dark &,
-    .ant-pro-layout.realdark & {
-      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-
-      &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.25);
-      }
-    }
+    border: none !important;
   }
 
   .ant-pro-sider {
-    height: 100vh;
     display: flex;
     flex-direction: column;
-
-    .ant-layout-sider-children {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .ant-pro-sider-menu,
-    .ant-menu-root,
-    .ant-menu {
-      flex: 1 1 auto;
-      min-height: 0;
-      max-height: calc(100vh - var(--menu-footer-height, 0px) - 24px);
-      overflow-y: auto !important;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-    }
-  }
-}
-
-.basic-layout-wrapper.dark,
-.basic-layout-wrapper.realdark {
-  ::v-deep li.ant-menu-item.sidebar-admin-divider .sidebar-admin-divider-line {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .ant-layout-header {
-    background: #111111 !important;
-    border-bottom: 1px solid #1c1c1c !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-  }
-  .ant-pro-global-header {
-    background: #111111 !important;
-    border-bottom: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    .ant-pro-global-header-trigger {
-      color: rgba(255, 255, 255, 0.85) !important;
-      &:hover {
-        background: rgba(255, 255, 255, 0.06) !important;
-      }
-    }
-
-    .action {
-      color: rgba(255, 255, 255, 0.85) !important;
-      &:hover {
-        background: rgba(255, 255, 255, 0.06) !important;
-      }
-    }
-  }
-
-  .ant-pro-basicLayout-content {
-    background-color: #141414 !important;
-  }
-
-  .ant-layout {
-    background-color: #141414 !important;
+    height: 100vh;
   }
 }
 
@@ -1403,10 +710,9 @@ export default {
     .ant-drawer-body {
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      padding-bottom: var(--footer-height, 0px) !important;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      scrollbar-color: var(--qd-scrollbar-thumb) transparent;
       &::-webkit-scrollbar {
         width: 4px;
       }
@@ -1414,10 +720,10 @@ export default {
         background: transparent;
       }
       &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.2);
+        background: var(--qd-scrollbar-thumb);
         border-radius: 2px;
         &:hover {
-          background: rgba(255, 255, 255, 0.3);
+          background: var(--qd-scrollbar-thumb-hover);
         }
       }
       min-height: 0;
@@ -1499,132 +805,6 @@ export default {
 
   @media (max-width: 340px) {
     .support-grid { grid-template-columns: 1fr; }
-  }
-}
-
-body.dark,
-body.realdark {
-  .basic-layout-wrapper .ant-pro-sider,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider {
-    border-right-color: rgba(255, 255, 255, 0.065) !important;
-    background: #090b09 !important;
-    box-shadow: 12px 0 30px rgba(0, 0, 0, 0.16) !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-layout-sider-children,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root,
-  .basic-layout-wrapper .ant-menu-dark,
-  .basic-layout-wrapper .ant-menu.ant-menu-dark {
-    background: #090b09 !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-logo {
-    border-bottom-color: rgba(255, 255, 255, 0.065) !important;
-    background: #090b09 !important;
-    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.28) !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root {
-    padding: 12px 8px 72px !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title {
-    margin: 3px 0 !important;
-    border: 1px solid transparent;
-    border-radius: 9px !important;
-    color: rgba(226, 232, 226, 0.68) !important;
-    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease,
-      box-shadow 0.16s ease !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-title-content,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .anticon,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title .anticon {
-    color: inherit !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item:hover,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title:hover {
-    border-color: rgba(255, 255, 255, 0.045) !important;
-    background: rgba(255, 255, 255, 0.035) !important;
-    color: rgba(244, 247, 244, 0.92) !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected {
-    border-color: color-mix(in srgb, var(--primary-color, #1890ff) 24%, rgba(255, 255, 255, 0.07)) !important;
-    background-color: color-mix(in srgb, var(--primary-color, #1890ff) 6%, #111411) !important;
-    background-image: none !important;
-    color: #f4f7f4 !important;
-    box-shadow: none !important;
-    font-weight: 650;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider ul.ant-menu.ant-menu-dark.ant-menu-root li.ant-menu-item.ant-menu-item-selected {
-    background-color: color-mix(in srgb, var(--primary-color, #1890ff) 6%, #111411) !important;
-    background-image: none !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected .anticon {
-    color: var(--primary-color, #1890ff) !important;
-    filter: none;
-  }
-}
-
-body.light {
-  .basic-layout-wrapper .ant-pro-sider,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-layout-sider-children,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-root,
-  .basic-layout-wrapper .ant-pro-sider-menu-logo {
-    background: #fbfcfe !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider {
-    border-right-color: rgba(25, 35, 28, 0.09) !important;
-    box-shadow: 8px 0 24px rgba(25, 35, 28, 0.035) !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-logo {
-    border-bottom-color: rgba(25, 35, 28, 0.09) !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title {
-    margin: 3px 0 !important;
-    border: 1px solid transparent;
-    border-radius: 9px !important;
-    color: #566479 !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item > a,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-title-content,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item .anticon,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title .anticon {
-    color: inherit !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item:hover,
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-submenu-title:hover {
-    border-color: rgba(25, 35, 28, 0.065) !important;
-    background: #f0f4fa !important;
-    color: #252c27 !important;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected {
-    border-color: color-mix(in srgb, var(--primary-color, #1890ff) 22%, rgba(25, 35, 28, 0.08)) !important;
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 7%, #f7faff) !important;
-    color: #172942 !important;
-    box-shadow: none !important;
-    font-weight: 650;
-  }
-
-  .basic-layout-wrapper .ant-pro-sider-menu-sider .ant-menu-item-selected .anticon {
-    color: var(--primary-color, #1890ff) !important;
   }
 }
 

@@ -23,7 +23,7 @@ test('research task template compiles and preserves the shared composer', () => 
   assert.deepEqual(compiler.compile(component.template.content).errors, [])
   assert.match(source, /<ai-composer/)
   assert.match(source, /renderSafeMarkdown\(reviewAnswer\(text\).text\)/)
-  assert.match(source, /body.dark .research-tasks/)
+  assert.match(source, /var\(--qd-surface/)
   for (const match of source.matchAll(/researchTask\.([A-Za-z_]+)['"]/g)) {
     assert.ok(messages['zh-CN']['researchTask.' + match[1]], match[1])
     assert.ok(messages['en-US']['researchTask.' + match[1]], match[1])

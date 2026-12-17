@@ -1,0 +1,152 @@
+/* Order matters: base and components first so utilities can refine them. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Preflight is off so Ant Design keeps its own reset. Markup written with
+ * Tailwind opts in with .qd-tw, which only supplies the border and box defaults
+ * the utilities expect. :where() has no specificity, so antd always wins.
+ */
+@layer base {
+  :where(.qd-tw, .qd-tw *, .qd-tw *::before, .qd-tw *::after) {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--qd-border);
+  }
+
+  :where(.qd-tw button, .qd-tw select, .qd-tw input, .qd-tw textarea) {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  :where(.qd-tw button) {
+    background: transparent;
+    cursor: pointer;
+  }
+}
+
+/*
+ * Shared building blocks for migrated pages. Tailwind does not prefix classes
+ * written here, so spell out tw- or they would hit the app's own .card, .btn...
+ */
+@layer components {
+  .tw-card {
+    @apply tw-min-w-0 tw-rounded-lg tw-border tw-border-solid tw-border-line tw-bg-surface tw-shadow-card;
+  }
+
+  .tw-card-title {
+    @apply tw-m-0 tw-flex tw-items-center tw-gap-2 tw-text-base tw-font-semibold tw-text-ink;
+  }
+
+  .tw-btn {
+    @apply tw-inline-flex tw-h-8 tw-shrink-0 tw-items-center tw-justify-center tw-gap-1.5 tw-whitespace-nowrap tw-rounded tw-border tw-border-solid tw-border-line-strong tw-px-3 tw-text-sm tw-font-medium tw-text-ink tw-transition-colors;
+
+    background: var(--qd-button);
+    box-shadow: var(--qd-shadow-control);
+  }
+
+  .tw-btn:enabled:hover {
+    background: var(--qd-button-hover);
+  }
+
+  .tw-btn:disabled {
+    @apply tw-cursor-not-allowed tw-opacity-50;
+  }
+
+  .tw-btn-primary,
+  .tw-btn-primary:enabled:hover {
+    @apply tw-border-transparent tw-bg-accent-fill tw-text-accent-on;
+
+    background-image: linear-gradient(rgba(255, 255, 255, 0.1), transparent);
+    box-shadow: var(--qd-shadow-primary);
+  }
+
+  .tw-btn-primary:enabled:hover {
+    filter: brightness(0.93);
+  }
+
+  .tw-btn-icon {
+    @apply tw-w-8 tw-px-0;
+  }
+
+  .tw-link {
+    @apply tw-inline-flex tw-items-center tw-gap-1 tw-rounded-sm tw-bg-transparent tw-p-0 tw-text-sm tw-font-medium tw-text-accent-text;
+  }
+
+  .tw-link:enabled:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .tw-link:disabled {
+    @apply tw-cursor-not-allowed tw-opacity-50;
+  }
+
+  .tw-field {
+    @apply tw-h-8 tw-min-w-0 tw-max-w-full tw-rounded tw-border tw-border-solid tw-border-line-strong tw-px-2.5 tw-text-sm tw-text-ink tw-transition-colors;
+
+    background-color: var(--qd-field);
+  }
+
+  .tw-field:hover {
+    @apply tw-border-accent;
+  }
+
+  .tw-field::placeholder {
+    @apply tw-text-ink-muted;
+  }
+
+  select.tw-field {
+    @apply tw-cursor-pointer tw-appearance-none tw-truncate tw-pr-7;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858c98' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 12px;
+  }
+
+  .tw-tag {
+    @apply tw-inline-flex tw-shrink-0 tw-items-center tw-whitespace-nowrap tw-rounded-sm tw-bg-surface-hover tw-px-1.5 tw-text-2xs tw-font-medium tw-leading-5 tw-text-ink-secondary;
+  }
+
+  .tw-tag-warning {
+    @apply tw-bg-warning-soft tw-text-warning;
+  }
+
+  .tw-tag-gain {
+    @apply tw-bg-gain-soft tw-text-gain;
+  }
+
+  .tw-tag-loss {
+    @apply tw-bg-loss-soft tw-text-loss;
+  }
+
+  .tw-notice {
+    @apply tw-flex tw-flex-wrap tw-items-center tw-gap-x-3 tw-gap-y-1 tw-rounded tw-bg-warning-soft tw-px-4 tw-py-2.5 tw-text-sm tw-text-warning;
+
+    overflow-wrap: anywhere;
+  }
+
+  .tw-empty {
+    @apply tw-flex tw-min-h-[140px] tw-flex-col tw-items-center tw-justify-center tw-gap-2 tw-px-4 tw-py-8 tw-text-center tw-text-sm tw-text-ink-muted;
+  }
+
+  .tw-skeleton {
+    @apply tw-animate-pulse tw-rounded tw-bg-surface-hover;
+  }
+
+  /* Form controls inside an antd-free surface share one focus style. */
+  .tw-focusable :is(button, select, input, textarea, summary, a):focus-visible {
+    outline: 2px solid var(--qd-accent-text);
+    outline-offset: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-skeleton {
+    animation: none;
+  }
+}

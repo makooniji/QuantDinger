@@ -9,7 +9,7 @@ export default { name: 'MeterHelp', props: { text: { type: String, required: tru
 </script>
 
 <style scoped>
-.meter-help { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--qd-text-secondary, #5f6b7a); cursor: pointer; vertical-align: middle; font-size: 14px; }
-.meter-help:hover, .meter-help:focus { color: var(--primary-color, #1890ff); outline: none; }
-.meter-help:focus-visible { border-radius: 50%; background: color-mix(in srgb, var(--primary-color, #1890ff) 18%, transparent); }
+.meter-help { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--qd-radius-sm); background: transparent; color: var(--qd-text-secondary); cursor: pointer; vertical-align: middle; font-size: 14px; }
+.meter-help:hover, .meter-help:focus { color: var(--qd-accent); outline: none; }
+.meter-help:focus-visible { border-radius: 50%; background: color-mix(in srgb, var(--qd-accent) 18%, transparent); }
 </style>

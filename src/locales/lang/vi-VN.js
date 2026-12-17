@@ -1046,6 +1046,7 @@ const locale = {
   "app.setting.themecolor.daybreak": "Daybreak Blue (Mặc định)",
   "app.setting.themecolor.dust": "Màu đỏ bụi",
   "app.setting.themecolor.geekblue": " Xanh nước biển XName",
+  "app.setting.themecolor.blue": "Xanh dương",
   "app.setting.themecolor.green": "Xanh lá cực",
   "app.setting.themecolor.purple": "Tím vàng",
   "app.setting.themecolor.sunset": "Hoàng hôn màu cam",

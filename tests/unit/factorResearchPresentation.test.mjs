@@ -9,10 +9,8 @@ const componentPath = fileURLToPath(
 const source = fs.readFileSync(componentPath, 'utf8')
 
 test('factor correlation matrix uses light surfaces by default and dark surfaces only in dark mode', () => {
-  assert.match(source, /\.correlation-grid \{[^}]*border: 1px solid #e2e8f0;[^}]*background: #e2e8f0;/)
-  assert.match(source, /\.correlation-head, \.correlation-corner \{ background: #f8fafc; \}/)
-  assert.match(source, /\.factor-result\.theme-dark \.correlation-grid \{[^}]*background: #303030;/)
-  assert.match(source, /\.factor-result\.theme-dark \.correlation-head, \.factor-result\.theme-dark \.correlation-corner \{[^}]*background: #111;/)
+  assert.match(source, /\.correlation-grid \{[^}]*border: 1px solid var\(--qd-border\);[^}]*background: var\(--qd-border\);/)
+  assert.match(source, /\.correlation-head, \.correlation-corner \{ background: var\(--qd-surface-subtle\); \}/)
 })
 
 test('factor correlation cells adjust fill intensity and text contrast for the active theme', () => {
@@ -26,7 +24,7 @@ test('factor research result presents a structured summary and themed analysis s
   assert.match(source, /'metric-card--featured': item\.featured/)
   assert.match(source, /class="sample-alert sample-quality-banner"/)
   assert.match(source, /class="factor-tabs factor-detail-tabs"/)
-  assert.match(source, /\.factor-result\.theme-dark \{ --factor-border:/)
+  assert.match(source, /\.factor-result \{[^}]*--factor-border: var\(--qd-border\)/)
 })
 
 test('factor research chart gives primary series clearer visual hierarchy', () => {

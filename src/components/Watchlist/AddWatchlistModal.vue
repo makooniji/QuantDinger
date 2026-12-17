@@ -10,7 +10,7 @@
     :mask-closable="!saving"
     :keyboard="!saving"
     :cancel-button-props="{ props: { disabled: saving } }"
-    wrap-class-name="watchlist-asset-modal"
+    wrap-class-name="qd-ui watchlist-asset-modal"
     :width="640"
     @cancel="close"
     @ok="save"
@@ -181,24 +181,11 @@ export default {
 .futures-product-filter { width: 100%; margin-bottom: 12px; }
 .watchlist-asset-modal {
   .watchlist-results { min-height: 180px; max-height: 330px; overflow-y: auto; margin: 16px 0; }
-  .watchlist-result { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #dce3ec; border-radius: 8px; background: transparent; color: inherit; text-align: start; cursor: pointer; }
-  .watchlist-result.selected, .watchlist-result:focus-visible { border-color: var(--primary-color, #1890ff); outline: 2px solid var(--primary-color, #1890ff); outline-offset: -2px; }
+  .watchlist-result { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; margin: 6px 0; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-md); background: transparent; color: inherit; text-align: start; cursor: pointer; }
+  .watchlist-result.selected, .watchlist-result:focus-visible { border-color: var(--qd-accent); outline: 2px solid var(--qd-accent); outline-offset: -2px; }
   .watchlist-result:disabled { cursor: default; opacity: .8; }
   .watchlist-result-main { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .watchlist-result-main > span, .watchlist-result-context { color: #66758b; font-size: 12px; }
+  .watchlist-result-main > span, .watchlist-result-context { color: var(--qd-text-secondary); font-size: 12px; }
   .watchlist-result-context { max-width: 45%; white-space: normal; }
-}
-body.dark .watchlist-asset-modal, body.realdark .watchlist-asset-modal, .theme-dark .watchlist-asset-modal {
-  .ant-modal-content, .ant-modal-header { background: #1b1d20; color: #e7e9ed; }
-  .ant-modal-title, .ant-modal-close { color: #e7e9ed; }
-  .ant-modal-header, .ant-modal-footer, .watchlist-result { border-color: #3b4149; }
-  .watchlist-result-main > span, .watchlist-result-context { color: #abb5c4; }
-  .ant-input, .ant-select-selection { background: #141618; border-color: #454b55; color: #e7e9ed; }
-  .watchlist-result.selected { background: #222b34; }
-}
-body.dark .watchlist-asset-dropdown, body.realdark .watchlist-asset-dropdown, .theme-dark .watchlist-asset-dropdown {
-  background: #1b1d20;
-  .ant-select-dropdown-menu-item { color: #e7e9ed; }
-  .ant-select-dropdown-menu-item-active, .ant-select-dropdown-menu-item-selected { background: #293442; }
 }
 </style>

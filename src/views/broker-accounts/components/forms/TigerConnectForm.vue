@@ -90,8 +90,8 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.broker-form { ::v-deep .ant-form-item-label > label { font-size: 12px; color: #595959; } }
+.broker-form { ::v-deep .ant-form-item-label > label { font-size: 12px; color: var(--qd-text-secondary); } }
 .form-actions { display: flex; justify-content: flex-end; }
-.field-hint { margin-top: 6px; color: #8c8c8c; font-size: 12px; line-height: 1.5; }
+.field-hint { margin-top: 6px; color: var(--qd-text-muted); font-size: 12px; line-height: 1.5; }
 .square-radio-group ::v-deep .ant-radio-button-wrapper { border-radius: 0 !important; }
 </style>

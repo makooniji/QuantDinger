@@ -1,5 +1,5 @@
 <template>
-  <div class="ai-skill-center qd-workspace-page qd-page-frame">
+  <div class="ai-skill-center qd-workspace-page qd-page-frame qd-ui">
     <div class="page-header qd-page-heading">
       <div class="page-header-copy qd-page-heading__copy">
         <h2 class="page-title qd-page-heading__title">
@@ -65,6 +65,7 @@
           <template slot="actions" slot-scope="textValue, record">
             <a-button type="link" size="small" @click="openSkill(record)">{{ text.detail }}</a-button>
             <a-popconfirm
+              overlay-class-name="qd-ui"
               v-if="!record.builtin"
               :title="text.deleteConfirm"
               @confirm="removeSkill(record)"
@@ -125,7 +126,7 @@
       :visible="!!detailSkill"
       :title="detailSkill ? detailSkill.label : ''"
       width="720px"
-      wrap-class-name="ai-skill-modal"
+      wrap-class-name="ai-skill-modal qd-ui"
       :footer="null"
       @cancel="detailSkill = null"
     >
@@ -363,7 +364,7 @@ export default {
 .ai-skill-center {
   min-height: calc(100vh - 104px);
   padding: var(--qd-page-gutter, 16px);
-  color: var(--text-color, #10213d);
+  color: var(--text-color);
 }
 
 .page-header {
@@ -382,19 +383,19 @@ export default {
     align-items: center;
     gap: 12px;
     margin: 0 0 8px;
-    color: #1e3a5f;
+    color: var(--qd-text);
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
 
     .anticon {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
       font-size: 28px;
     }
   }
 
   .page-desc {
     margin: 0;
-    color: #64748b;
+    color: var(--qd-text-secondary);
     font-size: 14px;
     line-height: 1.6;
   }
@@ -415,10 +416,10 @@ export default {
 
 .stat-card {
   padding: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 14px 34px rgba(28, 47, 90, 0.06);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface);
+  box-shadow: none;
 
   strong {
     display: block;
@@ -429,15 +430,16 @@ export default {
 
   small,
   .stat-label {
-    color: #64748b;
+    font-size: 12px;
+    color: var(--qd-text-secondary);
   }
 }
 
 .skill-tabs {
   padding: 6px 18px 18px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface);
 }
 
 .toolbar {
@@ -458,7 +460,7 @@ export default {
   gap: 12px;
 
   i {
-    color: var(--primary-color, #2f6bff);
+    color: var(--qd-accent);
     font-size: 18px;
   }
 
@@ -469,13 +471,13 @@ export default {
 
   span {
     margin-top: 3px;
-    color: #7b8ba5;
+    color: var(--qd-text-muted);
     font-size: 12px;
   }
 }
 
 .danger-link {
-  color: #ff4d4f;
+  color: var(--qd-loss);
 }
 
 .tool-grid {
@@ -486,13 +488,13 @@ export default {
 
 .tool-card {
   padding: 16px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(248, 251, 255, 0.94), rgba(255, 255, 255, 0.84));
+  border: 1px solid var(--qd-border-strong);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface);
 
   p {
     min-height: 48px;
-    color: #64748b;
+    color: var(--qd-text-secondary);
   }
 }
 
@@ -506,16 +508,16 @@ export default {
 }
 
 .tool-meta {
-  color: #7b8ba5;
+  color: var(--qd-text-muted);
   font-size: 12px;
 }
 
 .safety-note {
   margin-top: 12px;
   padding: 10px;
-  border-radius: 10px;
-  background: rgba(47, 107, 255, 0.08);
-  color: #36527c;
+  border-radius: var(--qd-radius);
+  background: var(--qd-tint);
+  color: var(--qd-text-secondary);
   font-size: 12px;
 }
 
@@ -528,13 +530,13 @@ export default {
 .install-panel,
 .install-rules {
   padding: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 14px;
-  background: rgba(248, 251, 255, 0.72);
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius);
+  background: var(--qd-surface);
 }
 
 .install-panel > p {
-  color: #64748b;
+  color: var(--qd-text-secondary);
 }
 
 .manifest-editor {
@@ -555,151 +557,10 @@ export default {
   overflow: auto;
   margin-top: 12px;
   padding: 12px;
-  border-radius: 10px;
-  background: #0f172a;
-  color: #dbeafe;
-}
-
-:global(body.dark),
-:global(.basic-layout-wrapper.dark) {
-  .ai-skill-center {
-    background: #0b0b0b;
-    color: rgba(255, 255, 255, 0.88);
-  }
-
-  .stat-card,
-  .skill-tabs,
-  .install-panel,
-  .install-rules,
-  .tool-card {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: #121212;
-    box-shadow: none;
-  }
-
-  .page-header .page-desc,
-  .stat-card small,
-  .stat-card .stat-label,
-  .install-panel > p,
-  .tool-card p,
-  .tool-meta,
-  .skill-name span {
-    color: rgba(255, 255, 255, 0.52);
-  }
-
-  .skill-name strong,
-  .tool-card-head strong,
-  .install-panel h3,
-  .install-rules h3 {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .toolbar ::v-deep .ant-checkbox-wrapper {
-    color: rgba(255, 255, 255, 0.78);
-  }
-
-  ::v-deep .ant-tabs-bar {
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-  }
-
-  ::v-deep .ant-tabs-tab {
-    color: rgba(255, 255, 255, 0.58);
-  }
-
-  ::v-deep .ant-tabs-tab:hover,
-  ::v-deep .ant-tabs-tab-active {
-    color: var(--primary-color, #1890ff) !important;
-  }
-
-  ::v-deep .ant-tabs-ink-bar {
-    background: var(--primary-color, #1890ff);
-  }
-
-  ::v-deep .ant-table {
-    background: transparent;
-    color: rgba(255, 255, 255, 0.82);
-  }
-
-  ::v-deep .ant-table-thead > tr > th {
-    background: #161616;
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.62);
-  }
-
-  ::v-deep .ant-table-tbody > tr > td {
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-
-  ::v-deep .ant-table-tbody > tr:hover > td {
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  ::v-deep .ant-table-placeholder {
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  ::v-deep .ant-input,
-  ::v-deep .ant-input-search .ant-input,
-  ::v-deep .ant-select-selection,
-  .manifest-editor {
-    background: #0f0f0f;
-    border-color: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.86);
-  }
-
-  ::v-deep .ant-input::placeholder,
-  ::v-deep .ant-select-selection__placeholder {
-    color: rgba(255, 255, 255, 0.36);
-  }
-
-  ::v-deep .ant-pagination-item,
-  ::v-deep .ant-pagination-prev .ant-pagination-item-link,
-  ::v-deep .ant-pagination-next .ant-pagination-item-link {
-    background: #121212;
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-
-  ::v-deep .ant-pagination-item a,
-  ::v-deep .ant-pagination-prev .ant-pagination-item-link,
-  ::v-deep .ant-pagination-next .ant-pagination-item-link {
-    color: rgba(255, 255, 255, 0.62);
-  }
-}
-
-:global(.basic-layout-wrapper.dark) {
-  .ai-skill-center {
-    color: #e5e7eb;
-  }
-
-  .stat-card,
-  .skill-tabs,
-  .install-panel,
-  .install-rules {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(18, 18, 18, 0.82);
-    box-shadow: none;
-  }
-
-  .page-header .page-desc,
-  .stat-card small,
-  .stat-card .stat-label,
-  .tool-card p,
-  .tool-meta,
-  .skill-name span {
-    color: #9ca3af;
-  }
-
-  .tool-card {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(14, 14, 14, 0.9);
-  }
-
-  .safety-note {
-    background: rgba(47, 107, 255, 0.16);
-    color: #bfdbfe;
-  }
+  border-radius: var(--qd-radius);
+  border: 1px solid var(--qd-border);
+  background: var(--qd-surface-subtle);
+  color: var(--qd-text);
 }
 
 @media (max-width: 1200px) {
@@ -735,202 +596,10 @@ export default {
 body.dark .ai-skill-center,
 .basic-layout-wrapper.dark .ai-skill-center {
   min-height: calc(100vh - 104px);
-  background: #080808 !important;
-  color: rgba(255, 255, 255, 0.88) !important;
-}
-
-body.dark .ai-skill-center .page-title,
-.basic-layout-wrapper.dark .ai-skill-center .page-title,
-body.dark .ai-skill-center .stat-card strong,
-.basic-layout-wrapper.dark .ai-skill-center .stat-card strong {
-  color: rgba(255, 255, 255, 0.94) !important;
-}
-
-body.dark .ai-skill-center .page-desc,
-.basic-layout-wrapper.dark .ai-skill-center .page-desc,
-body.dark .ai-skill-center .stat-card small,
-.basic-layout-wrapper.dark .ai-skill-center .stat-card small,
-body.dark .ai-skill-center .stat-card .stat-label,
-.basic-layout-wrapper.dark .ai-skill-center .stat-card .stat-label,
-body.dark .ai-skill-center .install-panel > p,
-.basic-layout-wrapper.dark .ai-skill-center .install-panel > p,
-body.dark .ai-skill-center .tool-card p,
-.basic-layout-wrapper.dark .ai-skill-center .tool-card p,
-body.dark .ai-skill-center .tool-meta,
-.basic-layout-wrapper.dark .ai-skill-center .tool-meta,
-body.dark .ai-skill-center .skill-name span,
-.basic-layout-wrapper.dark .ai-skill-center .skill-name span {
-  color: rgba(255, 255, 255, 0.52) !important;
-}
-
-body.dark .ai-skill-center .stat-card,
-.basic-layout-wrapper.dark .ai-skill-center .stat-card,
-body.dark .ai-skill-center .skill-tabs,
-.basic-layout-wrapper.dark .ai-skill-center .skill-tabs,
-body.dark .ai-skill-center .tool-card,
-.basic-layout-wrapper.dark .ai-skill-center .tool-card,
-body.dark .ai-skill-center .install-panel,
-.basic-layout-wrapper.dark .ai-skill-center .install-panel,
-body.dark .ai-skill-center .install-rules,
-.basic-layout-wrapper.dark .ai-skill-center .install-rules {
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  background: #111 !important;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28) !important;
 }
 
 body.dark .ai-skill-center .skill-tabs,
 .basic-layout-wrapper.dark .ai-skill-center .skill-tabs {
   padding-top: 8px;
-}
-
-body.dark .ai-skill-center .skill-name strong,
-.basic-layout-wrapper.dark .ai-skill-center .skill-name strong,
-body.dark .ai-skill-center .tool-card-head strong,
-.basic-layout-wrapper.dark .ai-skill-center .tool-card-head strong,
-body.dark .ai-skill-center .install-panel h3,
-.basic-layout-wrapper.dark .ai-skill-center .install-panel h3,
-body.dark .ai-skill-center .install-rules h3,
-.basic-layout-wrapper.dark .ai-skill-center .install-rules h3 {
-  color: rgba(255, 255, 255, 0.9) !important;
-}
-
-body.dark .ai-skill-center .toolbar .ant-checkbox-wrapper,
-.basic-layout-wrapper.dark .ai-skill-center .toolbar .ant-checkbox-wrapper,
-body.dark .ai-skill-center .install-rules li,
-.basic-layout-wrapper.dark .ai-skill-center .install-rules li {
-  color: rgba(255, 255, 255, 0.72) !important;
-}
-
-body.dark .ai-skill-center .ant-tabs-bar,
-.basic-layout-wrapper.dark .ai-skill-center .ant-tabs-bar {
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-body.dark .ai-skill-center .ant-tabs-tab,
-.basic-layout-wrapper.dark .ai-skill-center .ant-tabs-tab {
-  color: rgba(255, 255, 255, 0.58) !important;
-}
-
-body.dark .ai-skill-center .ant-tabs-tab:hover,
-.basic-layout-wrapper.dark .ai-skill-center .ant-tabs-tab:hover,
-body.dark .ai-skill-center .ant-tabs-tab-active,
-.basic-layout-wrapper.dark .ai-skill-center .ant-tabs-tab-active {
-  color: var(--primary-color, #1890ff) !important;
-}
-
-body.dark .ai-skill-center .ant-tabs-ink-bar,
-.basic-layout-wrapper.dark .ai-skill-center .ant-tabs-ink-bar {
-  background: var(--primary-color, #1890ff) !important;
-}
-
-body.dark .ai-skill-center .ant-input,
-.basic-layout-wrapper.dark .ai-skill-center .ant-input,
-body.dark .ai-skill-center .ant-input-search .ant-input,
-.basic-layout-wrapper.dark .ai-skill-center .ant-input-search .ant-input,
-body.dark .ai-skill-center .ant-select-selection,
-.basic-layout-wrapper.dark .ai-skill-center .ant-select-selection,
-body.dark .ai-skill-center .manifest-editor,
-.basic-layout-wrapper.dark .ai-skill-center .manifest-editor {
-  background: #0a0a0a !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  color: rgba(255, 255, 255, 0.86) !important;
-}
-
-body.dark .ai-skill-center .ant-input::placeholder,
-.basic-layout-wrapper.dark .ai-skill-center .ant-input::placeholder {
-  color: rgba(255, 255, 255, 0.36) !important;
-}
-
-body.dark .ai-skill-center .ant-table,
-.basic-layout-wrapper.dark .ai-skill-center .ant-table {
-  background: #101010 !important;
-  color: rgba(255, 255, 255, 0.82) !important;
-}
-
-body.dark .ai-skill-center .ant-table-thead > tr > th,
-.basic-layout-wrapper.dark .ai-skill-center .ant-table-thead > tr > th {
-  background: #0d0d0d !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-  color: rgba(255, 255, 255, 0.68) !important;
-}
-
-body.dark .ai-skill-center .ant-table-tbody > tr > td,
-.basic-layout-wrapper.dark .ai-skill-center .ant-table-tbody > tr > td {
-  background: #111 !important;
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-body.dark .ai-skill-center .ant-table-tbody > tr:hover > td,
-.basic-layout-wrapper.dark .ai-skill-center .ant-table-tbody > tr:hover > td {
-  background: #181818 !important;
-}
-
-body.dark .ai-skill-center .ant-table-placeholder,
-.basic-layout-wrapper.dark .ai-skill-center .ant-table-placeholder {
-  background: #111 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: rgba(255, 255, 255, 0.45) !important;
-}
-
-body.dark .ai-skill-center .ant-pagination-item,
-.basic-layout-wrapper.dark .ai-skill-center .ant-pagination-item,
-body.dark .ai-skill-center .ant-pagination-prev .ant-pagination-item-link,
-.basic-layout-wrapper.dark .ai-skill-center .ant-pagination-prev .ant-pagination-item-link,
-body.dark .ai-skill-center .ant-pagination-next .ant-pagination-item-link,
-.basic-layout-wrapper.dark .ai-skill-center .ant-pagination-next .ant-pagination-item-link {
-  background: #111 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-}
-
-body.dark .ai-skill-center .ant-pagination-item a,
-.basic-layout-wrapper.dark .ai-skill-center .ant-pagination-item a,
-body.dark .ai-skill-center .ant-pagination-prev .ant-pagination-item-link,
-.basic-layout-wrapper.dark .ai-skill-center .ant-pagination-prev .ant-pagination-item-link,
-body.dark .ai-skill-center .ant-pagination-next .ant-pagination-item-link,
-.basic-layout-wrapper.dark .ai-skill-center .ant-pagination-next .ant-pagination-item-link {
-  color: rgba(255, 255, 255, 0.62) !important;
-}
-
-body.dark .ai-skill-modal {
-  .ant-modal-content,
-  .ant-modal-header,
-  .ant-modal-body {
-    background: #121212;
-    color: rgba(255, 255, 255, 0.86);
-  }
-
-  .ant-modal-header,
-  .ant-modal-footer,
-  .ant-descriptions-bordered .ant-descriptions-item-label,
-  .ant-descriptions-bordered .ant-descriptions-item-content {
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .ant-modal-title,
-  .detail-content h4 {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .ant-modal-close {
-    color: rgba(255, 255, 255, 0.56);
-  }
-
-  .ant-modal-close:hover {
-    color: rgba(255, 255, 255, 0.88);
-  }
-
-  .ant-descriptions-view {
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .ant-descriptions-bordered .ant-descriptions-item-label {
-    background: #161616;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .ant-descriptions-bordered .ant-descriptions-item-content {
-    background: #121212;
-    color: rgba(255, 255, 255, 0.84);
-  }
 }
 </style>

@@ -59,17 +59,17 @@ test('backtest center visual accents follow the configured system theme color', 
   assert.match(source, /class="[^"]*theme-ready-tag[^"]*"/)
   assert.doesNotMatch(source, /<a-tag v-if="manifest" color="green"/)
   assert.match(source, /primaryColor: state => state\.app\.color/)
-  assert.match(source, /color: \[this\.primaryColor, '#94a3b8'\]/)
-  assert.match(source, /\.step-badge \{[^}]*var\(--primary-color/)
+  assert.match(source, /color: \[designToken\('accent', this\.primaryColor\), muted\]/)
+  assert.match(source, /\.step-badge \{[^}]*var\(--qd-accent\)/)
   const workspace = fs.readFileSync(new URL('../../src/views/backtest-center/backtest-workspace.less', import.meta.url), 'utf8')
-  assert.match(workspace, /\.empty-checks \.done \.anticon \{ color: var\(--primary-color\)/)
+  assert.match(workspace, /\.empty-checks \.done \.anticon \{ color: var\(--qd-gain\)/)
 })
 
 test('backtest workspaces and reports share one compact visual system', () => {
   assert.match(source, /@import '\.\/backtest-polish\.less';/)
-  assert.match(polishSource, /--backtest-radius-panel: 8px;/)
-  assert.match(polishSource, /--backtest-radius-control: 6px;/)
-  assert.match(polishSource, /--backtest-radius-tag: 4px;/)
+  assert.match(polishSource, /--backtest-radius-panel: var\(--qd-radius-md\);/)
+  assert.match(polishSource, /--backtest-radius-control: var\(--qd-radius-md\);/)
+  assert.match(polishSource, /--backtest-radius-tag: var\(--qd-radius-sm\);/)
   assert.match(polishSource, /\.factor-result \.factor-detail-tabs/)
   assert.match(polishSource, /\.factor-benchmark \.ranking-table th/)
   assert.match(polishSource, /\.portfolio-result \.result-tabs \.ant-tabs-tab/)
@@ -149,17 +149,15 @@ test('backtest and factor workspaces open settings by default and align the rese
 test('backtest configuration steps share one heading system without squeezing factor titles', () => {
   assert.equal((source.match(/class="panel-heading config-section__heading config-step-heading"/g) || []).length, 4)
   assert.match(source, /class="toolbar-theme-button"\s+icon="control"/)
-  assert.match(source, /\.toolbar-icon-button \{[^}]*align-items: center;[^}]*justify-content: center;/)
+  assert.match(source, /class="toolbar-theme-button toolbar-icon-button"\s+icon="reload"\s+:aria-label=/)
   assert.match(source, /\.config-step-heading h2 \{[^}]*white-space: normal;/)
   assert.doesNotMatch(source, /<div class="subheading config-section__heading">/)
   assert.doesNotMatch(source, /<span>\{\{ \$t\('strategyV2\.factorResearch\.universeMode'\) \}\}<\/span>/)
 })
 
 test('sticky research controls use an opaque surface and cover the seam while scrolling', () => {
-  assert.match(source, /\.run-action-bar \{[^}]*background: #fff;/)
-  assert.match(source, /box-shadow: 0 -8px 20px rgba\(15, 35, 60, 0\.05\)/)
-  assert.match(source, /\.theme-dark \.run-action-bar \{[^}]*background: #111111;/)
-  assert.match(source, /box-shadow: 0 -10px 24px rgba\(0, 0, 0, 0\.28\)/)
+  assert.match(source, /\.run-action-bar \{[^}]*background: var\(--qd-surface\);/)
+  assert.match(source, /\.run-action-bar \{[^}]*border-top: 1px solid var\(--qd-border\);/)
   assert.doesNotMatch(source, /\.run-action-bar \{[^}]*backdrop-filter:/)
 })
 
@@ -268,7 +266,7 @@ test('downside risk and advanced benchmark metrics render with legacy-result gua
   assert.match(portfolioResultSource, /hasDownsideRiskAnalysis \(\)[\s\S]*?'sortinoRatio'[\s\S]*?'maxDrawdownRecoveryDays'/)
   assert.match(portfolioResultSource, /v-if="hasAdvancedBenchmarkMetrics"/)
   assert.match(portfolioResultSource, /advancedBenchmarkMetricCards \(\)[\s\S]*?mSquaredAlpha[\s\S]*?outperformancePayoffRatio/)
-  assert.match(portfolioResultSource, /var\(--primary-color, #1890ff\)/)
+  assert.match(portfolioResultSource, /--analysis-accent: var\(--qd-accent-text\)/)
   assert.match(portfolioResultSource, /color-mix\(in srgb, var\(--analysis-accent\)/)
 })
 
@@ -289,24 +287,24 @@ test('portfolio diagnostics share the workspace with the chart without changing 
   assert.match(portfolioResultSource, /\.analysis-summary-column \{ order: 2;/)
   assert.match(portfolioResultSource, /\.analysis-workspace \.chart-card \{ order: 1;/)
   assert.match(portfolioResultSource, /\.analysis-summary-column \.benchmark-analysis-grid \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/)
-  assert.match(portfolioResultSource, /\.analysis-summary-column \.benchmark-analysis-metric \{[^}]*align-items: center;[^}]*min-height: 38px;[^}]*padding: 0 8px/)
+  assert.match(portfolioResultSource, /\.analysis-summary-column \.benchmark-analysis-metric \{[^}]*align-items: center;[^}]*min-height: 38px;[^}]*padding: 0;/)
   assert.doesNotMatch(portfolioResultSource, /<small>\{\{ item\.detail \}\}<\/small>/)
   assert.match(portfolioResultSource, /@container \(max-width: 920px\) \{\s*\.analysis-workspace \{ grid-template-columns: 1fr; \}/)
   assert.match(portfolioResultSource, /\.analysis-workspace \.portfolio-chart \{[^}]*min-height: 440px/)
   assert.match(portfolioResultSource, /v-if="benchmarkScopeLabel && effectiveBenchmarkStatus !== 'available'"[^>]*>{{ benchmarkCaption }}/)
   assert.match(portfolioResultSource, /benchmark\.length \? \[{\s*name: benchmarkName/)
   assert.match(portfolioResultSource, /data: \[grossExposureName, netExposureName, cashAllocationName\]/)
-  assert.match(portfolioResultSource, /const benchmarkColor = this\.isDark \? '#94a3b8' : '#7b8798'/)
+  assert.match(portfolioResultSource, /const benchmarkColor = designToken\('text-muted'/)
   assert.match(portfolioResultSource, /smooth: 0\.08,[\s\S]*?lineStyle: \{ width: 2\.4, color: strategyColor \}/)
 })
 
 test('portfolio chart uses a restrained research-terminal hierarchy', () => {
-  assert.match(portfolioResultSource, /const panel = this\.isDark \? '#121212' : '#fbfcfd'/)
+  assert.match(portfolioResultSource, /surface: panel,[^}]*\} = chartNeutrals\(this\.isDark\)/)
   assert.match(portfolioResultSource, /splitNumber: 4,[\s\S]*?type: 'dashed'/)
   assert.match(portfolioResultSource, /endLabel: \{ show: true,[\s\S]*?moveOverlap: 'shiftY'/)
   assert.match(portfolioResultSource, /data: \[\{ yAxis: 100 \}\]/)
   assert.match(portfolioResultSource, /showDataShadow: false, brushSelect: false/)
-  assert.match(portfolioResultSource, /\.benchmark-analysis-heading h3::before, \.chart-heading h3::before, \.trade-review-heading h3::before \{[^}]*background: var\(--section-accent\)/)
+  assert.doesNotMatch(portfolioResultSource, /\.chart-heading h3::before/)
 })
 
 test('portfolio chart distributes plots across the available card height', () => {
@@ -329,9 +327,9 @@ test('portfolio chart offers a guarded linear or logarithmic equity scale', () =
   assert.match(portfolioResultSource, /type: equityAxisType, \.\.\.equityAxisBounds, logBase: 10/)
   assert.match(portfolioResultSource, /formatter: value => equityAxisType === 'log' \? Number\(value\)\.toFixed\(2\) : value/)
   assert.match(portfolioResultSource, /rows\.every\(item => \{[\s\S]*?Number\.isFinite\(value\) && value > 0/)
-  assert.match(portfolioResultSource, /\.chart-scale-toggle \{[^}]*border: 1px solid #d9e0e8;[^}]*border-radius: 7px;/)
+  assert.match(portfolioResultSource, /\.chart-scale-toggle \{[^}]*border: 1px solid var\(--qd-border\);[^}]*border-radius: var\(--qd-radius-md\);/)
   assert.match(portfolioResultSource, /\.chart-scale-toggle \/deep\/ \.ant-radio-button-wrapper::before \{[^}]*display: none !important;/)
-  assert.match(portfolioResultSource, /\.chart-scale-toggle \/deep\/ \.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[^}]*background: var\(--section-accent\);/)
+  assert.match(portfolioResultSource, /\.chart-scale-toggle \/deep\/ \.ant-radio-button-wrapper-checked:not\(\.ant-radio-button-wrapper-disabled\) \{[^}]*background: var\(--qd-tint\);[^}]*color: var\(--qd-accent-text\);/)
 })
 
 test('portfolio chart formats time-axis labels with the active interface locale', () => {
@@ -352,7 +350,7 @@ test('historical results show the frozen backtest contract instead of the curren
 })
 
 test('portfolio report section headings use one title treatment', () => {
-  assert.match(portfolioResultSource, /--section-accent: var\(--primary-color, #1890ff\);/)
+  assert.match(portfolioResultSource, /--section-accent: var\(--qd-accent\);/)
   assert.match(portfolioResultSource, /\.benchmark-analysis-heading h3, \.chart-heading h3, \.trade-review-heading h3 \{[^}]*font-size: var\(--type-title\);[^}]*font-weight: 600;/)
   assert.match(portfolioResultSource, /class="section-help-icon"[\s\S]*?type="exclamation-circle"[\s\S]*?tabindex="0"/)
 })
@@ -374,7 +372,7 @@ test('explanatory section copy lives in accessible title tooltips', () => {
 })
 
 test('portfolio result typography uses one deliberate scale', () => {
-  assert.match(portfolioResultSource, /--type-caption: 10px; --type-body: 11px; --type-metric: 12px; --type-title: 14px; --type-hero: 20px;/)
+  assert.match(portfolioResultSource, /--type-caption: 11px; --type-body: 12px; --type-metric: 12px; --type-title: 14px; --type-hero: 20px;/)
   assert.match(portfolioResultSource, /font-variant-numeric: tabular-nums;/)
   assert.match(portfolioResultSource, /\.portfolio-result h3, \.portfolio-result h4, \.portfolio-result strong \{ font-weight: 600; \}/)
   assert.doesNotMatch(portfolioResultSource, /font-size: (?:8|9|15|18)px/)

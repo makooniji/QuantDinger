@@ -1,46 +1,42 @@
 <template>
-  <section v-if="sample" class="brief guide">
-    <h2>{{ tr('startTitle') }}</h2>
-    <p>{{ tr('quickGuide') }}</p>
-    <div class="tools">
-      <button type="button" class="solid" @click="$emit('entry', false)">{{ tr('addPosition') }}</button>
-      <button type="button" @click="$emit('connect')">{{ tr('connectTitle') }}</button>
-      <button type="button" class="link" @click="$emit('entry', true)">{{ tr('practiceAction') }}</button>
+  <section v-if="sample" class="tw-card tw-p-5 tw-text-sm">
+    <h2 class="tw-card-title tw-text-lg">{{ tr('startTitle') }}</h2>
+    <p class="tw-mb-4 tw-mt-1 tw-text-ink-secondary">{{ tr('quickGuide') }}</p>
+    <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-x-3 tw-gap-y-2">
+      <button type="button" class="tw-btn tw-btn-primary" @click="$emit('entry', false)">{{ tr('addPosition') }}</button>
+      <button type="button" class="tw-btn" @click="$emit('connect')">{{ tr('connectTitle') }}</button>
+      <button type="button" class="tw-link" @click="$emit('entry', true)">{{ tr('practiceAction') }}</button>
     </div>
   </section>
-  <section v-else-if="report" class="brief" :aria-label="tr('dailyEntry')">
-    <div class="head">
-      <span class="badge" :class="{simulated:paper}">{{ tr(paper?'signal':'live') }}</span>
-      <h2>{{ tr('dailyEntry') }}</h2>
-      <small v-if="report.at">{{ time(report.at) }}</small>
-      <button v-if="lines.length" type="button" class="link" :disabled="busy" @click="$emit('ask')">{{ tr('askBrief') }} ↗</button>
+  <section v-else-if="report" class="tw-card tw-px-5 tw-py-3.5 tw-text-sm" :aria-label="tr('dailyEntry')">
+    <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-x-3 tw-gap-y-1">
+      <h2 class="tw-card-title">{{ tr('dailyEntry') }}</h2>
+      <span v-if="paper" class="tw-tag tw-tag-warning">{{ tr('signal') }}</span>
+      <span v-if="report.at" class="tw-text-xs tw-text-ink-secondary">{{ time(report.at) }}</span>
+      <button v-if="lines.length" type="button" class="tw-link tw-ml-auto" :disabled="busy" @click="$emit('ask')">{{ tr('askBrief') }}</button>
     </div>
-    <div v-if="summary" class="review">
-      <div class="period">
+    <div v-if="summary" class="tw-mt-2">
+      <div class="tw-flex tw-flex-wrap tw-justify-between tw-gap-x-3 tw-gap-y-1 tw-text-xs tw-text-ink-secondary">
         <span v-if="summary.start">{{ time(summary.start) }} – {{ time(summary.end) }}</span>
-        <span :class="{partial:summary.included < summary.accounts}">{{ tr('accounts') }} {{ summary.included }}/{{ summary.accounts }}<template v-if="summary.included < summary.accounts"> · {{ tr('partial') }}</template></span>
+        <span :class="{ 'tw-font-semibold tw-text-ink': summary.included < summary.accounts }">{{ tr('accounts') }} {{ summary.included }}/{{ summary.accounts }}<template v-if="summary.included < summary.accounts"> · {{ tr('partial') }}</template></span>
       </div>
-      <dl v-if="metrics.length" class="metrics">
-        <div v-for="item in metrics" :key="item.label">
-          <dt>{{ item.label }}</dt>
-          <dd :class="item.tone">{{ item.value }}</dd>
+      <dl v-if="metrics.length" class="tw-mb-0 tw-mt-2 tw-grid tw-grid-cols-2 tw-gap-x-4 tw-gap-y-2 tw-rounded tw-bg-surface-subtle tw-px-3.5 tw-py-2.5 md:tw-grid-cols-4">
+        <div v-for="item in metrics" :key="item.label" class="tw-min-w-0">
+          <dt class="tw-text-xs tw-font-normal tw-text-ink-secondary">{{ item.label }}</dt>
+          <dd class="tw-m-0 tw-break-words tw-text-lg tw-font-semibold" :class="item.tone">{{ item.value }}</dd>
         </div>
       </dl>
     </div>
-    <div v-if="drivers.length" class="drivers">
-      <span>{{ tr('drivers', { currency: summary.currency }) }}</span>
-      <button v-for="(row,i) in drivers" :key="i" type="button" @click="$emit('locate', row.symbol)">
+    <div v-if="drivers.length" class="tw-mt-2 tw-flex tw-flex-wrap tw-items-center tw-gap-x-3 tw-gap-y-1">
+      <span class="tw-text-ink-secondary">{{ tr('drivers', { currency: summary.currency }) }}</span>
+      <button v-for="(row,i) in drivers" :key="i" type="button" class="tw-link tw-min-h-[32px]" @click="$emit('locate', row.symbol)">
         {{ row.symbol }} <b :class="row.tone">{{ row.value }}</b>
       </button>
     </div>
-    <p v-if="report.failed" role="status">{{ tr('unavailable') }}</p>
-    <p v-else-if="!lines.length" role="status">{{ tr('notifications', { time: reportTime }) }}</p>
-    <div v-else class="body">
-      <div class="story">
-        <p v-for="(part,i) in sections" :key="i">
-          <b v-if="part.heading">{{ part.heading }}</b>{{ part.body }}
-        </p>
-      </div>
+    <p v-if="report.failed" class="tw-mb-0 tw-mt-2 tw-text-ink-secondary" role="status">{{ tr('unavailable') }}</p>
+    <p v-else-if="!lines.length" class="tw-mb-0 tw-mt-2 tw-text-ink-secondary" role="status">{{ tr('notifications', { time: reportTime }) }}</p>
+    <div v-else class="tw-mt-2 tw-whitespace-pre-wrap tw-break-words tw-leading-6">
+      <p v-for="(part,i) in sections" :key="i" class="tw-m-0" :class="i ? 'tw-mt-2 tw-text-ink-secondary' : 'tw-font-medium'"><b v-if="part.heading" class="tw-block tw-text-ink">{{ part.heading }}</b>{{ part.body }}</p>
     </div>
   </section>
 </template>
@@ -63,7 +59,7 @@ export default {
     figure (label, n, percent = false) {
       const digits = percent ? 4 : 2
       const value = n.toLocaleString(this.locale, { minimumFractionDigits: 2, maximumFractionDigits: digits, signDisplay: 'exceptZero' })
-      return { label, value: value + (percent ? '%' : ''), tone: n < 0 ? 'minus' : n > 0 ? 'plus' : '' }
+      return { label, value: value + (percent ? '%' : ''), tone: n < 0 ? 'tw-text-loss' : n > 0 ? 'tw-text-gain' : '' }
     }
   },
   computed: {
@@ -107,44 +103,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.brief {color:var(--ink);background:var(--sheet);border:1px solid var(--hairline);border-radius:var(--panel-radius);box-shadow:var(--panel-shadow);margin:14px 0;padding:16px 20px;line-height:1.75;overflow-wrap:anywhere;font-size:14px}
-.head,.tools {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
-h2 {color:inherit;font-size:16px;font-weight:650;line-height:1.4;margin:0}
-small {color:var(--sub);font-size:12px}
-.badge {color:var(--action);background:var(--wash);padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600}
-.badge.simulated {background:#e9991717;color:color-mix(in srgb,#dc9109 65%,var(--ink))}
-.head button {margin-inline-start:auto}
-p {margin:8px 0 0;color:var(--sub)}
-.body {margin-top:10px;padding-top:12px;border-top:1px solid var(--edge);white-space:pre-wrap}
-.body p {color:inherit}
-.body p:first-child {margin:0;font-weight:550}
-.tools {margin-top:14px}
-button {cursor:pointer;font:inherit;font-weight:550;min-height:36px;padding:6px 12px;line-height:1.4;color:inherit;border:1px solid var(--edge);background:var(--sheet);border-radius:10px}
-button:hover {border-color:var(--brand);color:var(--action)}
-button:disabled {opacity:.55;cursor:default}
-button.solid {background:var(--brand);color:var(--qd-on-primary,#fff)}
-button.link {padding:0;color:var(--action);border:0;background:none}
-@media(max-width:620px){.brief {padding:12px 14px}.head {gap:4px 8px}.head small {order:1}.head small:first-of-type {flex-basis:100%}.tools button {min-height:40px}}
-.drivers {display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 8px;color:var(--sub);font-size:13px}
-.drivers button {display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:4px 0;color:var(--ink);font:inherit;font-weight:550;cursor:pointer;min-height:32px}
-.drivers button:hover {text-decoration:underline}
-.drivers b {font-variant-numeric:tabular-nums;white-space:nowrap}
-.drivers .plus {color:var(--green)}
-.drivers .minus {color:var(--red)}
-@media(max-width:620px){.drivers span {width:100%}.drivers button {min-height:36px}}
-.period {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:8px 0;color:var(--sub);font-size:12px}
-.period .partial {font-weight:600;color:var(--ink)}
-.metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));margin:10px 0;padding:10px 14px;background:var(--wash);border-radius:10px;gap:10px 16px}
-.metrics dt {color:var(--sub);font-size:12px}
-.metrics dd {margin:0;font-variant-numeric:tabular-nums;font-size:17px;font-weight:650}
-.metrics .plus {color:var(--green)}
-.metrics .minus {color:var(--red)}
-.story {display:grid;gap:12px}
-.story p {margin:0}
-.story p:first-child {font-weight:600}
-.story b {display:block;color:var(--action);font-weight:600;font-size:13px}
-@media(max-width:620px){.metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}.metrics dd {font-size:15px}.story {gap:10px}}
-@media(min-width:980px){.story {display:flex;flex-wrap:wrap;column-gap:24px}.story p {flex:1 1 280px}.story p:first-child {flex-basis:100%}}
-</style>

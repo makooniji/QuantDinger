@@ -12,7 +12,7 @@
       :width="860"
       :footer="null"
       centered
-      :wrap-class-name="'document-attachment-modal' + (dark ? ' theme-dark' : '')"
+      :wrap-class-name="'qd-ui document-attachment-modal' + (dark ? ' theme-dark' : '')"
       @cancel="activeId = null">
       <div slot="title" class="document-dialog-title"><a-icon type="file-text" /><span>{{ active ? active.name : '' }}</span></div>
       <template v-if="active">
@@ -155,40 +155,39 @@ export default {
 
 <style lang="less">
 .document-attachments { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.document-chip { display: flex; align-items: center; min-width: 0; max-width: 100%; border: 1px solid var(--qd-border); border-radius: 8px; background: var(--qd-panel-soft); }
-.document-chip-open { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--qd-text); text-align: left; cursor: pointer; }
+.document-chip { display: flex; align-items: center; min-width: 0; max-width: 100%; border: 1px solid var(--qd-border); border-radius: var(--qd-radius-md); background: var(--qd-surface-subtle); }
+.document-chip-open { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--qd-radius-md); background: transparent; color: var(--qd-text); text-align: left; cursor: pointer; }
 .document-chip-open:disabled { cursor: default; }
-.document-chip-open > .anticon { flex: none; font-size: 16px; color: var(--qd-text-muted); }
+.document-chip-open > .anticon { flex: none; font-size: 16px; color: var(--qd-text-secondary); }
 .document-chip-open > span { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .document-chip-open strong { min-width: 0; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 20px; }
-.document-chip-open small { flex: none; font-size: 12px; line-height: 20px; white-space: nowrap; color: var(--qd-text-muted); }
+.document-chip-open small { flex: none; font-size: 12px; line-height: 20px; white-space: nowrap; color: var(--qd-text-secondary); }
 .document-chip-open:not(:disabled):hover, .document-chip-remove:hover { color: var(--qd-accent); }
 .document-chip--error .document-chip-open { padding-top: 6px; padding-bottom: 6px; }
 .document-chip--error .document-chip-open > span { flex-direction: column; gap: 0; }
 .document-chip--error small { flex: auto; white-space: normal; overflow-wrap: anywhere; }
-.document-chip--error small { color: var(--qd-danger, #d85a5a); }
-.document-chip-remove { flex: none; width: 32px; height: 32px; margin-right: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--qd-text-muted); cursor: pointer; }
+.document-chip--error small { color: var(--qd-loss); }
+.document-chip-remove { flex: none; width: 32px; height: 32px; margin-right: 4px; border: 0; border-radius: var(--qd-radius-md); background: transparent; color: var(--qd-text-secondary); cursor: pointer; }
 .document-attachments button:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 @media (pointer: coarse) { .document-chip-open, .document-chip-remove { min-height: 42px; } }
 .document-attachment-modal {
-  --doc-panel: #fff; --doc-soft: #f6f7f9; --doc-text: #27303f; --doc-muted: #6f7b8e; --doc-border: #e4e7eb;
-  &.theme-dark { --doc-panel: #191919; --doc-soft: #242424; --doc-text: #e4e6e9; --doc-muted: #a3a9b2; --doc-border: #363636; }
-  .ant-modal-content, .ant-modal-header { background: var(--doc-panel); color: var(--doc-text); border-radius: 14px; }
+  --doc-panel: var(--qd-surface); --doc-soft: var(--qd-surface-subtle); --doc-text: var(--qd-text); --doc-muted: var(--qd-text-secondary); --doc-border: var(--qd-border);
+  .ant-modal-content, .ant-modal-header { background: var(--doc-panel); color: var(--doc-text); border-radius: var(--qd-radius); }
   .ant-modal-header { border-bottom: 1px solid var(--doc-border); border-radius: 14px 14px 0 0; padding: 20px 24px; }
   .ant-modal-title, .ant-modal-close { color: var(--doc-text); }
   .ant-modal-body { padding: 20px 24px 24px; }
   .ant-input, .ant-pagination-simple-pager input, .ant-btn { background: var(--doc-panel); color: var(--doc-text); border-color: var(--doc-border); }
   .ant-input-prefix, .ant-input-clear-icon, .ant-pagination, .ant-pagination a { color: var(--doc-muted); }
   .ant-checkbox-inner { background: var(--doc-panel); border-color: var(--doc-muted); }
-  .ant-checkbox-checked .ant-checkbox-inner { background: var(--primary-color, #3154fa); border-color: var(--primary-color, #3154fa); }
+  .ant-checkbox-checked .ant-checkbox-inner { background: var(--qd-accent); border-color: var(--qd-accent); }
   .document-dialog-title { display: flex; align-items: center; gap: 10px; padding-right: 26px; overflow-wrap: anywhere; }
   .document-local-note, .document-warning { margin-bottom: 12px; color: var(--doc-muted); font-size: 12px; line-height: 1.6; }
   .document-selection-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; font-size: 13px; }
   .document-selection-bar > span { color: var(--doc-muted); }
   .document-selection-bar .ant-btn { margin-left: auto; }
-  .document-reader { display: grid; grid-template-columns: 250px minmax(0, 1fr); margin-top: 16px; border: 1px solid var(--doc-border); border-radius: 10px; overflow: hidden; }
+  .document-reader { display: grid; grid-template-columns: 250px minmax(0, 1fr); margin-top: 16px; border: 1px solid var(--doc-border); border-radius: var(--qd-radius); overflow: hidden; }
   .document-part-list { padding: 8px; max-height: 48vh; overflow-y: auto; border-right: 1px solid var(--doc-border); }
-  .document-part { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+  .document-part { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--qd-radius-md); }
   .document-part.active { background: var(--doc-soft); }
   .document-selection-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .document-part button { min-width: 0; flex: 1; padding: 6px 0; text-align: left; background: transparent; border: 0; color: var(--doc-text); cursor: pointer; }
@@ -201,7 +200,7 @@ export default {
   .document-grid th, .document-grid td { padding: 8px 10px; border: 1px solid var(--doc-border); text-align: left; vertical-align: top; white-space: pre; min-width: 70px; }
   .document-grid th { color: var(--doc-muted); font-weight: 500; background: var(--doc-panel); }
   .document-grid th:first-child { min-width: 38px; }
-  button:focus-visible { outline: 2px solid var(--primary-color, #3154fa); outline-offset: 2px; }
+  button:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
   @media (max-width: 600px) {
     .ant-modal { max-width: calc(100vw - 24px); margin: 12px auto; }
     .ant-modal-body { padding: 16px; }

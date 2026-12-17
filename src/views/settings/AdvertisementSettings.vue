@@ -33,7 +33,7 @@
                 :aria-label="$t('advertisements.sort')"
                 :disabled="saving" /></td>
               <td><a-switch v-model="ad.enabled" :aria-label="$t('advertisements.enabled')" :disabled="saving" /></td>
-              <td><a-popconfirm :title="$t('advertisements.confirmDelete')" :ok-text="$t('common.confirm')" :cancel-text="$t('common.cancel')" @confirm="remove(ad)"><a-button type="link" :disabled="saving" :aria-label="$t('advertisements.delete')"><a-icon type="delete" /></a-button></a-popconfirm></td>
+              <td><a-popconfirm overlay-class-name="qd-ui" :title="$t('advertisements.confirmDelete')" :ok-text="$t('common.confirm')" :cancel-text="$t('common.cancel')" @confirm="remove(ad)"><a-button type="link" :disabled="saving" :aria-label="$t('advertisements.delete')"><a-icon type="delete" /></a-button></a-popconfirm></td>
             </tr>
           </tbody>
         </table>
@@ -95,31 +95,26 @@ export default {
 </script>
 
 <style lang="less">
-.theme-dark .advertisement-settings, .dark .advertisement-settings, .realdark .advertisement-settings {
-  --border-color: #343434;
-  --text-color: #e0e6ed;
-  --text-color-secondary: #a0abb8;
-}
 .advertisement-settings {
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid var(--border-color, #e5e7eb);
-  color: var(--text-color, #263445);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-color);
   .ad-settings-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
   h3 { margin: 0 0 6px; color: inherit; font-size: 16px; font-weight: 600; }
-  p { margin: 0; color: var(--text-color-secondary, #718096); font-size: 12px; line-height: 1.7; }
-  .ad-settings-empty { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 120px; border: 1px dashed var(--border-color, #e5e7eb); border-radius: 8px; color: var(--text-color-secondary, #718096); }
-  .ad-settings-scroll { overflow-x: auto; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; }
+  p { margin: 0; color: var(--text-color-secondary); font-size: 12px; line-height: 1.7; }
+  .ad-settings-empty { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 120px; border: 1px dashed var(--border-color); border-radius: var(--qd-radius-md); color: var(--text-color-secondary); }
+  .ad-settings-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--qd-radius-md); }
   .ad-settings-table { width: 100%; min-width: 820px; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
-  th { padding: 10px; text-align: left; font-weight: 500; background: rgba(127, 127, 127, .06); color: var(--text-color-secondary, #718096); }
+  th { padding: 10px; text-align: left; font-weight: 500; background: var(--qd-surface-hover); color: var(--text-color-secondary); }
   th:first-child { width: 120px; } th:nth-child(2) { width: auto; } th:nth-child(3) { width: 160px; } th:nth-child(4) { width: 88px; } th:nth-child(5), th:nth-child(6) { width: 64px; }
-  td { padding: 12px 10px; border-top: 1px solid var(--border-color, #e5e7eb); vertical-align: middle; }
-  .ad-settings-thumbnail { width: 100px; aspect-ratio: 3 / 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color, #e5e7eb); border-radius: 4px; overflow: hidden; color: var(--text-color-secondary, #718096); }
+  td { padding: 12px 10px; border-top: 1px solid var(--border-color); vertical-align: middle; }
+  .ad-settings-thumbnail { width: 100px; aspect-ratio: 3 / 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: var(--qd-radius-sm); overflow: hidden; color: var(--text-color-secondary); }
   img { width: 100%; height: 100%; object-fit: contain; }
   .ad-settings-content > * { display: block; margin-bottom: 5px; } .ad-settings-content > :last-child { margin-bottom: 0; }
   .ant-select, .ant-input-number { width: 100%; }
   .is-disabled .ad-settings-thumbnail { opacity: .5; }
-  .ad-settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--text-color-secondary, #718096); }
+  .ad-settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--text-color-secondary); }
   .ad-settings-footer > div { display: flex; gap: 8px; flex-shrink: 0; }
   @media (max-width: 700px) { .ad-settings-heading, .ad-settings-footer { flex-wrap: wrap; } }
 }

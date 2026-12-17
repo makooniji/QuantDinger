@@ -36,7 +36,7 @@
 
     <div class="logs-container custom-scrollbar" ref="logsContainer">
       <div v-if="displayLogs.length === 0" class="logs-empty">
-        <a-icon type="file-text" style="font-size: 32px; color: #ccc;" />
+        <a-icon type="file-text" style="font-size: 32px; color: var(--qd-text-muted);" />
         <p>{{ $t('trading-assistant.logs.noLogs') }}</p>
       </div>
       <div
@@ -307,7 +307,7 @@ export default {
 
     .auto-refresh-label {
       font-size: 12px;
-      color: #999;
+      color: var(--qd-text-muted);
     }
   }
 }
@@ -324,7 +324,7 @@ export default {
   align-items: center;
   gap: 5px;
   padding: 4px 12px;
-  border-radius: 16px;
+  border-radius: var(--qd-radius);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -351,8 +351,8 @@ export default {
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border-radius: 9px;
-    font-size: 10px;
+    border-radius: var(--qd-radius);
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
   }
@@ -363,80 +363,80 @@ export default {
 
   // All
   &.tab-all {
-    color: #595959;
-    background: #f5f5f5;
-    border-color: #e8e8e8;
-    .tab-count { background: #e0e0e0; color: #595959; }
-    &:hover { background: #ebebeb; }
+    color: var(--qd-text-secondary);
+    background: var(--qd-surface-subtle);
+    border-color: var(--qd-border);
+    .tab-count { background: var(--qd-surface-hover); color: var(--qd-text-secondary); }
+    &:hover { background: var(--qd-surface-hover); }
     &.active {
-      color: var(--primary-color, #1890ff);
-      background: #e6f7ff;
-      border-color: #91d5ff;
-      .tab-count { background: var(--primary-color, #1890ff); color: #fff; }
+      color: var(--qd-accent);
+      background: var(--qd-surface-hover);
+      border-color: var(--qd-accent);
+      .tab-count { background: var(--qd-accent-fill); color: var(--qd-on-primary); }
     }
   }
 
   // Trade
   &.tab-trade {
-    color: #389e0d;
-    background: #f6ffed;
-    border-color: #d9f7be;
-    .tab-count { background: #d9f7be; color: #389e0d; }
-    &:hover { background: #eaffdb; }
+    color: var(--qd-gain);
+    background: var(--qd-surface-subtle);
+    border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+    .tab-count { background: var(--qd-gain); color: var(--qd-gain); }
+    &:hover { background: var(--qd-gain-soft); }
     &.active {
       color: #fff;
-      background: linear-gradient(135deg, #52c41a, #389e0d);
+      background: var(--qd-gain);
       border-color: transparent;
-      box-shadow: 0 2px 8px rgba(82, 196, 26, 0.35);
-      .tab-count { background: rgba(255, 255, 255, 0.3); color: #fff; }
+      box-shadow: none;
+      .tab-count { background: var(--qd-surface); color: #fff; }
     }
   }
 
   // Signal
   &.tab-signal {
-    color: #531dab;
-    background: #f9f0ff;
-    border-color: #d3adf7;
-    .tab-count { background: #d3adf7; color: #531dab; }
-    &:hover { background: #f0e0ff; }
+    color: var(--qd-accent);
+    background: var(--qd-surface-subtle);
+    border-color: var(--qd-accent);
+    .tab-count { background: var(--qd-accent-fill); color: var(--qd-accent); }
+    &:hover { background: var(--qd-tint); }
     &.active {
-      color: #fff;
-      background: linear-gradient(135deg, #9254de, #722ed1);
+      color: var(--qd-on-primary);
+      background: var(--qd-accent-fill);
       border-color: transparent;
-      box-shadow: 0 2px 8px rgba(114, 46, 209, 0.35);
-      .tab-count { background: rgba(255, 255, 255, 0.3); color: #fff; }
+      box-shadow: none;
+      .tab-count { background: var(--qd-surface); color: #fff; }
     }
   }
 
   // Warning
   &.tab-warning {
-    color: #d48806;
-    background: #fffbe6;
-    border-color: #ffe58f;
-    .tab-count { background: #ffe58f; color: #ad6800; }
-    &:hover { background: #fff7cc; }
+    color: var(--qd-warning);
+    background: var(--qd-surface-hover);
+    border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+    .tab-count { background: var(--qd-warning); color: var(--qd-warning); }
+    &:hover { background: var(--qd-warning-soft); }
     &.active {
       color: #fff;
-      background: linear-gradient(135deg, #faad14, #d48806);
+      background: var(--qd-warning);
       border-color: transparent;
-      box-shadow: 0 2px 8px rgba(250, 173, 20, 0.35);
-      .tab-count { background: rgba(255, 255, 255, 0.3); color: #fff; }
+      box-shadow: none;
+      .tab-count { background: var(--qd-surface); color: #fff; }
     }
   }
 
   // Error
   &.tab-error {
-    color: #cf1322;
-    background: #fff1f0;
-    border-color: #ffa39e;
-    .tab-count { background: #ffa39e; color: #cf1322; }
-    &:hover { background: #ffe4e2; }
+    color: var(--qd-loss);
+    background: var(--qd-surface-subtle);
+    border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
+    .tab-count { background: var(--qd-loss); color: var(--qd-loss); }
+    &:hover { background: var(--qd-loss-soft); }
     &.active {
       color: #fff;
-      background: linear-gradient(135deg, #ff4d4f, #cf1322);
+      background: var(--qd-loss);
       border-color: transparent;
-      box-shadow: 0 2px 8px rgba(255, 77, 79, 0.35);
-      .tab-count { background: rgba(255, 255, 255, 0.3); color: #fff; }
+      box-shadow: none;
+      .tab-count { background: var(--qd-surface); color: #fff; }
     }
   }
 }
@@ -446,13 +446,13 @@ export default {
   min-height: 300px;
   max-height: 500px;
   overflow-y: auto;
-  border: 1px solid #f0f0f0;
-  border-radius: 8px;
+  border: 1px solid var(--qd-border);
+  border-radius: var(--qd-radius-md);
   padding: 8px;
   font-family: 'Fira Code', 'Consolas', monospace;
   font-size: 12px;
   line-height: 1.7;
-  background: #fafafa;
+  background: var(--qd-surface-subtle);
 }
 
 .logs-empty {
@@ -461,11 +461,11 @@ export default {
   align-items: center;
   justify-content: center;
   height: 200px;
-  color: #ccc;
+  color: var(--qd-text-muted);
 
   p {
     margin-top: 8px;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: inherit;
   }
 }
 
@@ -474,27 +474,27 @@ export default {
   align-items: flex-start;
   gap: 8px;
   padding: 2px 4px;
-  border-radius: 3px;
+  border-radius: var(--qd-radius-sm);
 
   &:hover {
-    background: rgba(0, 0, 0, 0.02);
+    background: var(--qd-surface-subtle);
   }
 
   &.level-error {
-    background: rgba(255, 77, 79, 0.04);
+    background: var(--qd-loss-soft);
   }
 
   &.level-warning {
-    background: rgba(250, 173, 20, 0.06);
+    background: var(--qd-warning-soft);
   }
 
   &.level-trade {
-    background: rgba(82, 196, 26, 0.04);
+    background: var(--qd-gain-soft);
   }
 }
 
 .log-time {
-  color: #999;
+  color: var(--qd-text-muted);
   white-space: nowrap;
   font-size: 11px;
   min-width: 65px;
@@ -509,50 +509,50 @@ export default {
   min-height: 20px;
   padding: 0 7px;
   border: 1px solid transparent;
-  border-radius: 4px;
-  font-size: 10px;
+  border-radius: var(--qd-radius-sm);
+  font-size: 11px;
   font-weight: 600;
   line-height: 18px;
   white-space: nowrap;
 }
 
 .log-level-info {
-  color: #096dd9;
-  background: #e6f7ff;
-  border-color: #91d5ff;
+  color: var(--qd-accent);
+  background: var(--qd-surface-hover);
+  border-color: var(--qd-accent);
 }
 
 .log-level-trade {
-  color: #237804;
-  background: #f6ffed;
-  border-color: #b7eb8f;
+  color: var(--qd-gain);
+  background: var(--qd-surface-subtle);
+  border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
 }
 
 .log-level-signal {
-  color: #531dab;
-  background: #f9f0ff;
-  border-color: #d3adf7;
+  color: var(--qd-accent);
+  background: var(--qd-surface-subtle);
+  border-color: var(--qd-accent);
 }
 
 .log-level-warning {
-  color: #874d00;
-  background: #fffbe6;
-  border-color: #ffd666;
+  color: var(--qd-warning);
+  background: var(--qd-surface-hover);
+  border-color: var(--qd-warning);
 }
 
 .log-level-error {
-  color: #a8071a;
-  background: #fff1f0;
-  border-color: #ffa39e;
+  color: var(--qd-loss);
+  background: var(--qd-surface-subtle);
+  border-color: color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
 }
 
 .market-data-error {
   flex: 1;
   min-width: 0;
   padding: 9px 11px;
-  border: 1px solid rgba(250, 173, 20, 0.42);
-  border-radius: 6px;
-  background: rgba(250, 173, 20, 0.08);
+  border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-warning-soft);
 }
 
 .market-data-error-head {
@@ -560,11 +560,11 @@ export default {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  color: #d48806;
+  color: var(--qd-warning);
 }
 
 .market-data-context {
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
 }
@@ -576,25 +576,16 @@ export default {
 
 .market-data-error-action {
   margin-top: 5px;
-  color: #8c6d1f;
+  color: var(--qd-warning);
   font-size: 12px;
 }
 
 .market-data-technical {
   display: inline-block;
   margin-top: 5px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   cursor: help;
   font-size: 11px;
-}
-
-.theme-dark .market-data-error {
-  border-color: rgba(250, 173, 20, 0.36);
-  background: rgba(250, 173, 20, 0.1);
-}
-
-.theme-dark .market-data-error-action {
-  color: #d6b35f;
 }
 
 .log-message {
@@ -603,155 +594,47 @@ export default {
 }
 
 .theme-dark {
-  .logs-toolbar {
-    .toolbar-right .auto-refresh-label {
-      color: rgba(255, 255, 255, 0.4);
-    }
-  }
 
   .log-filter-tab {
-    &.tab-all {
-      color: rgba(255, 255, 255, 0.6);
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.1);
-      .tab-count { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.5); }
-      &:hover { background: rgba(255, 255, 255, 0.1); }
-      &.active {
-        color: var(--primary-color-hover, #40a9ff);
-        background: rgba(24, 144, 255, 0.15);
-        border-color: rgba(24, 144, 255, 0.4);
-        .tab-count { background: var(--primary-color, #1890ff); color: #fff; }
-      }
-    }
     &.tab-trade {
-      color: #73d13d;
-      background: rgba(82, 196, 26, 0.08);
-      border-color: rgba(82, 196, 26, 0.2);
-      .tab-count { background: rgba(82, 196, 26, 0.15); color: #73d13d; }
-      &:hover { background: rgba(82, 196, 26, 0.14); }
       &.active {
-        color: #fff;
-        background: linear-gradient(135deg, #52c41a, #389e0d);
         border-color: transparent;
-        box-shadow: 0 2px 10px rgba(82, 196, 26, 0.4);
-        .tab-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+        box-shadow: none
       }
     }
     &.tab-signal {
-      color: #b37feb;
-      background: rgba(114, 46, 209, 0.08);
-      border-color: rgba(114, 46, 209, 0.2);
-      .tab-count { background: rgba(114, 46, 209, 0.15); color: #b37feb; }
-      &:hover { background: rgba(114, 46, 209, 0.14); }
       &.active {
-        color: #fff;
-        background: linear-gradient(135deg, #9254de, #722ed1);
         border-color: transparent;
-        box-shadow: 0 2px 10px rgba(114, 46, 209, 0.4);
-        .tab-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+        box-shadow: none
       }
     }
     &.tab-warning {
-      color: #ffc53d;
-      background: rgba(250, 173, 20, 0.08);
-      border-color: rgba(250, 173, 20, 0.22);
-      .tab-count { background: rgba(250, 173, 20, 0.16); color: #ffc53d; }
-      &:hover { background: rgba(250, 173, 20, 0.14); }
       &.active {
-        color: #fff;
-        background: linear-gradient(135deg, #faad14, #d48806);
         border-color: transparent;
-        box-shadow: 0 2px 10px rgba(250, 173, 20, 0.4);
-        .tab-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+        box-shadow: none
       }
     }
     &.tab-error {
-      color: #ff7875;
-      background: rgba(255, 77, 79, 0.08);
-      border-color: rgba(255, 77, 79, 0.2);
-      .tab-count { background: rgba(255, 77, 79, 0.15); color: #ff7875; }
-      &:hover { background: rgba(255, 77, 79, 0.14); }
       &.active {
-        color: #fff;
-        background: linear-gradient(135deg, #ff4d4f, #cf1322);
         border-color: transparent;
-        box-shadow: 0 2px 10px rgba(255, 77, 79, 0.4);
-        .tab-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+        box-shadow: none
       }
     }
   }
 
-  .logs-container {
-    background: #141414;
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
   .logs-empty {
-    color: rgba(255, 255, 255, 0.25);
 
     .anticon {
-      color: rgba(255, 255, 255, 0.15) !important;
+      color: var(--qd-text-muted) !important;
     }
 
     p {
-      color: rgba(255, 255, 255, 0.3);
+      color: var(--qd-text-muted);
     }
-  }
-
-  .log-entry {
-    &:hover {
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    &.level-error {
-      background: rgba(255, 77, 79, 0.06);
-    }
-
-    &.level-warning {
-      background: rgba(250, 173, 20, 0.08);
-    }
-
-    &.level-trade {
-      background: rgba(82, 196, 26, 0.06);
-    }
-  }
-
-  .log-time {
-    color: rgba(255, 255, 255, 0.3);
-  }
-
-  .log-level-info {
-    color: #69c0ff;
-    background: rgba(24, 144, 255, 0.16);
-    border-color: rgba(105, 192, 255, 0.45);
-  }
-
-  .log-level-trade {
-    color: #95de64;
-    background: rgba(82, 196, 26, 0.14);
-    border-color: rgba(149, 222, 100, 0.42);
-  }
-
-  .log-level-signal {
-    color: #d3adf7;
-    background: rgba(114, 46, 209, 0.18);
-    border-color: rgba(211, 173, 247, 0.42);
-  }
-
-  .log-level-warning {
-    color: #ffd666;
-    background: rgba(250, 173, 20, 0.16);
-    border-color: rgba(255, 214, 102, 0.5);
-  }
-
-  .log-level-error {
-    color: #ff9c9c;
-    background: rgba(255, 77, 79, 0.16);
-    border-color: rgba(255, 156, 156, 0.46);
   }
 
   .log-message {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--qd-text);
   }
 }
 </style>

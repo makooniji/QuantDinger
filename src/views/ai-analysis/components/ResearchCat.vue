@@ -108,7 +108,7 @@ export default {
   user-select: none;
   flex: none;
   color: var(--qd-text);
-  border-radius: 12px;
+  border-radius: var(--qd-radius);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -151,7 +151,7 @@ export default {
   top: 78%;
   width: 23%;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--qd-radius-sm);
   background: var(--qd-text);
   opacity: 0;
   content: '';

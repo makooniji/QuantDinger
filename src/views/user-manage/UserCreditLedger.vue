@@ -182,19 +182,19 @@ export default {
     gap: 4px;
     padding: 3px;
     background: var(--credits-surface);
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
     button {
       padding: 6px 12px;
       border: 0;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       color: var(--credits-secondary);
       background: transparent;
       cursor: pointer;
       font-size: 13px;
       &[aria-pressed="true"] {
         background: var(--credits-panel);
-        color: var(--primary-color, #1890ff);
-        box-shadow: 0 0 0 1px var(--credits-border);
+        color: var(--qd-accent);
+        box-shadow: none;
         font-weight: 600;
       }
     }
@@ -221,16 +221,12 @@ export default {
     .ledger-number { width: 18%; text-align: end; }
     .ledger-change { font-weight: 600; }
     .ledger-after span { display: none; }
-    .credit { color: var(--qd-positive, #00875a); }
-    .debit { color: var(--qd-negative, #d43841); }
+    .credit { color: var(--qd-gain); }
+    .debit { color: var(--qd-loss); }
     .ledger-feature { margin-inline-start: 8px; font-size: 12px; }
     .ledger-note, details { margin-top: 4px; }
     summary { cursor: pointer; width: fit-content; }
     code { color: inherit; }
-  }
-  &.user-manage-modal-dark {
-    .credit { color: #5aca91; }
-    .debit { color: #ff8585; }
   }
   .ledger-footer { margin-top: 16px; }
   @media (max-width: 660px) {

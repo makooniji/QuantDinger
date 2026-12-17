@@ -9,7 +9,7 @@
       :title="name"
       :width="720"
       :footer="null"
-      :wrap-class-name="isDark ? 'backtest-universe-modal backtest-universe-modal--dark' : 'backtest-universe-modal'"
+      :wrap-class-name="isDark ? 'backtest-universe-modal backtest-universe-modal--dark qd-ui' : 'backtest-universe-modal qd-ui'"
       @cancel="visible = false"
     >
       <p>{{ $t(currentMembers ? 'backtestWorkbench.universeCurrent' : 'backtestWorkbench.universeAsOf', { date: asOf }) }}</p>
@@ -111,7 +111,7 @@ export default {
 .backtest-universe-link {
   padding: 0;
   border: 0;
-  color: var(--primary-color, #52c41a);
+  color: var(--qd-accent);
   background: transparent;
   font: inherit;
   font-weight: 600;
@@ -120,7 +120,7 @@ export default {
   cursor: pointer;
 }
 .backtest-universe-link:hover { text-decoration: underline; }
-.backtest-universe-link:focus-visible { outline: 2px solid var(--primary-color, #52c41a); outline-offset: 3px; }
+.backtest-universe-link:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 3px; }
 .backtest-universe-link .anticon { margin-inline-start: 4px; }
 .backtest-universe-retry { margin: 12px 0; }
 .backtest-universe-modal .ant-modal-title { padding-inline-end: 24px; overflow-wrap: anywhere; white-space: normal; }
@@ -128,15 +128,15 @@ export default {
 .backtest-universe-modal .ant-table-wrapper { margin-top: 12px; }
 .backtest-universe-modal--dark {
   color-scheme: dark;
-  .ant-modal-content, .ant-modal-header, .ant-input, .ant-table-thead > tr > th { color: #e2e8f0; background: #171b22; border-color: #303846; }
-  .ant-modal-title, .ant-modal-close, .ant-table, .ant-empty-description { color: #e2e8f0; }
-  .ant-table-tbody > tr > td { border-color: #303846; }
+  .ant-modal-content, .ant-modal-header, .ant-input, .ant-table-thead > tr > th { color: var(--qd-text); background: var(--qd-surface-hover); border-color: var(--qd-border); }
+  .ant-modal-title, .ant-modal-close, .ant-table, .ant-empty-description { color: var(--qd-text); }
+  .ant-table-tbody > tr > td { border-color: var(--qd-border); }
   .ant-table-tbody > tr:hover > td,
-  .ant-table-tbody > tr.ant-table-row-hover:not(.ant-table-expanded-row):not(.ant-table-row-selected) > td { background: #252c37; }
-  .ant-table-small { border-color: #303846; }
-  .ant-pagination-item, .ant-pagination-item-link, .ant-btn { color: #e2e8f0; background: #171b22; border-color: #303846; }
-  .ant-pagination-item a { color: #e2e8f0; }
-  .ant-pagination-item-active { border-color: var(--primary-color, #52c41a); }
-  .ant-pagination-item-active a { color: var(--primary-color, #52c41a); }
+  .ant-table-tbody > tr.ant-table-row-hover:not(.ant-table-expanded-row):not(.ant-table-row-selected) > td { background: var(--qd-surface-hover); }
+  .ant-table-small { border-color: var(--qd-border); }
+  .ant-pagination-item, .ant-pagination-item-link, .ant-btn { color: var(--qd-text); background: var(--qd-surface-hover); border-color: var(--qd-border); }
+  .ant-pagination-item a { color: var(--qd-text); }
+  .ant-pagination-item-active { border-color: var(--qd-accent); }
+  .ant-pagination-item-active a { color: var(--qd-accent); }
 }
 </style>

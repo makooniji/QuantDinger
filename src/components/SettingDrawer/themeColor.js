@@ -1,7 +1,10 @@
 const STYLE_ID = 'qd-runtime-theme-color'
 
+// The default accent has a designed dark-mode partner.
+const DARK_ACCENTS = { '#0071e3': '#4da3ff' }
+
 function normalizeColor (color) {
-  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#1890ff'
+  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#0071e3'
 }
 
 function hexToRgb (hex) {
@@ -31,6 +34,31 @@ function rgba (color, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+function luminance (hex) {
+  const { r, g, b } = hexToRgb(hex)
+  const [x, y, z] = [r, g, b].map(value => {
+    const channel = value / 255
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * x + 0.7152 * y + 0.0722 * z
+}
+
+export function contrastRatio (a, b) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+// Move the accent toward black or white until it is readable on the background.
+export function readableShade (color, background, ratio = 4.5) {
+  const base = normalizeColor(color)
+  const target = luminance(background) > 0.18 ? '#000000' : '#ffffff'
+  for (let weight = 0; weight < 1; weight += 0.02) {
+    const shade = mix(base, target, weight)
+    if (contrastRatio(shade, background) >= ratio) return shade
+  }
+  return target
+}
+
 function getStyleElement () {
   let style = document.getElementById(STYLE_ID)
   if (!style) {
@@ -41,22 +69,39 @@ function getStyleElement () {
   return style
 }
 
+function accentVariables (color, fill) {
+  return `--primary-color: ${color};
+  --primary-color-hover: ${mix(color, '#ffffff', 0.22)};
+  --primary-color-active: ${mix(color, '#000000', 0.12)};
+  --primary-color-soft: ${rgba(color, 0.1)};
+  --primary-color-soft-strong: ${rgba(color, 0.18)};
+  --primary-color-ring: ${rgba(color, 0.22)};
+  --primary-color-fill: ${fill};
+  --primary-color-fill-hover: ${mix(fill, '#000000', 0.08)};
+  --primary-color-fill-active: ${mix(fill, '#000000', 0.16)};`
+}
+
 function buildThemeCss (primaryColor) {
   const color = normalizeColor(primaryColor)
-  const hover = mix(color, '#ffffff', 0.22)
-  const active = mix(color, '#000000', 0.12)
-  const soft = rgba(color, 0.1)
-  const softStrong = rgba(color, 0.18)
-  const ring = rgba(color, 0.22)
+  // White label on the fill, and accent text on the light surfaces including
+  // their tinted variant (see src/styles/tokens.css).
+  const fill = readableShade(color, '#ffffff')
+  const onLight = readableShade(color, mix('#f0f0f3', color, 0.09))
+  // Pages use --primary-color both as text and behind white labels, so on dark
+  // surfaces it is only lifted as far as legibility needs. Accent text uses the
+  // brighter shade; solid fills keep the light theme's shade and white label.
+  const darkBase = readableShade(color, '#1c1c1e')
+  const onDark = DARK_ACCENTS[color.toLowerCase()] || readableShade(color, '#1d2b3d', 6)
 
   return `
 :root {
-  --primary-color: ${color};
-  --primary-color-hover: ${hover};
-  --primary-color-active: ${active};
-  --primary-color-soft: ${soft};
-  --primary-color-soft-strong: ${softStrong};
-  --primary-color-ring: ${ring};
+  ${accentVariables(color, fill)}
+  --primary-color-on-light: ${onLight};
+  --primary-color-on-dark: ${onDark};
+}
+
+body.dark {
+  ${accentVariables(darkBase, fill)}
 }
 
 .ant-btn-link,
@@ -157,16 +202,14 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-menu-submenu-popup .ant-menu-item-selected .ant-menu-title-content,
 .ant-select-dropdown-menu-item-active:not(.ant-select-dropdown-menu-item-disabled),
 .ant-select-dropdown-menu-item-selected,
-.ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):not(.ant-radio-button-wrapper-disabled):hover,
 .ant-pagination-item:hover a,
 .ant-pagination-item-active a,
 .ant-pagination-prev:hover .ant-pagination-item-link,
 .ant-pagination-next:hover .ant-pagination-item-link,
 .ant-breadcrumb a:hover {
-  color: ${color} !important;
+  color: var(--qd-accent-text, ${color}) !important;
 }
 
-.ant-btn-primary:where(:not([disabled], .ant-btn-disabled)),
 .ant-switch-checked,
 .ant-checkbox-checked .ant-checkbox-inner,
 .ant-radio-checked .ant-radio-inner::after,
@@ -186,12 +229,9 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-menu-horizontal > .ant-menu-submenu:hover::after,
 .ant-progress-bg,
 .ant-badge-status-processing::after {
-  background-color: ${color} !important;
+  background-color: var(--primary-color) !important;
 }
 
-.ant-btn-primary:where(:not([disabled], .ant-btn-disabled)),
-.ant-btn-primary:where(:not([disabled], .ant-btn-disabled)):hover,
-.ant-btn-primary:where(:not([disabled], .ant-btn-disabled)):focus,
 .ant-checkbox-checked .ant-checkbox-inner,
 .ant-checkbox-wrapper:hover .ant-checkbox-inner,
 .ant-checkbox:hover .ant-checkbox-inner,
@@ -207,47 +247,43 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-pagination-next:hover .ant-pagination-item-link,
 .ant-slider-handle,
 .ant-tabs-ink-bar,
-.ant-radio-button-wrapper:hover,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled),
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):first-child,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):hover,
 .ant-menu-horizontal > .ant-menu-item-selected,
 .ant-menu-horizontal > .ant-menu-submenu-selected,
 .ant-menu-horizontal > .ant-menu-item-active,
 .ant-menu-horizontal > .ant-menu-submenu-active,
 .ant-menu-horizontal > .ant-menu-item:hover,
 .ant-menu-horizontal > .ant-menu-submenu:hover {
-  border-color: ${color} !important;
+  border-color: var(--primary-color) !important;
 }
 
 .ant-tabs-ink-bar,
 .ant-tabs-nav .ant-tabs-ink-bar {
-  background: ${color} !important;
-  background-color: ${color} !important;
+  background: var(--primary-color) !important;
+  background-color: var(--primary-color) !important;
+}
+
+.ant-btn-primary:where(:not([disabled], .ant-btn-disabled)) {
+  background-color: var(--primary-color-fill) !important;
+  border-color: var(--primary-color-fill) !important;
+  color: var(--qd-on-primary, #fff) !important;
 }
 
 .ant-btn-primary:where(:not([disabled], .ant-btn-disabled)):hover,
 .ant-btn-primary:where(:not([disabled], .ant-btn-disabled)):focus {
-  background-color: ${hover} !important;
-  border-color: ${hover} !important;
+  background-color: var(--primary-color-fill-hover) !important;
+  border-color: var(--primary-color-fill-hover) !important;
 }
 
 .ant-btn-primary:where(:not([disabled], .ant-btn-disabled)):active {
-  background-color: ${active} !important;
-  border-color: ${active} !important;
-}
-
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled)::before,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):hover::before,
-.ant-radio-button-wrapper:hover::before,
-.ant-radio-button-wrapper:focus-within::before {
-  background-color: ${color} !important;
+  background-color: var(--primary-color-fill-active) !important;
+  border-color: var(--primary-color-fill-active) !important;
 }
 
 .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  box-shadow: -1px 0 0 0 ${color} !important;
-  background-color: ${color} !important;
-  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: var(--qd-shadow-thumb) !important;
+  background-color: var(--qd-thumb) !important;
+  color: var(--qd-text) !important;
 }
 
 .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) > span,
@@ -259,9 +295,9 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-input:focus,
 .ant-select-focused .ant-select-selection,
 .ant-pagination-item-active,
-.ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):focus-within,
+.ant-radio-button-wrapper:focus-within:has(input:focus-visible),
 .ant-slider-handle {
-  box-shadow: 0 0 0 2px ${ring} !important;
+  box-shadow: 0 0 0 2px var(--primary-color-ring) !important;
 }
 
 .ant-menu-horizontal > .ant-menu-item-selected,
@@ -270,8 +306,8 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-menu-horizontal > .ant-menu-item-active,
 .ant-menu-horizontal > .ant-menu-submenu:hover,
 .ant-menu-horizontal > .ant-menu-submenu-active {
-  color: ${color} !important;
-  border-bottom-color: ${color} !important;
+  color: var(--qd-accent-text, ${color}) !important;
+  border-bottom-color: var(--primary-color) !important;
 }
 
 .ant-menu-horizontal > .ant-menu-item-selected::after,
@@ -280,8 +316,8 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-menu-horizontal > .ant-menu-submenu-active::after,
 .ant-menu-horizontal > .ant-menu-item:hover::after,
 .ant-menu-horizontal > .ant-menu-submenu:hover::after {
-  border-bottom-color: ${color} !important;
-  background: ${color} !important;
+  border-bottom-color: var(--primary-color) !important;
+  background: var(--primary-color) !important;
 }
 
 .ant-layout-header .ant-menu-horizontal > .ant-menu-item,
@@ -338,11 +374,11 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-menu-light .ant-menu-submenu-active > .ant-menu-submenu-title,
 .ant-menu-light .ant-menu-submenu-title:hover .anticon,
 .ant-menu-light .ant-menu-submenu-active > .ant-menu-submenu-title .anticon {
-  color: ${color} !important;
+  color: var(--qd-accent-text, ${color}) !important;
 }
 
 .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item-selected {
-  background: ${soft} !important;
+  background: var(--primary-color-soft) !important;
 }
 
 .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:hover,
@@ -355,15 +391,15 @@ body.realdark .ant-layout-header .ant-menu-horizontal > .ant-menu-submenu-select
 .ant-menu-submenu-popup .ant-menu-item:hover,
 .ant-menu-submenu-popup .ant-menu-item-active,
 .ant-menu-submenu-popup .ant-menu-item-selected {
-  background: ${soft} !important;
-  color: ${color} !important;
+  background: var(--primary-color-soft) !important;
+  color: var(--qd-accent-text, ${color}) !important;
 }
 
 .ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected,
 .ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-submenu-selected,
 body.dark .ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected,
 body.realdark .ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected {
-  background: ${softStrong} !important;
+  background: var(--primary-color-soft-strong) !important;
 }
 
 .setting-drawer-theme-color-swatch {

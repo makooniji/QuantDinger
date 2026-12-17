@@ -1,4 +1,4 @@
-import AllocationRing from './AllocationRing.vue'
+import AllocationBar from './AllocationBar.vue'
 import { allocationSlices, categoryColor } from './allocation.mjs'
 import PortfolioBrief from './PortfolioBrief.vue'
 import ImportReview from './ImportReview.vue'
@@ -22,7 +22,7 @@ const periods = { day: 1, week: 7, month: 30, quarter: 90, ytd: 0, year: 365, al
 
 export default {
   name: 'AssetOverview',
-  components: { AllocationRing, PortfolioBrief, ImportReview, RecentFills, PagedRows, MarketOverview, MetricHint, ReturnCalendar, AssetLogo, PortfolioChart, ProviderLogo },
+  components: { AllocationBar, PortfolioBrief, ImportReview, RecentFills, PagedRows, MarketOverview, MetricHint, ReturnCalendar, AssetLogo, PortfolioChart, ProviderLogo },
   data () {
     return {
       state: null,
@@ -145,6 +145,7 @@ export default {
       return this.analysisHistory.filter(p => p.at >= start)
     },
     stats () { return performance(this.history) },
+    trendReady () { return !this.hidden && this.stats.series.length > 1 },
     liveMonth () {
       const stale = !this.snap.at || this.now - this.snap.at > 900 || !!this.snap.missing?.length || this.state.pending
       return monthlyReturns(this.state.history, this.now, 0, stale, this.snap.changes?.live?.since_first_sample)
@@ -288,6 +289,7 @@ export default {
       if (percent !== 0 && Math.abs(percent) < 0.0001) return (percent < 0 ? '>' : '<') + this.fmt(Math.sign(percent) * 0.0001, 4) + '%'
       return this.fmt(percent, percent && Math.abs(percent) < 0.01 ? 4 : 2) + '%'
     },
+    signed (v, text) { return v > 0 && !this.hidden ? '+' + text : text },
     tint (v) { return this.hidden ? '' : v > 0 ? 'plus' : v < 0 ? 'minus' : '' },
     time (n) { return n ? new Date(n * 1000).toLocaleString(this.locale) : '—' },
     observed (a) { return (this.snap.accounts || []).find(s => s.id === a.id) || {} },

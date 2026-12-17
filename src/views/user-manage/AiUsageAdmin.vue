@@ -5,7 +5,7 @@
       <summary>{{ $t('aiToken.exceptionTools') }}</summary>
       <p>{{ $t('aiToken.recoveryHelp') }}</p>
       <a-alert v-if="error" type="error" :message="$t('aiToken.failed')" show-icon />
-      <a-popconfirm :title="$t('aiToken.recoveryConfirm')" @confirm="reconcile">
+      <a-popconfirm overlay-class-name="qd-ui" :title="$t('aiToken.recoveryConfirm')" @confirm="reconcile">
         <a-button :loading="busy" :disabled="busy">{{ $t('aiToken.reconcile') }}</a-button>
       </a-popconfirm>
     </details>
@@ -37,9 +37,9 @@ export default {
 </script>
 
 <style scoped lang="less">
-.ai-usage-admin { min-width: 0; color: var(--qd-text, #1f2937); background: var(--qd-surface, #fff); }
-.usage-recovery { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--qd-border, #e2e8f0); }
+.ai-usage-admin { min-width: 0; color: var(--qd-text); background: var(--qd-surface); }
+.usage-recovery { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--qd-border); }
 .usage-recovery summary { cursor: pointer; }
-.usage-recovery p { margin: 12px 0; color: var(--qd-text-secondary, #5f6b7a); }
-.usage-recovery .ant-btn { color: inherit; background: var(--qd-surface, #fff); border-color: var(--qd-border, #e2e8f0); }
+.usage-recovery p { margin: 12px 0; color: var(--qd-text-secondary); }
+.usage-recovery .ant-btn { color: inherit; background: var(--qd-surface); border-color: var(--qd-border); }
 </style>

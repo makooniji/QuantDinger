@@ -72,12 +72,12 @@ export default {
 
 <style lang="less" scoped>
 .broker-form {
-  ::v-deep .ant-form-item-label > label { font-size: 12px; color: #595959; }
+  ::v-deep .ant-form-item-label > label { font-size: 12px; color: var(--qd-text-secondary); }
 }
 .form-hint {
   margin-left: 12px;
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
 }
 .form-actions {
   display: flex;

@@ -137,18 +137,17 @@ export default {
 </script>
 <style scoped>
 .futures-ticket {
-  --ft-bg: #fff; --ft-input: #f7f8fa; --ft-border: #e5e7eb; --ft-text: #20242a; --ft-muted: #727984;
+  --ft-bg: var(--qd-surface); --ft-input: var(--qd-surface); --ft-border: var(--qd-border); --ft-text: var(--qd-text); --ft-muted: var(--qd-text-secondary);
   box-sizing: border-box; padding: 16px; min-width: 0; color: var(--ft-text); background: var(--ft-bg);
   font-size: 13px; font-variant-numeric: tabular-nums;
 }
-.futures-ticket.theme-dark { --ft-bg: #181818; --ft-input: #202020; --ft-border: #333; --ft-text: #ededed; --ft-muted: #a0a0a0; }
 .ft-section { min-width: 0; }
 .ft-account-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--ft-border); }
 .ft-section ::v-deep .ant-form-item { margin-bottom: 8px; min-width: 0; }
 .ft-section ::v-deep .ant-form-item-label { padding-bottom: 4px; line-height: 20px; }
 .ft-section ::v-deep .ant-form-item-label label { color: var(--ft-muted); font-size: 12px; }
 .ft-section ::v-deep .ant-select, .ft-section ::v-deep .ant-input-number { width: 100%; }
-.ft-section ::v-deep .ant-select-selection, .ft-section ::v-deep .ant-input-number { background: var(--ft-input); border-color: var(--ft-border); border-radius: 6px; color: var(--ft-text); height: 36px; }
+.ft-section ::v-deep .ant-select-selection, .ft-section ::v-deep .ant-input-number { background: var(--ft-input); border-color: var(--ft-border); border-radius: var(--qd-radius-md); color: var(--ft-text); height: 36px; }
 .ft-section ::v-deep .ant-select-selection__rendered { line-height: 34px; font-size: 12px; }
 .ft-section ::v-deep .ant-input-number-input { height: 34px; font-size: 14px; }
 .ft-section ::v-deep .ant-select-arrow { color: var(--ft-muted); }
@@ -163,26 +162,26 @@ export default {
 .ft-balances span, .ft-balances small { color: var(--ft-muted); font-size: 11px; font-weight: 400; }
 .ft-balances strong { font-size: 14px; color: var(--ft-text); }
 .ft-balances > button { margin-left: auto; }
-.order-segment { display: flex; gap: 4px; padding: 3px; margin-bottom: 12px; border-radius: 6px; background: var(--ft-input); }
-.order-segment button { flex: 1; min-height: 30px; border: 0; border-radius: 4px; background: transparent; color: var(--ft-muted); cursor: pointer; font-size: 12px; }
-.order-segment button.active { background: var(--ft-bg); color: var(--ft-text); box-shadow: 0 1px 3px #0000001a; }
+.order-segment { display: flex; gap: 4px; padding: 3px; margin-bottom: 12px; border-radius: var(--qd-radius-md); background: var(--ft-input); }
+.order-segment button { flex: 1; min-height: 30px; border: 0; border-radius: var(--qd-radius-sm); background: transparent; color: var(--ft-muted); cursor: pointer; font-size: 12px; }
+.order-segment button.active { background: var(--ft-bg); color: var(--ft-text); box-shadow: none; }
 .ticket-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ticket-inputs > * { min-width: 0; }
 .futures-actions { display: flex; gap: 12px; margin-top: 4px; }
-.futures-actions button { flex: 1; height: 36px; border-radius: 6px; font-size: 14px; font-weight: 500; }
-.futures-actions button:first-child { background: #158463 !important; border-color: #158463 !important; color: #fff !important; }
-.futures-actions button:last-child { background: #d64545 !important; border-color: #d64545 !important; color: #fff !important; }
+.futures-actions button { flex: 1; height: 36px; border-radius: var(--qd-radius-md); font-size: 14px; font-weight: 500; }
+.futures-actions button:first-child { background: var(--qd-gain) !important; border-color: var(--qd-gain) !important; color: var(--qd-on-status) !important; }
+.futures-actions button:last-child { background: var(--qd-loss) !important; border-color: var(--qd-loss) !important; color: var(--qd-on-status) !important; }
 .futures-actions button[disabled] { opacity: .4; }
 .ft-activity { margin-top: 16px; }
 .ft-activity ::v-deep .ant-tabs-bar { margin-bottom: 12px; border-color: var(--ft-border); }
 .ft-activity ::v-deep .ant-tabs-tab { padding: 8px 4px; font-size: 12px; color: var(--ft-muted); }
-.ft-activity ::v-deep .ant-tabs-tab-active { color: var(--primary-color, #3454f4); }
+.ft-activity ::v-deep .ant-tabs-tab-active { color: var(--qd-accent); }
 .ft-activity ::v-deep .ant-table-small { border-color: var(--ft-border); }
 .ft-activity ::v-deep .ant-empty-normal { margin: 20px 0; }
-.ticket-error { display: flex; gap: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--ft-border); border-left: 3px solid #d64545; border-radius: 6px; font-size: 12px; }
-.ticket-error > .anticon { margin-top: 3px; color: #d64545; }
+.ticket-error { display: flex; gap: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--ft-border); border-left: 3px solid var(--qd-loss); border-radius: var(--qd-radius-md); font-size: 12px; }
+.ticket-error > .anticon { margin-top: 3px; color: var(--qd-loss); }
 .ticket-error p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--ft-muted); line-height: 1.5; }
-.validation-note { font-size: 12px; color: #d64545; margin: 0 0 8px; }
-.order-segment button:focus-visible { outline: 2px solid var(--primary-color, #3454f4); outline-offset: 2px; }
+.validation-note { font-size: 12px; color: var(--qd-loss); margin: 0 0 8px; }
+.order-segment button:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 @media (max-width: 540px) { .ft-account-section { grid-template-columns: minmax(0, 1fr); } }
 </style>

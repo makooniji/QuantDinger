@@ -1046,6 +1046,7 @@ const locale = {
   "app.setting.themecolor.daybreak": "أزرق الفجر (اللون الافتراضي)",
   "app.setting.themecolor.dust": "أحمر باهت",
   "app.setting.themecolor.geekblue": "جيك بلو",
+  "app.setting.themecolor.blue": "أزرق",
   "app.setting.themecolor.green": "أخضر قطبي",
   "app.setting.themecolor.purple": "أرجواني ذهبي",
   "app.setting.themecolor.sunset": "غروب الشمس البرتقالي",

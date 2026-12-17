@@ -44,11 +44,8 @@ test('all three authoring composers send reasoning and retain usage receipts', (
 
 test('strategy dark form styles preserve the unified composer surface', () => {
   const page = fs.readFileSync(new URL('../../src/views/strategy-ide/index.vue', import.meta.url), 'utf8')
-  const darkInput = page.indexOf('::v-deep textarea.ant-input,')
-  const composerOverride = page.indexOf('.ai-composer-box ::v-deep textarea.ant-input {', darkInput)
-  assert.ok(darkInput > 0 && composerOverride > darkInput)
-  assert.match(page.slice(composerOverride), /textarea\.ant-input \{\s*background: transparent !important;\s*border: 0 !important;\s*box-shadow: none !important;\s*color: var\(--ac-text\) !important;/)
-  assert.match(page.slice(composerOverride), /textarea\.ant-input::placeholder \{\s*color: #89919c !important;/)
+  assert.match(page, /\.strategy-ide-shell \.strategy-ai-composer ::v-deep textarea\.ant-input \{\s*border: 0 !important;\s*box-shadow: none !important;\s*background: transparent !important;/)
+  assert.doesNotMatch(page, /theme-dark[^{]*textarea\.ant-input/)
 })
 
 test('Ctrl and Command Enter insert a newline at the caret without sending', () => {

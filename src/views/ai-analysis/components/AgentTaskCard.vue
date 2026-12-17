@@ -86,17 +86,17 @@ export default {
 
 <style scoped lang="less">
 .agent-task-card {
-  margin: 12px 0 0; padding: 8px 0 0; border-top: 1px solid var(--qd-border-soft, #e2e8f0);
-  color: var(--qd-text, #27303f); font-size: 13px; line-height: 1.6;
+  margin: 12px 0 0; padding: 8px 0 0; border-top: 1px solid var(--qd-border);
+  color: var(--qd-text); font-size: 13px; line-height: 1.6;
   &__head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  &__toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; padding: 4px 0; border: 0; background: transparent; color: var(--qd-text-muted, #687384); font: inherit; cursor: pointer; text-align: left; }
-  &__toggle:hover { color: var(--qd-text, #27303f); }
-  &__toggle:focus-visible { outline: 2px solid var(--primary-color, #3154e8); outline-offset: 4px; border-radius: 4px; }
+  &__toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; padding: 4px 0; border: 0; background: transparent; color: var(--qd-text-secondary); font: inherit; cursor: pointer; text-align: left; }
+  &__toggle:hover { color: var(--qd-text); }
+  &__toggle:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 4px; border-radius: var(--qd-radius-sm); }
   &__count { font-variant-numeric: tabular-nums; }
-  &__steps { list-style: none; padding: 0 0 0 20px; margin: 4px 0 8px; color: var(--qd-text-muted, #687384); li { display: flex; align-items: center; gap: 8px; padding: 4px 0; } }
-  &__error { margin: 4px 0 8px; color: var(--qd-text-muted, #687384); }
-  &__proposal, &__result { border-top: 1px solid var(--qd-border-soft, #e2e8f0); padding-top: 12px; margin-top: 12px; small { display: block; margin-bottom: 10px; color: var(--qd-text-muted, #7b8798); } }
+  &__steps { list-style: none; padding: 0 0 0 20px; margin: 4px 0 8px; color: var(--qd-text-secondary); li { display: flex; align-items: center; gap: 8px; padding: 4px 0; } }
+  &__error { margin: 4px 0 8px; color: var(--qd-text-secondary); }
+  &__proposal, &__result { border-top: 1px solid var(--qd-border); padding-top: 12px; margin-top: 12px; small { display: block; margin-bottom: 10px; color: var(--qd-text-secondary); } }
   &__change { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 0; code { overflow-wrap: anywhere; } }
-  .ant-btn:not(.ant-btn-primary) { background: var(--qd-panel, #fff); color: inherit; border-color: var(--qd-border-soft, #e2e8f0); }
+  .ant-btn:not(.ant-btn-primary) { background: var(--qd-surface); color: inherit; border-color: var(--qd-border); }
 }
 </style>

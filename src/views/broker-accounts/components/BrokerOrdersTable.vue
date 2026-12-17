@@ -39,6 +39,7 @@
       </template>
       <template slot="action" slot-scope="text, record">
         <a-popconfirm
+          overlay-class-name="qd-ui"
           v-if="canCancel(record)"
           :title="$t('brokerAccounts.confirmCancel')"
           :ok-text="$t('brokerAccounts.confirm')"
@@ -174,45 +175,44 @@ export default {
   align-items: center;
   gap: 12px;
 }
-.bp-table-count { font-size: 12px; color: #8c8c8c; }
+.bp-table-count { font-size: 12px; color: var(--qd-text-muted); }
 .bp-table-toolbar .ant-btn { order: 1; margin-left: auto; }
 
 .bp-table-wrapper.theme-dark {
   ::v-deep .ant-table-fixed-right,
   ::v-deep .ant-table-fixed-right .ant-table-header {
-    background: #181818;
+    background: var(--qd-surface-subtle);
   }
-  .bp-table-count { color: rgba(255, 255, 255, 0.48); }
 
   ::v-deep .ant-table {
-    color: rgba(255, 255, 255, 0.82);
-    background: #181818;
+    color: var(--qd-text);
+    background: var(--qd-surface-subtle);
   }
 
   ::v-deep .ant-table-thead > tr > th {
-    background: #0d0d0d;
-    color: rgba(255, 255, 255, 0.78);
-    border-bottom-color: #303030;
+    background: var(--qd-surface);
+    color: var(--qd-text);
+    border-bottom-color: var(--qd-border);
   }
 
   ::v-deep .ant-table-tbody > tr > td {
-    background: #181818;
-    color: rgba(255, 255, 255, 0.82);
-    border-bottom-color: #2a2a2a;
+    background: var(--qd-surface-subtle);
+    color: var(--qd-text);
+    border-bottom-color: var(--qd-border);
   }
 
   ::v-deep .ant-table-tbody > tr:hover > td {
-    background: #202020 !important;
+    background: var(--qd-surface-hover) !important;
   }
 
   ::v-deep .ant-table-placeholder {
-    color: rgba(255, 255, 255, 0.45);
-    background: #181818;
-    border-color: #303030;
+    color: var(--qd-text-secondary);
+    background: var(--qd-surface-subtle);
+    border-color: var(--qd-border);
   }
 
   ::v-deep .ant-btn-link[disabled] {
-    color: rgba(255, 255, 255, 0.25);
+    color: var(--qd-text-muted);
   }
 }
 </style>

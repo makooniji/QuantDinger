@@ -1,5 +1,5 @@
 <template>
-  <div class="profile-page qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }">
+  <div class="profile-page qd-workspace-page qd-page-frame qd-ui" :class="{ 'theme-dark': isDarkTheme }">
     <div class="profile-overview-grid" :class="{ 'billing-disabled': !billingEnabled }">
       <a-card :bordered="false" class="profile-card">
         <div class="profile-identity">
@@ -134,6 +134,7 @@
       <a-modal
         v-if="billingEnabled && rewardData.enabled"
         v-model="rewardWithdrawalVisible"
+        wrapClassName="qd-ui"
         :title="$t('profile.referralRewards.withdrawTitle')"
         :confirmLoading="rewardWithdrawalSubmitting"
         @ok="submitRewardWithdrawal"
@@ -188,7 +189,7 @@
                 >
                   <a-icon slot="prefix" type="mail" />
                   <a-tooltip slot="suffix" :title="$t('profile.emailCannotChange') || 'Email cannot be changed after registration'">
-                    <a-icon type="info-circle" style="color: rgba(0,0,0,.45)" />
+                    <a-icon type="info-circle" style="color: var(--qd-text-secondary)" />
                   </a-tooltip>
                 </a-input>
               </a-form-item>
@@ -998,8 +999,8 @@ export default {
       return this.navTheme === 'dark' || this.navTheme === 'realdark'
     },
     mfaModalWrapClass () {
-      const base = 'profile-mfa-modal'
-      return this.isDarkTheme ? `${base} ${base}--dark` : base
+      const base = 'profile-mfa-modal qd-ui'
+      return this.isDarkTheme ? `${base} profile-mfa-modal--dark` : base
     },
     isVip () {
       if (!this.billing.vip_expires_at) return false
@@ -1991,12 +1992,10 @@ export default {
 <style lang="less" scoped>
 @import './profile-polish.less';
 
-@primary-color: var(--primary-color, #1890ff);
-
 .profile-page {
   padding: var(--qd-page-gutter, 16px);
   min-height: calc(100vh - 120px);
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  background: var(--qd-surface-subtle);
 
   // Profile cards row - make cards same height
   .profile-cards-row {
@@ -2045,22 +2044,22 @@ export default {
   }
 
   .profile-card {
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-radius: var(--qd-radius);
+    box-shadow: none;
     text-align: center;
 
     .avatar-section {
       padding: 20px 0;
 
       .ant-avatar {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: none;
       }
 
       .username {
         margin: 16px 0 8px;
         font-size: 20px;
         font-weight: 600;
-        color: #1e3a5f;
+        color: var(--qd-text);
       }
 
       .user-role {
@@ -2079,7 +2078,7 @@ export default {
         display: flex;
         align-items: center;
         padding: 12px 0;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--qd-border);
 
         &:last-child {
           border-bottom: none;
@@ -2087,17 +2086,17 @@ export default {
 
         .anticon {
           font-size: 16px;
-          color: @primary-color;
+          color: var(--qd-accent);
           margin-right: 12px;
         }
 
         .label {
-          color: #64748b;
+          color: var(--qd-text-secondary);
           margin-right: 8px;
         }
 
         .value {
-          color: #1e3a5f;
+          color: var(--qd-text);
           font-weight: 500;
         }
       }
@@ -2127,7 +2126,7 @@ export default {
         .anticon {
           flex: 0 0 18px;
           margin: 0 8px 0 0 !important;
-          color: var(--primary-color, #1890ff);
+          color: var(--qd-accent);
           font-size: 14px;
         }
 
@@ -2153,12 +2152,12 @@ export default {
   }
 
   .edit-card {
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-radius: var(--qd-radius);
+    box-shadow: none;
 
     ::v-deep .ant-tabs-bar {
       margin-bottom: 18px;
-      border-bottom-color: #edf2f7;
+      border-bottom-color: var(--qd-border);
     }
 
     ::v-deep .ant-tabs-nav-wrap {
@@ -2171,7 +2170,7 @@ export default {
       margin-right: 4px;
       padding: 0 14px;
       border-radius: 8px 8px 0 0;
-      color: #64748b;
+      color: var(--qd-text-secondary);
       font-weight: 500;
       display: inline-flex;
       align-items: center;
@@ -2179,8 +2178,8 @@ export default {
       transition: color 0.2s ease, background 0.2s ease;
 
       &:hover {
-        color: var(--primary-color, @primary-color);
-        background: color-mix(in srgb, var(--primary-color, @primary-color) 7%, #fff);
+        color: var(--qd-accent);
+        background: var(--qd-tint);
       }
 
       .anticon {
@@ -2189,15 +2188,15 @@ export default {
     }
 
     ::v-deep .ant-tabs-tab-active {
-      color: var(--primary-color, @primary-color);
-      background: color-mix(in srgb, var(--primary-color, @primary-color) 10%, #fff);
-      font-weight: 700;
+      color: var(--qd-accent);
+      background: var(--qd-tint);
+      font-weight: 600;
     }
 
     ::v-deep .ant-tabs-ink-bar {
       height: 3px;
       border-radius: 999px;
-      background: var(--primary-color, @primary-color);
+      background: var(--qd-accent);
     }
 
     .profile-form,
@@ -2206,16 +2205,16 @@ export default {
 
       ::v-deep .ant-input,
       ::v-deep .ant-input-password {
-        border-radius: 8px;
+        border-radius: var(--qd-radius-md);
       }
 
       .email-hint {
         margin-top: 8px;
         font-size: 12px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
 
         &.email-warning {
-          color: #faad14;
+          color: var(--qd-warning);
         }
       }
     }
@@ -2230,10 +2229,10 @@ export default {
       justify-content: space-between;
       gap: 20px;
       padding: 22px;
-      border: 1px solid #e6edf5;
-      border-radius: 8px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface);
+      box-shadow: none;
     }
 
     .mfa-card-main {
@@ -2250,14 +2249,14 @@ export default {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
-      color: #2454ff;
-      background: rgba(36, 84, 255, 0.1);
+      border-radius: var(--qd-radius-md);
+      color: var(--qd-accent);
+      background: var(--qd-tint);
       font-size: 22px;
     }
 
     .mfa-title {
-      color: rgba(0, 0, 0, 0.85);
+      color: var(--qd-text);
       font-size: 16px;
       font-weight: 600;
       line-height: 28px;
@@ -2270,27 +2269,27 @@ export default {
     .mfa-status-tag {
       margin-left: 0;
       padding: 1px 8px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       font-size: 12px;
       font-weight: 500;
       line-height: 20px;
 
       &.is-enabled {
-        border-color: color-mix(in srgb, var(--primary-color, @primary-color) 34%, #d9d9d9);
-        background: color-mix(in srgb, var(--primary-color, @primary-color) 10%, #fff);
-        color: var(--primary-color, @primary-color);
+        border-color: var(--qd-outline);
+        background: var(--qd-tint);
+        color: var(--qd-accent);
       }
 
       &.is-disabled {
-        border-color: #d9e0e8;
-        background: #f3f6f9;
-        color: #64748b;
+        border-color: var(--qd-border);
+        background: var(--qd-surface-subtle);
+        color: var(--qd-text-secondary);
       }
     }
 
     .mfa-desc,
     .mfa-meta {
-      color: rgba(0, 0, 0, 0.55);
+      color: var(--qd-text-secondary);
       line-height: 1.7;
     }
 
@@ -2316,10 +2315,10 @@ export default {
         gap: 5px;
         min-height: 24px;
         padding: 2px 9px;
-        border: 1px solid #dbeafe;
-        border-radius: 6px;
-        background: #eff6ff;
-        color: #2463eb;
+        border: 1px solid var(--qd-outline);
+        border-radius: var(--qd-radius-md);
+        background: var(--qd-surface-subtle);
+        color: var(--qd-accent);
         font-size: 12px;
         line-height: 18px;
       }
@@ -2331,12 +2330,12 @@ export default {
 
     // Credits log amount colors
     .amount-positive {
-      color: #52c41a;
+      color: var(--qd-gain);
       font-weight: 600;
     }
 
     .amount-negative {
-      color: #ff4d4f;
+      color: var(--qd-loss);
       font-weight: 600;
     }
 
@@ -2345,7 +2344,7 @@ export default {
       .field-hint {
         margin-top: 6px;
         font-size: 12px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
         display: flex;
         align-items: center;
         gap: 4px;
@@ -2369,7 +2368,7 @@ export default {
         .ant-tag { margin: 0; }
         &__hint {
           font-size: 12px;
-          color: rgba(0, 0, 0, 0.55);
+          color: var(--qd-text-secondary);
         }
       }
 
@@ -2382,28 +2381,28 @@ export default {
         min-height: 42px;
         margin-bottom: 8px;
         padding: 10px 12px;
-        border: 1px solid #e6ebf2;
-        border-radius: 8px;
-        background: #fbfdff;
+        border: 1px solid var(--qd-border);
+        border-radius: var(--qd-radius-md);
+        background: var(--qd-surface-subtle);
         display: inline-flex;
         align-items: center;
         transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 
         &:hover {
-          border-color: color-mix(in srgb, var(--primary-color, #1890ff) 44%, #e6ebf2);
-          background: color-mix(in srgb, var(--primary-color, #1890ff) 6%, #fff);
+          border-color: var(--qd-outline);
+          background: var(--qd-tint);
         }
 
         .anticon {
           margin: 0 6px 0 2px;
-          color: var(--primary-color, #1890ff);
+          color: var(--qd-accent);
         }
       }
 
       ::v-deep .ant-checkbox-wrapper-checked {
-        border-color: color-mix(in srgb, var(--primary-color, #1890ff) 56%, #e6ebf2);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, #fff);
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
+        border-color: var(--qd-outline);
+        background: var(--qd-tint);
+        box-shadow: none;
       }
     }
   }
@@ -2416,19 +2415,19 @@ export default {
     code {
       display: block;
       padding: 8px 10px;
-      border-radius: 6px;
-      background: #f5f7fb;
-      color: #1f2a44;
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
+      color: var(--qd-text);
       font-family: Consolas, Monaco, monospace;
       text-align: center;
     }
   }
 
   .credits-card {
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: #fff;
+    border-radius: var(--qd-radius);
+    box-shadow: none;
+    background: var(--qd-surface);
+    color: var(--qd-text);
 
     ::v-deep .ant-card-body {
       background: transparent;
@@ -2437,7 +2436,7 @@ export default {
     }
 
     ::v-deep .ant-divider {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: var(--qd-border-strong);
     }
 
     .credits-header {
@@ -2445,7 +2444,7 @@ export default {
         font-size: 16px;
         font-weight: 600;
         margin: 0;
-        color: #fff;
+        color: var(--qd-text);
         display: flex;
         align-items: center;
         gap: 8px;
@@ -2467,14 +2466,13 @@ export default {
       .credits-amount {
         .amount-value {
           font-size: 42px;
-          font-weight: 700;
-          color: #fff;
-          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          font-weight: 600;
+          color: var(--qd-text);
         }
 
         .amount-label {
           font-size: 16px;
-          color: rgba(255, 255, 255, 0.9);
+          color: var(--qd-text-secondary);
           margin-left: 8px;
         }
       }
@@ -2488,15 +2486,15 @@ export default {
         font-size: 13px;
 
         .vip-active {
-          color: #ffd700;
+          color: var(--qd-warning);
         }
 
         .vip-expired {
-          color: rgba(255, 255, 255, 0.6);
+          color: var(--qd-text-secondary);
         }
 
         .no-vip {
-          color: rgba(255, 255, 255, 0.7);
+          color: var(--qd-text-secondary);
         }
       }
     }
@@ -2509,17 +2507,17 @@ export default {
         border-radius: 20px;
         padding: 0 24px;
         height: 36px;
-        font-weight: 700;
-        background: #fff;
-        color: #3f2f8f;
-        border: 1px solid rgba(255, 255, 255, 0.92);
-        box-shadow: 0 8px 20px rgba(26, 18, 75, 0.22);
+        font-weight: 600;
+        background: var(--qd-surface);
+        color: var(--qd-accent);
+        border: 1px solid var(--qd-border-strong);
+        box-shadow: none;
 
         &:hover {
-          background: #f8fbff;
-          color: #251464;
-          border-color: #fff;
-          box-shadow: 0 10px 24px rgba(26, 18, 75, 0.28);
+          background: var(--qd-surface-subtle);
+          color: var(--qd-text);
+          border-color: var(--qd-border);
+          box-shadow: none;
         }
       }
     }
@@ -2528,7 +2526,7 @@ export default {
       margin-top: 12px;
       text-align: center;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--qd-text-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2537,10 +2535,10 @@ export default {
   }
 
   .referral-card {
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-    color: #fff;
+    border-radius: var(--qd-radius);
+    box-shadow: none;
+    background: var(--qd-surface);
+    color: var(--qd-text);
 
     ::v-deep .ant-card-body {
       background: transparent;
@@ -2549,7 +2547,7 @@ export default {
     }
 
     ::v-deep .ant-divider {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: var(--qd-border-strong);
     }
 
     .referral-header {
@@ -2557,7 +2555,7 @@ export default {
         font-size: 16px;
         font-weight: 600;
         margin: 0;
-        color: #fff;
+        color: var(--qd-text);
         display: flex;
         align-items: center;
         gap: 8px;
@@ -2584,14 +2582,14 @@ export default {
 
           .stat-value {
             font-size: 28px;
-            font-weight: 700;
-            color: #fff;
+            font-weight: 600;
+            color: var(--qd-text);
             display: block;
           }
 
           .stat-label {
             font-size: 12px;
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--qd-text-secondary);
           }
         }
       }
@@ -2599,26 +2597,26 @@ export default {
       .referral-link-section {
         .link-label {
           font-size: 12px;
-          color: rgba(255, 255, 255, 0.9);
+          color: var(--qd-text-secondary);
           margin-bottom: 6px;
         }
 
         .link-box {
           ::v-deep .ant-input {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
+            background: var(--qd-surface);
+            border: 1px solid var(--qd-border-strong);
+            color: var(--qd-text);
 
             &::placeholder {
-              color: rgba(255, 255, 255, 0.6);
+              color: var(--qd-text-secondary);
             }
           }
 
           ::v-deep .anticon-copy {
-            color: #fff;
+            color: var(--qd-text);
 
             &:hover {
-              color: #ffd700;
+              color: var(--qd-warning);
             }
           }
         }
@@ -2628,14 +2626,14 @@ export default {
         margin-top: auto;
         text-align: center;
         font-size: 12px;
-        color: rgba(255, 255, 255, 0.85);
+        color: var(--qd-text-secondary);
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
 
         .anticon-gift {
-          color: #ffd700;
+          color: var(--qd-warning);
         }
       }
     }
@@ -2653,12 +2651,12 @@ export default {
 
       .nickname {
         font-weight: 500;
-        color: #333;
+        color: var(--qd-text);
       }
 
       .username {
         font-size: 12px;
-        color: #999;
+        color: var(--qd-text-muted);
       }
     }
   }
@@ -2670,391 +2668,21 @@ export default {
     align-items: center;
     gap: 6px;
     &.success {
-      color: #52c41a;
+      color: var(--qd-gain);
     }
     &.error {
-      color: #f5222d;
+      color: var(--qd-loss);
     }
   }
 
   // Dark theme
   &.theme-dark {
-    background: linear-gradient(180deg, #141414 0%, #1c1c1c 100%);
-
-    .profile-card,
-    .edit-card {
-      background: #1c1c1c;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-
-      ::v-deep .ant-card-body {
-        background: #1c1c1c;
-      }
-    }
-
-    .profile-card {
-      .avatar-section {
-        .username {
-          color: #e0e6ed;
-        }
-      }
-
-      .profile-info {
-        .info-item {
-          border-bottom-color: #2a2a2a;
-
-          .label {
-            color: #8b949e;
-          }
-
-          .value {
-            color: #e0e6ed;
-          }
-        }
-      }
-    }
-
-    .edit-card {
-      ::v-deep .ant-tabs-bar {
-        border-bottom-color: #2a2a2a;
-      }
-
-      ::v-deep .ant-tabs-tab {
-        color: #8b949e;
-
-        &:hover {
-          color: var(--primary-color, @primary-color);
-          background: color-mix(in srgb, var(--primary-color, @primary-color) 12%, #1c1c1c);
-        }
-      }
-
-      ::v-deep .ant-tabs-tab-active {
-        color: var(--primary-color, @primary-color);
-        background: color-mix(in srgb, var(--primary-color, @primary-color) 14%, #1c1c1c);
-      }
-
-      ::v-deep .ant-tabs-bar {
-        border-bottom-color: #30363d;
-      }
-
-      ::v-deep .ant-form-item-label label {
-        color: #c9d1d9;
-      }
-
-      .mfa-card {
-        background: linear-gradient(180deg, #161b22 0%, #111820 100%);
-        border-color: #30363d;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      }
-
-      .mfa-icon {
-        color: var(--primary-color-hover, var(--primary-color, #1890ff));
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
-      }
-
-      .mfa-title {
-        color: #e6edf3;
-      }
-
-      .mfa-status-tag {
-        &.is-enabled {
-          border-color: color-mix(in srgb, var(--primary-color, @primary-color) 36%, #30363d);
-          background: color-mix(in srgb, var(--primary-color, @primary-color) 14%, #161b22);
-          color: var(--primary-color-hover, var(--primary-color, @primary-color));
-        }
-
-        &.is-disabled {
-          border-color: #3a424c;
-          background: #252b33;
-          color: #a8b3c1;
-        }
-      }
-
-      .mfa-desc,
-      .mfa-meta {
-        color: #8b949e;
-      }
-
-      .mfa-feature-list {
-        span {
-          background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
-          border-color: color-mix(in srgb, var(--primary-color, #1890ff) 24%, transparent);
-          color: var(--primary-color-hover, var(--primary-color, #1890ff));
-        }
-      }
-
-      ::v-deep .ant-input,
-      ::v-deep .ant-input-password {
-        background: #141414;
-        border-color: #2a2a2a;
-        color: #c9d1d9;
-
-        &:hover,
-        &:focus {
-          border-color: @primary-color;
-        }
-      }
-    }
-
-    .credits-card {
-      background: linear-gradient(135deg, #1c1c1c 0%, #1a1a1a 50%, #141414 100%);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-
-      ::v-deep .ant-divider {
-        border-color: rgba(255, 255, 255, 0.1);
-      }
-
-      .credits-actions {
-        .ant-btn {
-          background: rgba(255, 255, 255, 0.15);
-          color: #fff;
-          border: 1px solid rgba(255, 255, 255, 0.2);
-
-          &:hover {
-            background: rgba(255, 255, 255, 0.25);
-          }
-        }
-      }
-    }
 
     ::v-deep .ant-table-wrapper {
-      .ant-table {
-        background: #1c1c1c;
-        color: #c9d1d9;
-      }
-
-      .ant-table-thead > tr > th {
-        background: #2a2a2a;
-        color: #c9d1d9;
-        border-bottom-color: #2a2a2a;
-      }
-
-      .ant-table-tbody > tr > td {
-        background: #1c1c1c;
-        color: #c9d1d9;
-        border-bottom-color: #2a2a2a;
-      }
-
-      .ant-table-tbody > tr:hover > td {
-        background: #2a2a2a;
-      }
-
-      .ant-table-placeholder {
-        background: #1c1c1c;
-        color: #8b949e;
-      }
-
-      .ant-table-tbody > tr > td,
-      .ant-table-tbody > tr > td span,
-      .ant-table-tbody > tr > td div,
-      .ant-table-tbody > tr > td *:not(.ant-tag):not(.ant-btn) {
-        color: #c9d1d9;
-      }
-
-      .amount-positive {
-        color: #52c41a;
-      }
-
-      .amount-negative {
-        color: #f5222d;
-      }
 
       .ant-tag {
         border-width: 1px;
         font-weight: 600;
-      }
-      .ant-tag-red { background: rgba(245,34,45,0.25); border-color: #f5222d; color: #ff7875; }
-      .ant-tag-green { background: rgba(82,196,26,0.25); border-color: #52c41a; color: #73d13d; }
-      .ant-tag-blue {
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 24%, transparent);
-        border-color: var(--primary-color, #1890ff);
-        color: var(--primary-color-hover, var(--primary-color, #1890ff));
-      }
-      .ant-tag-orange { background: rgba(250,173,20,0.25); border-color: #faad14; color: #ffc53d; }
-      .ant-tag-gold { background: rgba(250,173,20,0.25); border-color: #faad14; color: #ffc53d; }
-      .ant-tag-cyan { background: rgba(19,194,194,0.25); border-color: #13c2c2; color: #5cdbd3; }
-      .ant-tag-purple { background: rgba(114,46,209,0.25); border-color: #722ed1; color: #b37feb; }
-      .ant-tag-volcano { background: rgba(250,84,28,0.25); border-color: #fa541c; color: #ff9c6e; }
-      .ant-tag-lime { background: rgba(160,212,104,0.25); border-color: #a0d911; color: #bae637; }
-      .ant-tag-default { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #c9d1d9; }
-    }
-
-    .profile-form,
-    .password-form,
-    .notification-settings-form {
-      ::v-deep .ant-form-item-label > label {
-        color: #c9d1d9;
-      }
-
-      ::v-deep .ant-form-item-explain,
-      ::v-deep .ant-form-item-extra {
-        color: #8b949e;
-      }
-
-      ::v-deep .ant-input,
-      ::v-deep .ant-input-password,
-      ::v-deep .ant-select-selector,
-      ::v-deep .ant-input-number {
-        background: #141414;
-        border-color: #2a2a2a;
-        color: #c9d1d9;
-
-        &::placeholder {
-          color: #6e7681;
-        }
-      }
-
-      ::v-deep .ant-select-selection-item,
-      ::v-deep .ant-select-selection-placeholder {
-        color: #c9d1d9;
-      }
-
-      ::v-deep .ant-checkbox-wrapper,
-      ::v-deep .ant-radio-wrapper {
-        color: #c9d1d9;
-
-        span {
-          color: #c9d1d9;
-        }
-      }
-
-      ::v-deep .ant-checkbox-checked .ant-checkbox-inner,
-      ::v-deep .ant-radio-checked .ant-radio-inner {
-        background-color: @primary-color;
-        border-color: @primary-color;
-      }
-
-      .email-hint,
-      .field-hint {
-        color: #8b949e;
-      }
-
-      .email-warning {
-        color: #f5222d;
-      }
-
-      ::v-deep .ant-checkbox-wrapper {
-        border-color: #2a2a2a;
-        background: #171717;
-
-        &:hover {
-          border-color: color-mix(in srgb, var(--primary-color, #1890ff) 52%, #2a2a2a);
-          background: #1e1e1e;
-        }
-      }
-
-      ::v-deep .ant-checkbox-wrapper-checked {
-        border-color: color-mix(in srgb, var(--primary-color, #1890ff) 62%, #2a2a2a);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 13%, #171717);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
-      }
-    }
-
-    .notification-settings-form {
-      ::v-deep .ant-alert {
-        background: #1c1c1c;
-        border-color: #2a2a2a;
-        color: #c9d1d9;
-
-        .ant-alert-message {
-          color: #c9d1d9;
-        }
-
-        .ant-alert-description {
-          color: #8b949e;
-        }
-      }
-    }
-
-    .test-result-msg {
-      &.success {
-        color: #52c41a;
-      }
-      &.error {
-        color: #f5222d;
-      }
-    }
-
-    .referral-user-cell {
-      .user-info {
-        .nickname {
-          color: #c9d1d9;
-        }
-
-        .username {
-          color: #8b949e;
-        }
-      }
-    }
-
-    ::v-deep .ant-tag {
-      color: #c9d1d9;
-    }
-
-    ::v-deep .ant-tag.ant-tag-has-color {
-      color: #ffffff !important;
-      border-color: transparent !important;
-    }
-
-    ::v-deep .ant-input-prefix .anticon,
-    ::v-deep .ant-input-suffix .anticon,
-    ::v-deep .field-hint .anticon,
-    ::v-deep .email-hint .anticon,
-    ::v-deep .credits-hint .anticon,
-    ::v-deep .notification-settings-form .anticon {
-      color: #c9d1d9 !important;
-    }
-
-    ::v-deep .ant-pagination {
-      .ant-pagination-item {
-        background: #1c1c1c;
-        border-color: #2a2a2a;
-
-        a {
-          color: #c9d1d9;
-        }
-
-        &:hover {
-          border-color: @primary-color;
-        }
-      }
-
-      .ant-pagination-item-active {
-        background: @primary-color;
-        border-color: @primary-color;
-
-        a {
-          color: #fff;
-        }
-      }
-
-      .ant-pagination-prev,
-      .ant-pagination-next {
-        .ant-pagination-item-link {
-          background: #1c1c1c;
-          border-color: #2a2a2a;
-          color: #c9d1d9;
-        }
-      }
-
-      .ant-pagination-options {
-        .ant-select-selector {
-          background: #141414;
-          border-color: #2a2a2a;
-          color: #c9d1d9;
-        }
-      }
-    }
-
-    ::v-deep .ant-btn {
-      &.ant-btn-default {
-        background: #1c1c1c;
-        border-color: #2a2a2a;
-        color: #c9d1d9;
-
-        &:hover {
-          border-color: @primary-color;
-          color: @primary-color;
-        }
       }
     }
   }
@@ -3076,7 +2704,7 @@ export default {
       min-width: 0;
       min-height: 210px;
       border: 1px solid var(--qd-border);
-      border-radius: 8px;
+      border-radius: var(--qd-radius-md);
       background: var(--qd-surface);
       color: var(--qd-text);
       box-shadow: none;
@@ -3107,7 +2735,7 @@ export default {
 
       .ant-avatar {
         flex: 0 0 auto;
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
+        box-shadow: none;
       }
     }
 
@@ -3120,7 +2748,7 @@ export default {
       margin: 0 0 7px;
       color: var(--qd-text);
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.35;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -3158,7 +2786,7 @@ export default {
 
         .anticon {
           margin: 0;
-          color: var(--primary-color, #1890ff);
+          color: var(--qd-accent);
           font-size: 14px;
         }
 
@@ -3191,7 +2819,7 @@ export default {
       margin: 0;
       color: var(--qd-text);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
     }
   }
 
@@ -3225,7 +2853,6 @@ export default {
         font-variant-numeric: tabular-nums;
         line-height: 1.15;
         overflow-wrap: anywhere;
-        text-shadow: none;
       }
 
       .amount-label {
@@ -3244,7 +2871,7 @@ export default {
       line-height: 1.5;
 
       &--active .anticon {
-        color: var(--primary-color);
+        color: var(--qd-accent);
       }
 
       .no-vip,
@@ -3274,18 +2901,18 @@ export default {
       height: 36px;
       padding: 0 12px;
       border: 1px solid var(--profile-accent-border);
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       background: var(--profile-accent-soft);
       box-shadow: none;
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
 
       &:hover {
-        border-color: var(--primary-color);
+        border-color: var(--qd-accent);
         background: var(--profile-panel);
       }
 
       &:focus-visible {
-        outline: 2px solid var(--primary-color);
+        outline: 2px solid var(--qd-accent);
         outline-offset: 3px;
       }
     }
@@ -3305,7 +2932,7 @@ export default {
       gap: 7px;
       padding-top: 2px;
 
-      .anticon { color: var(--primary-color, #1890ff); }
+      .anticon { color: var(--qd-accent); }
     }
 
     .referral-mini-stats {
@@ -3354,7 +2981,7 @@ export default {
       }
 
       .link-box ::v-deep .anticon-copy {
-        color: var(--primary-color, #1890ff);
+        color: var(--qd-accent);
       }
     }
 
@@ -3372,11 +2999,11 @@ export default {
       font-size: 11px;
       line-height: 1.4;
 
-      .anticon { color: #d89614; }
+      .anticon { color: var(--qd-warning); }
     }
 
     .referral-benefit-membership .anticon {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
     }
   }
 
@@ -3387,7 +3014,7 @@ export default {
   .profile-settings-shell .edit-card {
     overflow: hidden;
     border: 1px solid var(--qd-border);
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
     background: var(--qd-surface);
     box-shadow: none;
 
@@ -3426,14 +3053,14 @@ export default {
       min-width: 0;
       margin: 0 0 4px;
       padding: 0 12px;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       color: var(--qd-text-secondary);
       text-align: left;
     }
 
     ::v-deep .ant-tabs-left-bar .ant-tabs-tab-active {
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 11%, var(--qd-surface));
-      color: var(--primary-color, #1890ff);
+      background: color-mix(in srgb, var(--qd-accent) 11%, var(--qd-surface));
+      color: var(--qd-accent);
     }
 
     ::v-deep .ant-tabs-left-bar .ant-tabs-ink-bar {
@@ -3474,7 +3101,7 @@ export default {
       gap: 6px;
 
       .anticon {
-        color: var(--primary-color, #1890ff) !important;
+        color: var(--qd-accent) !important;
         font-size: 13px;
       }
     }
@@ -3514,21 +3141,6 @@ export default {
       margin-top: 4px;
       padding-top: 16px;
       border-top: 1px solid var(--qd-border);
-    }
-  }
-
-  &.theme-dark {
-    .profile-overview-grid > .ant-card,
-    .profile-settings-shell .edit-card {
-      border-color: var(--qd-border);
-      background: var(--qd-surface);
-      color: var(--qd-text);
-      box-shadow: none;
-    }
-
-    .profile-settings-shell .edit-card ::v-deep .ant-tabs-left-bar {
-      border-right-color: var(--qd-border);
-      background: var(--qd-surface-subtle);
     }
   }
 }
@@ -3608,7 +3220,7 @@ export default {
 
     // Profile card adjustments
     .profile-card {
-      border-radius: 10px;
+      border-radius: var(--qd-radius);
 
       .avatar-section {
         padding: 16px 0;
@@ -3649,7 +3261,7 @@ export default {
 
     // Credits card adjustments
     .credits-card {
-      border-radius: 10px;
+      border-radius: var(--qd-radius);
 
       .credits-header {
         .credits-title {
@@ -3696,7 +3308,7 @@ export default {
 
     // Referral card adjustments
     .referral-card {
-      border-radius: 10px;
+      border-radius: var(--qd-radius);
 
       .referral-header {
         .referral-title {
@@ -3744,7 +3356,7 @@ export default {
 
     // Edit card adjustments
     .edit-card {
-      border-radius: 10px;
+      border-radius: var(--qd-radius);
       margin-top: 12px !important;
 
       ::v-deep .ant-card-body {
@@ -3794,7 +3406,7 @@ export default {
       .password-form {
         ::v-deep .ant-alert {
           font-size: 12px;
-          padding: 8px 12px;
+          padding: 8px 12px 8px 37px;
         }
       }
 
@@ -3831,7 +3443,7 @@ export default {
       .notification-settings-form {
         ::v-deep .ant-alert {
           font-size: 12px;
-          padding: 8px 12px;
+          padding: 8px 12px 8px 37px;
           margin-bottom: 16px !important;
         }
 
@@ -3976,18 +3588,18 @@ export default {
 
 /* Profile visual system */
 .profile-page {
-  --profile-page-bg: #f4f7fb;
-  --profile-panel: #ffffff;
-  --profile-panel-raised: #ffffff;
-  --profile-panel-muted: #f7f9fc;
-  --profile-border: #e2e8f0;
-  --profile-border-strong: #d5dde8;
-  --profile-text: #182230;
-  --profile-text-secondary: #556274;
-  --profile-text-muted: #8792a2;
-  --profile-shadow: 0 12px 34px rgba(30, 42, 62, 0.06);
-  --profile-accent-soft: color-mix(in srgb, var(--primary-color, #1890ff) 10%, var(--profile-panel));
-  --profile-accent-border: color-mix(in srgb, var(--primary-color, #1890ff) 30%, var(--profile-border));
+  --profile-page-bg: var(--qd-canvas);
+  --profile-panel: var(--qd-surface);
+  --profile-panel-raised: var(--qd-surface-subtle);
+  --profile-panel-muted: var(--qd-surface-subtle);
+  --profile-border: var(--qd-border);
+  --profile-border-strong: var(--qd-border);
+  --profile-text: var(--qd-text);
+  --profile-text-secondary: var(--qd-text);
+  --profile-text-muted: var(--qd-text-secondary);
+  --profile-shadow: none;
+  --profile-accent-soft: var(--qd-surface-subtle);
+  --profile-accent-border: var(--qd-border);
 
   background: var(--profile-page-bg);
   color: var(--profile-text);
@@ -3996,11 +3608,11 @@ export default {
   .profile-settings-shell .edit-card {
     border-color: var(--profile-border);
     background: var(--profile-panel);
-    box-shadow: var(--profile-shadow) !important;
+    box-shadow: none !important;
   }
 
   .profile-settings-shell .edit-card {
-    border-radius: 10px;
+    border-radius: var(--qd-radius);
 
     ::v-deep .ant-tabs-left {
       display: flex;
@@ -4023,23 +3635,23 @@ export default {
       margin-bottom: 4px;
       padding: 0 12px;
       border: 1px solid transparent;
-      border-radius: 7px;
+      border-radius: var(--qd-radius-md);
       color: var(--profile-text-secondary);
       transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 
       &:hover {
         border-color: var(--profile-accent-border);
         background: var(--profile-accent-soft);
-        color: var(--primary-color, #1890ff);
+        color: var(--qd-accent);
       }
     }
 
     ::v-deep .ant-tabs-left-bar .ant-tabs-tab-active {
       border-color: var(--profile-accent-border);
       background: var(--profile-accent-soft);
-      color: var(--primary-color, #1890ff);
-      font-weight: 650;
-      box-shadow: inset 3px 0 0 var(--primary-color, #1890ff);
+      color: var(--qd-accent);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--qd-accent);
     }
 
     ::v-deep .ant-tabs-left-content {
@@ -4062,11 +3674,10 @@ export default {
     padding: 22px 24px;
     overflow: hidden;
     border-color: var(--profile-accent-border);
-    border-radius: 10px;
+    border-radius: var(--qd-radius);
     background:
-      radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent), transparent 34%),
-      linear-gradient(135deg, var(--profile-panel-raised) 0%, var(--profile-accent-soft) 100%);
-    box-shadow: 0 10px 30px rgba(20, 32, 50, 0.06);
+      transparent;
+    box-shadow: none;
 
     &::before {
       position: absolute;
@@ -4075,7 +3686,7 @@ export default {
       left: 0;
       width: 3px;
       border-radius: 0 3px 3px 0;
-      background: var(--primary-color, #1890ff);
+      background: var(--qd-accent);
       content: '';
     }
   }
@@ -4090,9 +3701,9 @@ export default {
     height: 46px;
     flex-basis: 46px;
     border: 1px solid var(--profile-accent-border);
-    border-radius: 10px;
+    border-radius: var(--qd-radius);
     background: var(--profile-accent-soft);
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
     font-size: 21px;
   }
 
@@ -4118,9 +3729,9 @@ export default {
     span {
       padding: 4px 9px;
       border-color: var(--profile-accent-border);
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       background: var(--profile-accent-soft);
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
       line-height: 20px;
     }
   }
@@ -4132,14 +3743,14 @@ export default {
     .ant-btn {
       min-width: 136px;
       height: 36px;
-      border-radius: 7px;
+      border-radius: var(--qd-radius-md);
     }
   }
 
   ::v-deep .ant-table-wrapper {
     overflow: hidden;
     border: 1px solid var(--profile-border);
-    border-radius: 9px;
+    border-radius: var(--qd-radius);
     background: var(--profile-panel-raised);
 
     .ant-table,
@@ -4168,7 +3779,7 @@ export default {
       border-bottom-color: var(--profile-border) !important;
       background: var(--profile-panel-muted) !important;
       color: var(--profile-text-secondary) !important;
-      font-weight: 650;
+      font-weight: 600;
     }
 
     .ant-table-tbody > tr > td {
@@ -4201,7 +3812,7 @@ export default {
     .ant-pagination-prev .ant-pagination-item-link,
     .ant-pagination-next .ant-pagination-item-link {
       border-color: var(--profile-border) !important;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       background: var(--profile-panel-raised) !important;
       color: var(--profile-text-secondary) !important;
     }
@@ -4213,25 +3824,25 @@ export default {
     .ant-pagination-item:hover,
     .ant-pagination-prev:hover .ant-pagination-item-link,
     .ant-pagination-next:hover .ant-pagination-item-link {
-      border-color: var(--primary-color, #1890ff) !important;
-      color: var(--primary-color, #1890ff) !important;
+      border-color: var(--qd-accent) !important;
+      color: var(--qd-accent) !important;
     }
 
     .ant-pagination-item-active {
-      border-color: var(--primary-color, #1890ff) !important;
+      border-color: var(--qd-accent) !important;
       background: var(--profile-accent-soft) !important;
-      box-shadow: inset 0 0 0 1px var(--primary-color, #1890ff);
+      box-shadow: var(--qd-focus-ring);
 
       a {
-        color: var(--primary-color, #1890ff) !important;
-        font-weight: 700;
+        color: var(--qd-accent) !important;
+        font-weight: 600;
       }
     }
   }
 
   ::v-deep .ant-alert {
     border-color: var(--profile-accent-border);
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
     background: var(--profile-accent-soft);
 
     .ant-alert-message,
@@ -4249,106 +3860,7 @@ export default {
 
     &:hover,
     &:focus {
-      border-color: var(--primary-color, #1890ff);
-    }
-  }
-
-  &.theme-dark {
-    --qd-border: rgba(255, 255, 255, 0.09);
-    --qd-surface: #181818;
-    --qd-surface-subtle: #1d1d1d;
-    --qd-text: #edf1f7;
-    --qd-text-secondary: #b0bac8;
-    --qd-text-muted: #7f8a9a;
-    --profile-page-bg: #101010;
-    --profile-panel: #181818;
-    --profile-panel-raised: #1b1b1b;
-    --profile-panel-muted: #202020;
-    --profile-border: rgba(255, 255, 255, 0.09);
-    --profile-border-strong: rgba(255, 255, 255, 0.14);
-    --profile-text: #edf1f7;
-    --profile-text-secondary: #b0bac8;
-    --profile-text-muted: #7f8a9a;
-    --profile-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
-
-    background: var(--profile-page-bg);
-
-    .profile-overview-grid > .ant-card,
-    .profile-settings-shell .edit-card {
-      border-color: var(--profile-border);
-      background: var(--profile-panel);
-    }
-
-    ::v-deep .profile-role-tag.ant-tag-red {
-      border-color: rgba(255, 77, 79, 0.55) !important;
-      background: rgba(255, 77, 79, 0.14) !important;
-      color: #ff7875 !important;
-    }
-
-    ::v-deep .profile-role-tag.ant-tag-blue {
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 55%, transparent) !important;
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 14%, transparent) !important;
-      color: var(--primary-color-hover, #69b1ff) !important;
-    }
-
-    ::v-deep .profile-role-tag.ant-tag-default {
-      border-color: var(--profile-border-strong) !important;
-      background: rgba(255, 255, 255, 0.05) !important;
-      color: var(--profile-text-secondary) !important;
-    }
-
-    .profile-settings-shell .edit-card ::v-deep .ant-tabs-left-content {
-      background: var(--profile-panel);
-    }
-
-    .profile-settings-shell .edit-card ::v-deep .ant-tabs-left-bar {
-      background: #151515;
-    }
-
-    .edit-card .mfa-card {
-      background:
-        radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--primary-color, #1890ff) 14%, transparent), transparent 36%),
-        linear-gradient(135deg, #1d1d1d 0%, color-mix(in srgb, var(--primary-color, #1890ff) 5%, #181818) 100%);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
-    }
-
-    .edit-card .mfa-status-tag.is-disabled {
-      border-color: var(--profile-border-strong);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--profile-text-secondary);
-    }
-
-    ::v-deep .ant-table-wrapper .ant-table-tbody > tr > td,
-    ::v-deep .ant-table-wrapper .ant-table-tbody > tr > td span,
-    ::v-deep .ant-table-wrapper .ant-table-tbody > tr > td div,
-    ::v-deep .ant-table-wrapper .ant-table-tbody > tr > td *:not(.ant-tag):not(.ant-btn) {
-      color: var(--profile-text-secondary);
-    }
-
-    ::v-deep .ant-table-wrapper .ant-table-tbody > tr.token-row-revoked > td {
-      background: color-mix(in srgb, #ff4d4f 8%, var(--profile-panel-raised)) !important;
-    }
-
-    ::v-deep .ant-btn:not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link) {
-      border-color: var(--profile-border-strong);
-      background: var(--profile-panel-raised);
-      color: var(--profile-text-secondary);
-
-      &:hover,
-      &:focus {
-        border-color: var(--primary-color, #1890ff);
-        color: var(--primary-color, #1890ff);
-      }
-    }
-
-    ::v-deep .ant-form-item-label > label,
-    ::v-deep .ant-checkbox-wrapper,
-    ::v-deep .ant-radio-wrapper {
-      color: var(--profile-text-secondary);
-    }
-
-    ::v-deep .ant-input::placeholder {
-      color: var(--profile-text-muted);
+      border-color: var(--qd-accent);
     }
   }
 }
@@ -4384,20 +3896,20 @@ export default {
   }
 
   .ant-modal-content {
-    border-radius: 8px;
+    border-radius: var(--qd-radius-md);
     overflow: hidden;
-    box-shadow: 0 18px 56px rgba(15, 23, 42, 0.22);
+    box-shadow: var(--qd-shadow-raised);
   }
 
   .ant-modal-header {
     padding: 18px 24px 14px;
-    border-bottom-color: #edf0f5;
+    border-bottom-color: var(--qd-border);
   }
 
   .ant-modal-title {
-    color: #172033;
+    color: var(--qd-text);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .ant-modal-body {
@@ -4419,23 +3931,23 @@ export default {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
-      color: var(--primary-color, #1890ff);
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, #fff);
-      border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 22%, #fff);
+      border-radius: var(--qd-radius-md);
+      color: var(--qd-accent);
+      background: var(--qd-tint);
+      border: 1px solid var(--qd-outline);
     }
 
     .mfa-setup-heading {
-      color: #172033;
+      color: var(--qd-text);
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 22px;
     }
 
     .mfa-setup-subtitle {
       max-width: 390px;
       margin-top: 2px;
-      color: #65758b;
+      color: var(--qd-text-secondary);
       font-size: 13px;
       line-height: 1.55;
     }
@@ -4446,9 +3958,9 @@ export default {
       justify-content: center;
       margin-bottom: 18px;
       padding: 18px;
-      border: 1px solid #e7edf5;
-      border-radius: 8px;
-      background: linear-gradient(180deg, #fbfdff 0%, #f6f9fd 100%);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
     }
 
     .mfa-qr {
@@ -4459,10 +3971,9 @@ export default {
       aspect-ratio: 1;
       object-fit: contain;
       padding: 10px;
-      border: 1px solid #dbe4ef;
-      border-radius: 8px;
-      background: #fff;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: #fff; /* stays white so the code can be scanned */
     }
 
     .mfa-field {
@@ -4471,7 +3982,7 @@ export default {
       label {
         display: block;
         margin-bottom: 7px;
-        color: #536274;
+        color: var(--qd-text-secondary);
         font-size: 13px;
         font-weight: 600;
         line-height: 18px;
@@ -4480,7 +3991,7 @@ export default {
 
     .ant-input-affix-wrapper,
     .ant-input {
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
     }
 
     .mfa-secret-input .ant-input {
@@ -4491,11 +4002,11 @@ export default {
 
     .anticon-copy {
       cursor: pointer;
-      color: #7b8794;
+      color: var(--qd-text-muted);
       transition: color 0.2s ease;
 
       &:hover {
-        color: var(--primary-color, #1890ff);
+        color: var(--qd-accent);
       }
     }
 
@@ -4505,96 +4016,19 @@ export default {
       gap: 10px;
       margin-top: 18px;
       padding-top: 16px;
-      border-top: 1px solid #edf0f5;
+      border-top: 1px solid var(--qd-border);
 
       .ant-btn {
         min-width: 96px;
         height: 36px;
-        border-radius: 6px;
+        border-radius: var(--qd-radius-md);
       }
     }
   }
 
   .mfa-recovery-grid {
     code {
-      border: 1px solid #e8edf5;
-    }
-  }
-}
-
-.profile-mfa-modal--dark {
-  .ant-modal-content,
-  .ant-modal-header,
-  .ant-modal-body,
-  .ant-modal-footer {
-    background: #1c1f26 !important;
-  }
-
-  .ant-modal-header,
-  .ant-modal-footer {
-    border-color: #2f3642 !important;
-  }
-
-  .ant-modal-title,
-  .ant-modal-close-x {
-    color: #e6edf3 !important;
-  }
-
-  .mfa-setup-modal {
-    color: #c9d1d9;
-
-    .mfa-setup-badge {
-      color: var(--primary-color, #1890ff);
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 16%, #1c1f26);
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 28%, #303845);
-    }
-
-    .mfa-setup-heading {
-      color: #e6edf3;
-    }
-
-    .mfa-setup-subtitle {
-      color: #9aa4b2;
-    }
-
-    .mfa-qr-card {
-      background: #151a22;
-      border-color: #303845;
-    }
-
-    .mfa-qr {
-      border-color: #3a4352;
-      background: #ffffff;
-    }
-
-    .mfa-field label {
-      color: #9aa4b2;
-    }
-
-    .ant-input {
-      background: #11161d !important;
-      border-color: #303845 !important;
-      color: #dbe4ef !important;
-    }
-
-    .anticon-copy {
-      color: #8995a3;
-
-      &:hover {
-        color: var(--primary-color, #1890ff);
-      }
-    }
-
-    .mfa-modal-actions {
-      border-top-color: #303845;
-    }
-  }
-
-  .mfa-recovery-grid {
-    code {
-      background: #11161d;
-      border-color: #303845;
-      color: #dbe4ef;
+      border: 1px solid var(--qd-border);
     }
   }
 }
@@ -4663,14 +4097,14 @@ export default {
 
     small {
       color: var(--qd-text-muted);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
     }
   }
 
   .reward-withdraw-btn {
     height: 30px;
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
     white-space: nowrap;
   }
 }

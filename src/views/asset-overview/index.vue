@@ -1,32 +1,25 @@
 <template>
-  <div class="asset-home qd-workspace-page" :class="{ expanded: full, 'theme-dark': dark }" @keydown.esc="full = false">
-    <div class="canvas">
-      <header class="qd-page-heading">
-        <div class="qd-page-heading__copy">
-          <h1 class="qd-page-heading__title"><a-icon class="qd-page-heading__icon" type="pie-chart" /><span>{{ tr('title') }}</span></h1>
-          <div class="qd-page-heading__description">{{ tr('description') }}</div>
+  <div class="asset-home qd-workspace-page qd-tw tw-focusable" :class="{ expanded: full }" @keydown.esc="full = false">
+    <div class="tw-grid tw-grid-cols-[minmax(0,1fr)] tw-gap-4 tw-p-3.5 md:tw-p-5">
+      <header class="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-x-4 tw-gap-y-3">
+        <div class="tw-min-w-0">
+          <h1>{{ tr('title') }}</h1>
+          <p class="tw-m-0 tw-mt-0.5 tw-text-xs tw-text-ink-secondary">{{ tr('description') }}</p>
         </div>
-        <div class="row header-tools">
-          <button class="icon" :aria-label="tr(hidden ? 'show' : 'hide')" :title="tr(hidden ? 'show' : 'hide')" @click="hidden = !hidden">
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path v-if="hidden" d="M3 3L21 21"/></svg>
+        <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-2">
+          <button type="button" class="tw-btn tw-btn-icon quiet" :aria-label="tr(hidden ? 'show' : 'hide')" :title="tr(hidden ? 'show' : 'hide')" @click="hidden = !hidden">
+            <a-icon :type="hidden ? 'eye-invisible' : 'eye'" />
           </button>
-          <select v-model="ccy" :aria-label="tr('currency')"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
-          <a-button
-            class="expand-btn"
+          <button
+            type="button"
+            class="tw-btn tw-btn-icon quiet"
             :aria-label="tr(full ? 'exitFullscreen' : 'fullscreen')"
             :title="tr(full ? 'exitFullscreen' : 'fullscreen')"
             :aria-pressed="full"
             @click="full = !full">
-            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path :d="full ? 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'" />
-            </svg>
-          </a-button>
+            <a-icon :type="full ? 'fullscreen-exit' : 'fullscreen'" />
+          </button>
+          <select v-model="ccy" class="tw-field" :aria-label="tr('currency')"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
           <template v-if="state && accounts.length">
             <div v-if="mixed" class="switch scope-switch" role="group" :aria-label="tr('mode')">
               <button
@@ -34,144 +27,216 @@
                 :key="String(item.paper)"
                 type="button"
                 :aria-pressed="paper===item.paper"
-                :class="{on:paper===item.paper, simulated:item.paper}"
                 @click="switchScope(item.paper)">
-                {{ tr(item.paper ? 'signal' : 'live') }} · {{ counts[Number(item.paper)] }}
+                {{ tr(item.paper ? 'signal' : 'live') }} {{ counts[Number(item.paper)] }}
               </button>
             </div>
-            <span v-else class="scope-tag" :class="{simulated:paper}">{{ tr(paper ? 'signal' : 'live') }} · {{ counts[Number(paper)] }}</span>
-            <a-button class="research-btn" :disabled="!analysisAccounts.length || state.pending" @click="reviewPortfolio">{{ tr('askReview') }} ↗</a-button>
-            <a-button icon="notification" @click="open('settings')">{{ tr('dailyEntry') }}</a-button>
-            <a-button class="connect-btn" icon="setting" @click="open('scope')">{{ tr('manageAccounts') }}</a-button>
-            <a-button type="primary" icon="plus" :aria-label="tr('addPosition')" :disabled="loading" @click="open('save')">{{ tr('addPosition') }}</a-button>
+            <span v-else class="tw-tag" :class="{ 'tw-tag-warning': paper }">{{ tr(paper ? 'signal' : 'live') }} {{ counts[Number(paper)] }}</span>
+            <button type="button" class="tw-btn" :disabled="!analysisAccounts.length || state.pending" @click="reviewPortfolio">{{ tr('askReview') }}</button>
+            <button type="button" class="tw-btn" @click="open('settings')">{{ tr('dailyEntry') }}</button>
+            <button type="button" class="tw-btn tw-btn-primary" :disabled="loading" @click="open('save')">{{ tr('addPosition') }}</button>
           </template>
         </div>
       </header>
-      <div v-if="state && accounts.length && summary" class="summary card">
-        <div>
-          <span class="metric-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg></span>
-          <small>{{ tr('positionCount') }}</small>
-          <strong>{{ fmt(summary.count,0) }}</strong>
+
+      <p v-if="state && issueKey && !modal" class="tw-notice tw-m-0" role="alert">
+        {{ tr(issueKey) }}
+        <button type="button" class="tw-link" :disabled="loading" @click="run()">{{ tr('refresh') }}</button>
+      </p>
+      <section v-if="!state && loading" class="tw-card tw-p-5" role="status" :aria-label="tr('loading')">
+        <div class="tw-skeleton tw-h-4 tw-w-20"></div>
+        <div class="tw-skeleton tw-mt-3 tw-h-10 tw-w-64 tw-max-w-full"></div>
+        <div class="tw-skeleton tw-mt-6 tw-h-[150px]"></div>
+      </section>
+      <section v-else-if="!state" class="tw-card tw-empty" role="alert">
+        {{ tr(issueKey || 'unavailable') }}
+        <button type="button" class="tw-btn" @click="run()">{{ tr('retryPage') }}</button>
+      </section>
+
+      <section v-if="state && accounts.length && summary" class="tw-card hero">
+        <div class="tw-min-w-0 tw-p-4 md:tw-p-5">
+          <div class="tw-flex tw-flex-wrap tw-items-start tw-justify-between tw-gap-3">
+            <div class="tw-min-w-0">
+              <div class="tw-flex tw-items-center tw-text-ink-secondary">{{ tr('briefTotal') }}<metric-hint v-if="totals.missing && totals.missing.length" :label="tr('briefTotal')" :text="tr('stale')" caution /></div>
+              <div class="total">{{ money(totals.total) }}<small>{{ ccy }}</small></div>
+              <div v-if="trendReady" class="tw-flex tw-flex-wrap tw-gap-x-2">
+                <span class="tw-text-ink-secondary">{{ tr('gain') }}</span>
+                <span :class="tint(stats.gain)">{{ signed(stats.gain, fmt(stats.gain)) }} USD</span>
+                <span v-if="stats.twr != null" :class="tint(stats.twr)">{{ signed(stats.twr, pct(stats.twr)) }}</span>
+              </div>
+            </div>
+            <div class="switch" role="group" :aria-label="tr('period')">
+              <button v-for="k in periods" :key="k" type="button" :aria-pressed="period===k" @click="period=k">{{ tr(k) }}</button>
+            </div>
+          </div>
+          <div v-if="hidden" class="tw-empty trend-empty">
+            <button type="button" class="tw-btn" @click="hidden=false">{{ tr('show') }}</button>
+          </div>
+          <PortfolioChart
+            v-else-if="trendReady"
+            class="trend"
+            :series="stats.series"
+            mode="total"
+            :locale="locale"
+            :dark="dark"
+            :label="tr('briefTotal') + ' · USD'" />
+          <div v-else class="tw-empty trend-empty"><b>{{ tr('emptyChart') }}</b><small>{{ tr('history') }}</small></div>
         </div>
-        <div>
-          <span class="metric-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4v14a2 2 0 0 0 2 2h16M6 14l4-5 4 3 6-7m-5 0h5v5"/></svg></span>
-          <small>{{ tr('profit') }}<metric-hint v-if="summary.unknown" :label="tr('profit')" :text="tr('unknown')" /></small>
-          <strong :class="tint(summary.pnl)">{{ money(summary.pnl) }}</strong>
-          <small v-if="todayChange" class="day-change" :title="time(snap.at)">{{ tr('today') }} · {{ money(todayChange.pnl) }} {{ ccy }}</small>
+        <div class="summary card">
+          <div>
+            <small>{{ tr('profit') }}<metric-hint v-if="summary.unknown" :label="tr('profit')" :text="tr('unknown')" /></small>
+            <strong :class="tint(summary.pnl)">{{ signed(summary.pnl, money(summary.pnl)) }}</strong>
+            <small v-if="todayChange" class="day-change" :title="time(snap.at)">{{ tr('today') }} · {{ signed(todayChange.pnl, money(todayChange.pnl)) }} {{ ccy }}</small>
+          </div>
+          <div>
+            <small>{{ tr('cash') }}<metric-hint v-if="summary.marginMissing" :label="tr('cash')" :text="tr('marginNote')" caution /></small>
+            <strong>{{ money(summary.cash) }}</strong>
+          </div>
+          <div>
+            <small>{{ tr('exposure') }}<metric-hint :label="tr('exposure')" :text="tr('contractNote')" /></small>
+            <strong>{{ money(summary.exposure) }}</strong>
+          </div>
+          <div>
+            <small>{{ tr('positionCount') }}</small>
+            <strong>{{ fmt(summary.count,0) }}</strong>
+          </div>
         </div>
-        <div>
-          <span class="metric-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 8V5a1 1 0 0 0-1.2-1L5 6a2.5 2.5 0 0 0-2 2.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H4m17 4h-5a2 2 0 0 0 0 4h5"/></svg></span>
-          <small>{{ tr('cash') }}<metric-hint v-if="summary.marginMissing" :label="tr('cash')" :text="tr('marginNote')" caution /></small>
-          <strong>{{ money(summary.cash) }}</strong>
-        </div>
-        <div>
-          <span class="metric-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11H10V3Zm4 0v7h7a9 9 0 0 0-7-7Z"/></svg></span>
-          <small>{{ tr('exposure') }}<metric-hint :label="tr('exposure')" :text="tr('contractNote')" /></small>
-          <strong>{{ money(summary.exposure) }}</strong>
-        </div>
-      </div>
+      </section>
+
       <PortfolioBrief
-        v-if="state && (accounts.length ? currentReport : !syncing)"
-        :sample="!accounts.length"
+        v-if="state && !accounts.length && !syncing"
+        sample
         :report-time="reportTime"
         :paper="paper"
-        :busy="loading"
-        :report="currentReport"
-        :locale="locale"
-        @locate="showAccount('', $event)"
         :tr="tr"
         :time="time"
-        @ask="askBrief"
         @connect="go('manage')"
         @entry="startHolding" />
       <MarketOverview :locale="locale" :tr="tr" />
-      <p v-if="missingMarks && !modal" class="warn" role="status">{{ tr('unpriced') }} · {{ missingMarks }} · {{ tr('priceTip') }}</p>
-      <p v-else-if="marksFailed && !modal" class="warn" role="status">{{ tr('mark') }} · {{ tr('syncFailed') }}</p>
-      <p v-if="issueKey && !modal" class="warn" role="alert">{{ tr(issueKey) }}</p>
-      <div v-if="!state && loading" class="empty">{{ tr('loading') }}</div>
+      <PortfolioBrief
+        v-if="state && accounts.length && currentReport"
+        :busy="loading"
+        :report="currentReport"
+        :locale="locale"
+        :report-time="reportTime"
+        :paper="paper"
+        :tr="tr"
+        :time="time"
+        @ask="askBrief"
+        @locate="showAccount('', $event)" />
+      <p v-if="missingMarks && !modal" class="tw-notice tw-m-0" role="status">{{ tr('unpriced') }} · {{ missingMarks }} · {{ tr('priceTip') }}</p>
+      <p v-else-if="marksFailed && !modal" class="tw-notice tw-m-0" role="status">{{ tr('mark') }} · {{ tr('syncFailed') }}</p>
+
       <template v-if="state">
-        <p v-if="ccy !== 'USD' && snap.at && (!snap.rates || !snap.rates[ccy] || snap.fxTime !== snap.at)" class="warn">{{ tr('missingFx') }}</p>
-        <small v-if="accounts.length && state.pending && !pendingFlow" role="status">{{ tr('previousData') }}</small>
-        <section v-if="!accounts.length && syncing" class="card empty" role="status">
+        <p v-if="ccy !== 'USD' && snap.at && (!snap.rates || !snap.rates[ccy] || snap.fxTime !== snap.at)" class="tw-notice tw-m-0">{{ tr('missingFx') }}</p>
+        <small v-if="accounts.length && state.pending && !pendingFlow" class="tw-text-ink-secondary" role="status">{{ tr('previousData') }}</small>
+        <section v-if="!accounts.length && syncing" class="tw-card tw-empty" role="status">
           <b>{{ tr('pending') }}</b><small>{{ tr('credential') }} · {{ state.credentials.length }}</small>
         </section>
-        <section v-if="state && !accounts.length && !syncing">
-          <div class="line"><small>{{ tr('firstClose') }}</small><button v-if="scopeAccounts.length || available.length || state.legacyCount || book.daily || book.paperNotifications?.daily" class="link" @click="open('scope')">{{ tr('scope') }} ↗</button></div>
+        <section v-if="!accounts.length && !syncing" class="line tw-text-ink-secondary">
+          <small>{{ tr('firstClose') }}</small>
+          <button v-if="scopeAccounts.length || available.length || state.legacyCount || book.daily || book.paperNotifications?.daily" type="button" class="tw-link" @click="open('scope')">{{ tr('scope') }}</button>
         </section>
-        <template v-if="accounts.length">
-          <div v-if="!hidden" class="grid">
-            <section class="card balances">
-              <div class="line"><h2 class="panel-title"><a-icon type="wallet" aria-hidden="true" />{{ tr('byAccount') }} <span class="unit">{{ ccy }}</span></h2><button type="button" class="link scope-link" @click="go('manage')">{{ tr('manage') }} ↗</button></div>
-              <div class="balance-list">
-                <div v-for="a in analysisAccounts" :key="a.id" class="balance-entry">
-                  <button
-                    :class="{ selected: filter === a.id }"
-                    :aria-pressed="filter === a.id"
-                    @click="showAccount(a.id)">
-                    <span class="provider-name"><provider-logo v-if="providers.get(a.id)" :provider="providers.get(a.id)" :size="17" />{{ accountLabel(a) }} <span class="scope-tag" :class="{simulated:a.paper}">{{ tr(a.paper?'signal':'live') }}</span></span>
-                    <small :class="{ attention: a.stale || a.partial }">{{ tr(accountStatus(a)) }}</small>
-                    <b>{{ money(a.total) }}</b>
-                  </button>
-                  <button type="button" class="account-gear" :aria-label="tr('manageAccounts')+' · '+accountLabel(a)" :title="tr('manageAccounts')" @click="manageAccount(a)">
-                    <a-icon type="setting" />
-                  </button>
-                </div>
-              </div>
-            </section>
 
-            <section class="card allocation-card">
-              <div class="line"><h2 class="panel-title"><a-icon type="pie-chart" aria-hidden="true" />{{ tr('allocation') }}<metric-hint :label="tr('allocation')" :text="tr('totalHint')" /></h2><select v-model="dimension" :aria-label="tr('allocation')"><option v-for="k in ['category','market','currency','owner','sector','region','group']" :key="k" :value="k">{{ tr(k==='owner'?'account':k) }}</option></select></div>
-              <AllocationRing
-                v-if="allocation.length"
-                :key="dimension + ':' + paper"
-                :items="allocation"
-                :group-label="tr('groups')"
-                :pct="pct" />
-              <div v-else class="empty">{{ tr('noData') }}</div>
-            </section>
-          </div>
-        </template>
-        <section v-if="accounts.length" ref="workspace" class="card workspace">
-          <nav><button v-for="k in tabs" :key="k" :class="{ active: tab===k }" :aria-pressed="tab===k" @click="tab=k">{{ tr(k) }}</button></nav>
-          <div v-if="accounts.length && tab==='journal'" class="line analysis-bar">
-            <div v-if="fillAccounts.length" class="switch">
-              <button :aria-pressed="!cashLog" :class="{on:!cashLog}" @click="cashLog=false; flowSaved=false">{{ tr('fills') }}</button>
-              <button :aria-pressed="cashLog" :class="{on:cashLog}" @click="cashLog=true">{{ tr('cashLog') }}</button>
+        <div v-if="accounts.length" class="tw-grid tw-grid-cols-[minmax(0,1fr)] tw-gap-4 lg:tw-grid-cols-2">
+          <section class="tw-card tw-px-5 tw-py-4">
+            <div class="line">
+              <h2 class="tw-card-title">{{ tr('allocation') }}<metric-hint :label="tr('allocation')" :text="tr('totalHint')" /></h2>
+              <select v-model="dimension" class="tw-field" :aria-label="tr('allocation')"><option v-for="k in ['category','market','currency','owner','sector','region','group']" :key="k" :value="k">{{ tr(k==='owner'?'account':k) }}</option></select>
             </div>
-            <button v-if="effective.length" class="flow-action" :disabled="loading || state.pending" @click="open('flow')">＋ {{ tr('flow') }}</button>
-          </div>
-          <div v-if="tab==='performance' && paper && snap.paperDays && snap.paperDays.length" class="line analysis-bar">
-            <small>{{ tr('sampleAccounts') }} {{ snap.paperDays[snap.paperDays.length-1].scope.length }}/{{ counts[1] }}</small>
+            <div v-if="hidden" class="tw-empty"><button type="button" class="tw-btn" @click="hidden=false">{{ tr('show') }}</button></div>
+            <AllocationBar
+              v-else-if="allocation.length"
+              :key="dimension + ':' + paper"
+              :items="allocation"
+              :label="tr('allocation')"
+              :money="money"
+              :pct="pct" />
+            <div v-else class="tw-empty">{{ tr('noData') }}</div>
+          </section>
+
+          <section class="tw-card tw-px-5 tw-py-4">
+            <div class="line">
+              <h2 class="tw-card-title">{{ tr('accounts') }} <span class="tw-text-xs tw-font-normal tw-text-ink-secondary">{{ ccy }}</span></h2>
+              <div class="tw-flex tw-gap-4">
+                <button type="button" class="tw-link" @click="go('manage')">{{ tr('manage') }}</button>
+                <button type="button" class="tw-link" @click="open('scope')">{{ tr('manageAccounts') }}</button>
+              </div>
+            </div>
+            <ul class="tw-m-0 tw-mt-3 tw-max-h-[320px] tw-list-none tw-overflow-auto tw-p-0">
+              <li v-for="a in analysisAccounts" :key="a.id" class="tw-flex tw-items-center tw-border-t tw-border-line tw-py-1">
+                <button
+                  type="button"
+                  class="tw-flex tw-min-w-0 tw-flex-1 tw-items-center tw-gap-3 tw-rounded tw-px-2 tw-py-1.5 tw-text-left hover:tw-bg-surface-hover"
+                  :class="{ 'tw-bg-accent-soft': filter === a.id }"
+                  :aria-pressed="filter === a.id"
+                  @click="showAccount(a.id)">
+                  <span class="tw-grid tw-h-[30px] tw-w-[30px] tw-shrink-0 tw-place-items-center tw-rounded tw-bg-surface-hover tw-text-xs tw-font-semibold" aria-hidden="true">
+                    <provider-logo v-if="providers.get(a.id)" :provider="providers.get(a.id)" :size="18" /><template v-else>{{ accountLabel(a).slice(0, 1) }}</template>
+                  </span>
+                  <span class="tw-min-w-0 tw-flex-1">
+                    <span class="tw-block tw-truncate">{{ accountLabel(a) }}</span>
+                    <span class="tw-block tw-text-xs" :class="a.stale || a.partial ? 'tw-text-warning' : 'tw-text-ink-secondary'">{{ tr(accountStatus(a)) }}</span>
+                  </span>
+                  <b class="tw-shrink-0">{{ money(a.total) }}</b>
+                </button>
+                <button type="button" class="tw-btn tw-btn-icon quiet" :aria-label="tr('manageAccounts')+' · '+accountLabel(a)" :title="tr('manageAccounts')" @click="manageAccount(a)">
+                  <a-icon type="setting" />
+                </button>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <section v-if="accounts.length" ref="workspace" class="tw-card workspace">
+          <div class="line tw-px-4 tw-py-3.5 md:tw-px-5">
+            <nav class="switch"><button v-for="k in tabs" :key="k" type="button" :aria-pressed="tab===k" @click="tab=k">{{ tr(k) }}</button></nav>
+            <div v-if="tab==='holdings'" class="row">
+              <div class="switch">
+                <button type="button" :aria-pressed="!aggregate" @click="aggregate=false">{{ tr('bySource') }}</button>
+                <button type="button" :aria-pressed="aggregate" @click="aggregate=true">{{ tr('aggregate') }}</button>
+              </div>
+              <button type="button" class="tw-btn" :disabled="loading" @click="open('import')">{{ tr('import') }}</button>
+              <button v-if="!mixed && effective.length" type="button" class="tw-btn" :disabled="loading || state.pending" @click="open('flow')">{{ tr('flow') }}</button>
+            </div>
+            <div v-if="tab==='journal'" class="row">
+              <div v-if="fillAccounts.length" class="switch">
+                <button type="button" :aria-pressed="!cashLog" @click="cashLog=false; flowSaved=false">{{ tr('fills') }}</button>
+                <button type="button" :aria-pressed="cashLog" @click="cashLog=true">{{ tr('cashLog') }}</button>
+              </div>
+              <button v-if="effective.length" type="button" class="tw-btn" :disabled="loading || state.pending" @click="open('flow')">{{ tr('flow') }}</button>
+            </div>
+            <small v-if="tab==='performance' && paper && snap.paperDays && snap.paperDays.length" class="tw-text-ink-secondary">
+              {{ tr('sampleAccounts') }} {{ snap.paperDays[snap.paperDays.length-1].scope.length }}/{{ counts[1] }}
+            </small>
           </div>
           <template v-if="tab==='holdings'">
-            <div class="line filters">
-              <div class="row">
-                <input v-model="search" type="search" :placeholder="tr('search')" :aria-label="tr('search')" />
-                <select v-model="filter" :aria-label="tr('account')">
+            <div class="line tw-px-4 tw-pb-3.5 md:tw-px-5">
+              <div v-if="sections.length" class="tw-flex tw-flex-wrap tw-gap-1">
+                <button type="button" class="chip" :aria-pressed="!category" @click="category = ''">{{ tr('all') }} <span>{{ rowCount }}</span></button>
+                <button
+                  v-for="s in sections"
+                  :key="s.type"
+                  type="button"
+                  class="chip"
+                  :aria-pressed="category===s.type"
+                  @click="category=s.type">{{ typeLabel(s.type) }} <span>{{ s.rows.length }}</span></button>
+              </div>
+              <div class="row filters">
+                <input v-model="search" type="search" class="tw-field" :placeholder="tr('search')" :aria-label="tr('search')" />
+                <select v-model="filter" class="tw-field" :aria-label="tr('account')">
                   <option value="">{{ tr('allAccounts') }}</option>
                   <option v-for="a in analysisAccounts" :key="a.id" :value="a.id">{{ accountLabel(a) }} · {{ tr(a.paper?'signal':'live') }}</option>
                 </select>
-                <select v-if="portfolios.length" v-model="portfolio" :aria-label="tr('group')">
+                <select v-if="portfolios.length" v-model="portfolio" class="tw-field" :aria-label="tr('group')">
                   <option value="">{{ tr('group') }}</option>
                   <option v-for="name in portfolios" :key="name">{{ name }}</option>
                 </select>
               </div>
-              <div class="row">
-                <div class="position-mode">
-                  <button :aria-pressed="!aggregate" @click="aggregate=false">{{ tr('bySource') }}</button>
-                  <button :aria-pressed="aggregate" @click="aggregate=true">{{ tr('aggregate') }}</button>
-                </div>
-                <button :disabled="loading" @click="open('import')">{{ tr('import') }}</button>
-                <button v-if="!mixed && effective.length" :disabled="loading || state.pending" @click="open('flow')">{{ tr('flow') }}</button>
-              </div>
             </div>
-            <div v-if="sections.length" class="categories">
-              <button :aria-pressed="!category" @click="category = ''">{{ tr('all') }} <span>{{ rowCount }}</span></button>
-              <button v-for="s in sections" :key="s.type" :aria-pressed="category===s.type" @click="category=s.type">{{ typeLabel(s.type) }} <span>{{ s.rows.length }}</span></button>
-            </div>
-            <div v-if="!visibleSections.length" class="empty">
+            <div v-if="!visibleSections.length" class="tw-empty tw-border-t tw-border-line">
               {{ tr(syncing ? 'pending' : positions.length ? 'noMatch' : 'noData') }}
-              <button v-if="positions.length" class="link" @click="filter=''; category=''; search=''; portfolio=''">{{ tr('clearFilters') }}</button>
+              <button v-if="positions.length" type="button" class="tw-link" @click="filter=''; category=''; search=''; portfolio=''">{{ tr('clearFilters') }}</button>
             </div>
             <PagedRows
               v-else
@@ -181,7 +246,7 @@
               grouped
               :size="20"
               :tr="tr">
-              <div class="scroll">
+              <div class="tw-overflow-x-auto">
                 <table class="lots">
                   <thead><tr>
                     <th>{{ tr('asset') }}</th><th>{{ tr('quantity') }}</th>
@@ -204,7 +269,7 @@
                         <div class="security">
                           <asset-logo :asset="r.market==='Cash' && ['USDT','USDC'].includes(r.symbol) ? {market:'Crypto',symbol:r.symbol} : r" />
                           <div>
-                            <b>{{ r.symbol }}</b> <span class="scope-tag" :class="{simulated:r.paper}">{{ tr(r.paper?'signal':'live') }}</span> <em v-if="r.side==='short'">{{ tr('short') }}</em>
+                            <b>{{ r.symbol }}</b> <span v-if="r.paper" class="tw-tag tw-tag-warning">{{ tr('signal') }}</span> <em v-if="r.side==='short'" class="tw-tag tw-tag-loss">{{ tr('short') }}</em>
                             <small>{{ label(r.market) }} · {{ aggregate && r.count>1 ? tr('accounts')+' × '+r.count : r.owner }} {{ aggregate ? '' : r.group }}</small>
                           </div>
                         </div>
@@ -221,15 +286,15 @@
                         </template>
                         <b v-else>{{ money(r.value) }}</b>
                       </td>
-                      <td :data-key="tr('profit')+' · '+ccy" :class="tint(r.pnl)">{{ money(r.pnl) }}</td>
+                      <td :data-key="tr('profit')+' · '+ccy" :class="tint(r.pnl)">{{ signed(r.pnl, money(r.pnl)) }}</td>
                       <td v-if="!aggregate" class="actions">
                         <template v-if="r.editable && !hidden && (!state.pending || book.positions.some(p=>p.id===r.id))">
-                          <button class="link" @click="open('save',book.positions.find(p=>p.id===r.id))">{{ tr('edit') }}</button>
-                          <button class="link minus" @click="open('delete',{id:r.id,name:r.symbol})">{{ tr('delete') }}</button>
+                          <button class="tw-link" @click="open('save',book.positions.find(p=>p.id===r.id))">{{ tr('edit') }}</button>
+                          <button class="tw-link minus" @click="open('delete',{id:r.id,name:r.symbol})">{{ tr('delete') }}</button>
                         </template>
                         <template v-if="markets.slice(0,6).includes(r.market)">
-                          <button class="link" @click="go('research',r)">{{ tr('research') }}</button>
-                          <button class="link" @click="go('chart',r)">{{ tr('chart') }}</button>
+                          <button class="tw-link" @click="go('research',r)">{{ tr('research') }}</button>
+                          <button class="tw-link" @click="go('chart',r)">{{ tr('chart') }}</button>
                         </template>
                       </td>
                     </tr>
@@ -238,36 +303,38 @@
               </div>
             </PagedRows>
           </template>
-          <template v-if="tab==='performance'">
-            <button v-if="hidden" @click="hidden=false">{{ tr('show') }}</button>
+          <div v-if="tab==='performance'" class="panel">
+            <div v-if="hidden" class="tw-empty"><button type="button" class="tw-btn" @click="hidden=false">{{ tr('show') }}</button></div>
             <template v-else>
-              <div class="analysis-grid performance-grid">
-                <section class="analysis-card">
-                  <h2>{{ tr('trend') }}<metric-hint :label="tr('trend')" :text="tr('fxNote')" /></h2>
-                  <section class="performance-chart">
-                    <div class="line">
-                      <div class="switch"><button v-for="k in ['return','drawdown']" :key="k" :class="{on:mode===k}" @click="mode=k">{{ tr(k) }}</button></div>
-                      <select v-if="mode==='return'" v-model="benchmark" :aria-label="tr('relative')"><option value="">{{ tr('none') }}</option><option>SPY</option><option>BTC</option></select>
-                      <select v-model="period" :aria-label="tr('period')"><option v-for="k in periods" :key="k" :value="k">{{ tr(k) }}</option></select>
+              <div class="performance-grid">
+                <section class="tw-min-w-0">
+                  <div class="line">
+                    <h2 class="tw-card-title">{{ tr('trend') }}<metric-hint :label="tr('trend')" :text="tr('fxNote')" /></h2>
+                    <div class="row">
+                      <div class="switch"><button v-for="k in ['return','drawdown']" :key="k" type="button" :aria-pressed="mode===k" @click="mode=k">{{ tr(k) }}</button></div>
+                      <select v-if="mode==='return'" v-model="benchmark" class="tw-field" :aria-label="tr('relative')"><option value="">{{ tr('none') }}</option><option>SPY</option><option>BTC</option></select>
+                      <select v-model="period" class="tw-field" :aria-label="tr('period')"><option v-for="k in periods" :key="k" :value="k">{{ tr(k) }}</option></select>
                     </div>
-                    <PortfolioChart
-                      v-if="stats.series.length>1"
-                      :series="stats.series"
-                      :mode="mode"
-                      :benchmark="benchmark"
-                      :locale="locale"
-                      :label="tr(mode)" />
-                    <div v-else class="empty plot-placeholder"><b>{{ tr('emptyChart') }}</b><small>{{ tr('history') }}</small></div>
-                  </section>
-                  <div class="summary">
-                    <div><small>{{ tr('gain') }} · USD</small><strong :class="tint(stats.gain)">{{ fmt(stats.gain) }}</strong></div>
-                    <div><small>TWR</small><strong :class="tint(stats.twr)">{{ pct(stats.twr) }}</strong></div>
+                  </div>
+                  <PortfolioChart
+                    v-if="stats.series.length>1"
+                    class="plot"
+                    :series="stats.series"
+                    :mode="mode"
+                    :benchmark="benchmark"
+                    :locale="locale"
+                    :dark="dark"
+                    :label="tr(mode)" />
+                  <div v-else class="tw-empty plot"><b>{{ tr('emptyChart') }}</b><small>{{ tr('history') }}</small></div>
+                  <div class="metrics">
+                    <div><small>{{ tr('gain') }} · USD</small><strong :class="tint(stats.gain)">{{ signed(stats.gain, fmt(stats.gain)) }}</strong></div>
+                    <div><small>TWR</small><strong :class="tint(stats.twr)">{{ signed(stats.twr, pct(stats.twr)) }}</strong></div>
                     <div><small>XIRR</small><strong>{{ pct(stats.irr) }}</strong></div>
                     <div><small>{{ tr('drawdown') }}</small><strong>{{ pct(stats.drawdown) }}</strong></div>
                   </div>
                 </section>
-                <section class="analysis-card">
-                  <h2>{{ tr('calendar') }}<metric-hint :label="tr('calendar')" :text="tr(paper?'paperCalendar':'liveCalendar')" /></h2>
+                <section class="tw-min-w-0">
+                  <h2 class="tw-card-title">{{ tr('calendar') }}<metric-hint :label="tr('calendar')" :text="tr(paper?'paperCalendar':'liveCalendar')" /></h2>
                   <ReturnCalendar
                     :history="paper ? (snap.paperDays || []) : state.history"
                     :paper-history="paper ? state.paperHistory : undefined"
@@ -278,33 +345,33 @@
                     :tr="tr" />
                 </section>
               </div>
-              <h2>{{ tr('contribution') }} · USD</h2>
+              <h2 class="tw-card-title tw-mt-6">{{ tr('contribution') }} · USD</h2>
               <PagedRows :key="'pnl-'+paper" v-slot="{ items }" :rows="comparison" :size="10" :tr="tr">
-                <article v-for="r in items" :key="r.name" class="line"><b>{{ assetName(r.name) }}</b><span :class="tint(r.pnl)">{{ fmt(r.pnl) }}</span></article>
+                <article v-for="r in items" :key="r.name" class="line"><b>{{ assetName(r.name) }}</b><span :class="tint(r.pnl)">{{ signed(r.pnl, fmt(r.pnl)) }}</span></article>
               </PagedRows>
             </template>
-          </template>
-          <template v-if="tab==='strategy'">
-            <div class="line"><p>{{ tr('strategyNote') }}</p><button @click="go('strategy')">{{ tr('run') }} ↗</button></div>
+          </div>
+          <div v-if="tab==='strategy'" class="panel">
+            <div class="line"><p>{{ tr('strategyNote') }}</p><button type="button" class="tw-btn" @click="go('strategy')">{{ tr('run') }}</button></div>
             <label v-if="strategyList.residuals" class="check">
               <input v-model="showResiduals" type="checkbox"/>{{ tr('showResiduals', { count: strategyList.residuals }) }}
             </label>
             <PagedRows :key="'strategies-'+showResiduals" v-slot="{ items }" :rows="strategyList.items" :size="10" :tr="tr">
               <article v-for="s in items" :key="s.key + s.id + s.side" class="line strategy-row">
                 <div>
-                  <b>{{ s.name }}</b> <span class="scope-tag" :class="{simulated:s.account.paper}">{{ tr(s.account.paper?'signal':'live') }}</span>
+                  <b>{{ s.name }}</b> <span class="tw-tag" :class="{'tw-tag-warning':s.account.paper}">{{ tr(s.account.paper?'signal':'live') }}</span>
                   <small>{{ accountLabel(s.account) }} · {{ label(s.assetType) }} · {{ s.symbol }}</small>
                 </div>
                 <div class="row">
-                  <em v-if="s.status!=='running'">{{ tr('stillOpen') }}</em>
-                  <em v-if="s.shared>1">{{ tr('overlap') }} × {{ s.shared }}</em>
+                  <em v-if="s.status!=='running'" class="tw-tag tw-tag-warning">{{ tr('stillOpen') }}</em>
+                  <em v-if="s.shared>1" class="tw-tag tw-tag-warning">{{ tr('overlap') }} × {{ s.shared }}</em>
                   <span>{{ label(s.side) }} · {{ fmt(s.quantity,s.quantity<0.000001?18:8) }}</span>
-                  <button @click="showAccount(s.account.id, s.symbol)">{{ tr('holdings') }} ↗</button>
+                  <button type="button" class="tw-btn" @click="showAccount(s.account.id, s.symbol)">{{ tr('holdings') }}</button>
                 </div>
               </article>
             </PagedRows>
-          </template>
-          <template v-if="tab==='journal'">
+          </div>
+          <div v-if="tab==='journal'" class="panel">
             <RecentFills
               v-if="!cashLog && fillAccounts.length"
               :key="String(paper)"
@@ -332,7 +399,7 @@
                 </article>
               </PagedRows>
             </template>
-          </template>
+          </div>
         </section>
       </template>
       <dialog v-if="modal" ref="dialog" aria-labelledby="asset-head" @cancel.prevent="!loading && close()">
@@ -344,25 +411,25 @@
           <div class="scope-body">
             <div class="row">
               <button v-if="available.length" @click="open('account',{ kind:'api', credential:available[0].id, name:available[0].name || available[0].exchange_id, paper:false })">{{ tr('restore') }}</button>
-              <button class="primary" @click="go('manage')">{{ tr('manage') }} ↗</button>
-              <button @click="open('account')">＋ {{ tr('newManual') }}</button>
+              <button class="primary" @click="go('manage')">{{ tr('manage') }}</button>
+              <button @click="open('account')">{{ tr('newManual') }}</button>
             </div>
             <article v-for="a in scopeAccounts" :key="a.id" class="line">
-              <div><b>{{ accountLabel(a) }}</b><template v-if="accountLabel(a) !== label(a.kind)"> · {{ label(a.kind) }}</template> {{ a.group }} <span v-if="a.enabled || a.kind==='manual'" class="scope-tag" :class="{simulated:paperAccount(a)}">{{ tr(paperAccount(a)?'signal':'live') }}</span>
+              <div><b>{{ accountLabel(a) }}</b><template v-if="accountLabel(a) !== label(a.kind)"> · {{ label(a.kind) }}</template> {{ a.group }} <span v-if="a.enabled || a.kind==='manual'" class="tw-tag" :class="{'tw-tag-warning':paperAccount(a)}">{{ tr(paperAccount(a)?'signal':'live') }}</span>
                 <small v-if="a.kind==='manual'">{{ tr(a.enabled ? 'manual' : 'excluded') }} · {{ tr('accountEntries',{count:manualCounts.get(a.id)||0}) }}</small>
                 <small v-else>{{ tr(a.enabled ? accountStatus(a) : 'excluded') }} · {{ time(observed(a).observed) }}</small></div>
               <small v-if="observed(a).marginUSD!=null">{{ tr('marginEquity') }} · {{ money(observed(a).marginUSD) }} {{ ccy }}</small>
               <small v-else-if="Math.abs(observed(a).residual)>0.01">{{ tr('residual') }} · {{ money(observed(a).residual) }}</small>
               <div class="row">
-                <button v-if="a.kind==='api'" class="link" @click="manageAccount(a)">{{ tr('manage') }} ↗</button>
-                <button v-if="a.enabled && a.kind==='manual'" @click="open('save',{account:a.id})">＋ {{ tr('addPosition') }}</button>
+                <button v-if="a.kind==='api'" class="link" @click="manageAccount(a)">{{ tr('manage') }}</button>
+                <button v-if="a.enabled && a.kind==='manual'" @click="open('save',{account:a.id})">{{ tr('addPosition') }}</button>
                 <button @click="open('rename',{id:a.id,name:a.name,group:a.group})">{{ tr('edit') }}</button>
                 <button :disabled="loading" @click="run('toggle',{id:a.id})">{{ tr(a.enabled?'disable':'enable') }}</button>
                 <button class="link minus" :disabled="loading" @click="open('removeAccount',{id:a.id,name:a.name,kind:a.kind,paper:paperAccount(a)})">{{ tr('removeAccount') }}</button>
               </div>
             </article>
             <article v-if="state.legacyCount" class="line"><b>{{ tr('legacy') }} · {{ state.legacyCount }}</b><button :disabled="loading" @click="run('legacy')">{{ tr(book.legacy?'disable':'enable') }}</button></article>
-            <p v-if="issueKey" class="warn" role="alert">{{ tr(issueKey) }}</p>
+            <p v-if="issueKey" class="tw-notice" role="alert">{{ tr(issueKey) }}</p>
           </div>
         </section>
         <form v-else @submit.prevent="submit">
@@ -375,7 +442,7 @@
                 <label>{{ tr('group') }}<input v-model.trim="form.group" maxlength="64" :placeholder="tr('optional')"/></label>
                 <template v-if="form.kind==='api'">
                   <label>{{ tr('credential') }}<select v-model="form.credential" required @change="form.name = bindingName(form.credential)"><option value="" disabled>—</option><option v-for="a in available" :key="a.id" :value="a.id">{{ a.exchange_id }} · {{ a.name }}</option></select></label>
-                  <button type="button" class="link" @click="go('manage')">{{ tr('manage') }} ↗</button>
+                  <button type="button" class="link" @click="go('manage')">{{ tr('manage') }}</button>
                   <label v-if="manual.length">{{ tr('replace') }}<select v-model="form.replace"><option value="">{{ tr('none') }}</option><option v-for="a in manual" :key="a.id" :value="a.id">{{ a.name }}</option></select></label>
                   <small>{{ tr('dedup') }}</small>
                 </template>
@@ -406,7 +473,6 @@
                     :key="k"
                     type="button"
                     :aria-pressed="paper===!!i"
-                    :class="{on:paper===!!i}"
                     @click="switchEntry(!!i)">{{ tr(k) }}</button>
                 </div>
                 <div v-else class="entry-scope">
@@ -544,7 +610,7 @@
               <small v-if="!['settings','flow','rename'].includes(modal) && !(modal==='save' && form.id)">{{ tr('history') }}</small>
             </fieldset>
           </div>
-          <p v-if="issueKey" class="warn" role="alert">{{ tr(issueKey) }}</p>
+          <p v-if="issueKey" class="tw-notice" role="alert">{{ tr(issueKey) }}</p>
           <footer class="row"><button type="button" :disabled="loading" @click="close">{{ tr('cancel') }}</button>
             <button v-if="!importing || rows.length" class="primary" type="submit" :disabled="loading || (removalRows.length>0 && !form.confirmPositions) || (modal==='settings' && needsConsent && !form.consent) || (importing && !canImport)">{{ tr(loading?'pending':importing?'confirmImport':modal==='removeAccount'?'removeAccount':modal==='delete'?'delete':'save') }}</button></footer>
         </form>

@@ -118,25 +118,25 @@ export default {
   h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--backtest-heading, inherit); }
   &__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
   &__title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .step-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid color-mix(in srgb, var(--primary-color) 28%, var(--backtest-border)); border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 10%, var(--backtest-surface)); color: color-mix(in srgb, var(--primary-color) 40%, var(--backtest-heading)); font-size: 12px; }
+  .step-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid color-mix(in srgb, var(--qd-accent) 28%, var(--backtest-border)); border-radius: 50%; background: color-mix(in srgb, var(--qd-accent) 10%, var(--backtest-surface)); color: color-mix(in srgb, var(--qd-accent) 40%, var(--backtest-heading)); font-size: 12px; }
   &__library { flex: none; margin-inline-start: auto; padding: 0; font-size: 12px; }
-  &__hint { margin: 8px 0 0; color: var(--text-secondary, #8b95a5); font-size: 12px; line-height: 1.6; }
+  &__hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
   &__list { margin-top: 12px; display: grid; gap: 8px; }
-  &__item { border: 1px solid var(--backtest-border, #e4e9f0); border-radius: 8px; padding: 10px 12px; }
+  &__item { border: 1px solid var(--backtest-border); border-radius: var(--qd-radius-md); padding: 10px 12px; }
   summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: 13px; }
   summary span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
-  summary small { color: var(--text-secondary, #8b95a5); font-size: 10px; }
+  summary small { color: var(--text-secondary); font-size: 11px; }
   summary .factor-selection__summary { flex-basis: 100%; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
   &__item[open] summary > .anticon { transform: rotate(180deg); }
-  &__weights { margin-top: 12px; border: 1px solid var(--backtest-border); border-radius: 8px; padding: 12px; }
+  &__weights { margin-top: 12px; border: 1px solid var(--backtest-border); border-radius: var(--qd-radius-md); padding: 12px; }
   &__weights-heading { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--backtest-muted); font-size: 11px; }
-  &__weight-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 54px; gap: 8px; align-items: center; padding: 6px 0; label { overflow-wrap: anywhere; } strong { text-align: end; color: var(--primary-color); font-size: 12px; font-variant-numeric: tabular-nums; } }
+  &__weight-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 54px; gap: 8px; align-items: center; padding: 6px 0; label { overflow-wrap: anywhere; } strong { text-align: end; color: var(--qd-accent); font-size: 12px; font-variant-numeric: tabular-nums; } }
   &__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 14px; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
   .ant-select, .ant-input-number { width: 100%; }
   &__combine { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 13px; }
   &__combine /deep/ .ant-checkbox-wrapper { display: inline-flex; flex-direction: row; align-items: center; font-size: inherit; color: var(--workspace-text, inherit); }
 }
-.factor-selection--dark /deep/ .ant-select-selection__choice { background: #25282d; border-color: #3b4048; color: #e1e7ef; }
-.factor-selection--dark /deep/ .ant-select-selection__choice__remove { color: #a3abb6; }
+.factor-selection--dark /deep/ .ant-select-selection__choice { background: var(--qd-surface-hover); border-color: var(--qd-border-strong); color: var(--qd-text); }
+.factor-selection--dark /deep/ .ant-select-selection__choice__remove { color: var(--qd-text-secondary); }
 </style>

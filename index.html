@@ -11,7 +11,7 @@
       (function () {
         var root = document.documentElement
         var theme = 'realdark'
-        var accent = '#1890FF'
+        var accent = '#0071E3'
         try {
           var storedTheme = window.localStorage.getItem('nav_theme')
           var storedAccent = window.localStorage.getItem('qd-ui-primary-color') || window.localStorage.getItem('color')
@@ -19,7 +19,7 @@
           accent = storedAccent ? JSON.parse(storedAccent) : accent
         } catch (error) {}
         root.classList.add(theme === 'light' ? 'qd-loading-light' : 'qd-loading-dark')
-        if (/^#[0-9a-f]{6}$/i.test(accent)) {
+        if (/^#[0-9a-f]{6}$/i.test(accent) && accent.toLowerCase() !== '#2454d6') {
           root.style.setProperty('--qd-loading-accent', accent)
         }
       })()
@@ -168,7 +168,7 @@
       }
 
       .qd-loading-dark .loading-line::before {
-        background: var(--qd-loading-accent, #1890FF);
+        background: var(--qd-loading-accent, #0071e3);
       }
 
       @media (prefers-color-scheme: dark) {
@@ -201,7 +201,7 @@
         }
 
         html:not(.qd-loading-light) .loading-line::before {
-          background: var(--qd-loading-accent, #1890FF);
+          background: var(--qd-loading-accent, #0071e3);
         }
       }
 

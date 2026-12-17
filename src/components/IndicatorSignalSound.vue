@@ -56,7 +56,7 @@ export default {
   margin: 12px 0;
   font-size: 13px;
   line-height: 20px;
-  color: var(--text-secondary, #8c8c8c);
+  color: var(--text-secondary);
 }
 .indicator-signal-sound--compact {
   flex-wrap: nowrap;
@@ -70,7 +70,7 @@ export default {
   min-height: 28px;
   padding: 0 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--qd-radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -78,9 +78,9 @@ export default {
 }
 .indicator-signal-sound__preview .anticon { font-size: 16px; }
 .indicator-signal-sound__preview:hover,
-.indicator-signal-sound__preview:focus-visible { color: var(--primary-color, #1890ff); }
+.indicator-signal-sound__preview:focus-visible { color: var(--qd-accent); }
 .indicator-signal-sound__preview:focus-visible {
-  outline: 2px solid var(--primary-color, #1890ff);
+  outline: 2px solid var(--qd-accent);
   outline-offset: 2px;
 }
 .indicator-signal-sound__preview:disabled { opacity: 0.5; cursor: not-allowed; }

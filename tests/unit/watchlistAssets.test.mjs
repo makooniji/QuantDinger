@@ -202,11 +202,9 @@ test('watchlist cards show a market tag before the ticker and a name-only subtit
   assert.match(workbench, /\.watch-main \.watch-name \{\s*grid-area: name;/)
   assert.match(workbench, /\.watch-market-data \{\s*grid-area: quote;/)
   assert.match(workbench, /\.watch-main \.watch-name \{[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/)
-  const indicator = read('src/views/indicator-ide/index.vue')
-  for (const market of ['crypto', 'usstock', 'cnstock', 'hkstock', 'forex', 'futures']) {
-    const color = indicator.match(new RegExp(`\\.wl-mkt-${market} \\{ background: ([^;]+);`))[1]
-    assert.ok(workbench.includes(`.watch-market-tag.market-${market} { background: ${color}; }`))
-  }
+  // Market names are categories: gain/loss colours must not be used for them.
+  assert.match(workbench, /\.watch-market-tag \{[^}]*background: var\(--qd-surface-subtle\);[^}]*color: var\(--qd-text-secondary\);/)
+  assert.doesNotMatch(workbench, /\.watch-market-tag\.market-/)
 })
 
 test('compact market tags are localized without changing full market names', () => {

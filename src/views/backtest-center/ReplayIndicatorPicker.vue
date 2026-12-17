@@ -1,6 +1,6 @@
 <template>
   <div class="replay-indicators">
-    <a-popover v-model="open" trigger="click" placement="bottomLeft" :overlay-class-name="isDark ? 'replay-indicators-popup replay-indicators-popup--dark' : 'replay-indicators-popup'" @visibleChange="onOpen">
+    <a-popover v-model="open" trigger="click" placement="bottomLeft" :overlay-class-name="isDark ? 'replay-indicators-popup replay-indicators-popup--dark qd-ui' : 'replay-indicators-popup qd-ui'" @visibleChange="onOpen">
       <a-button size="small" class="replay-indicators__trigger" :class="{ 'replay-indicators__trigger--open': open }" :aria-expanded="open" aria-haspopup="dialog">
         <a-icon v-if="loading || running" type="loading" />
         <a-icon v-else type="code" /><span>{{ $t('backtestReplay.customIndicators') }}</span>
@@ -48,6 +48,7 @@
       :visible="!!editing"
       :title="editing ? editing.name : ''"
       :width="460"
+      wrap-class-name="qd-ui"
       :ok-text="$t('indicatorIde.paramPanel.apply')"
       :cancel-text="$t('common.cancel')"
       @ok="applyParams"
@@ -153,7 +154,7 @@ export default {
     min-height: 30px;
     padding: 0 10px;
     border-color: var(--qd-border-strong);
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
     background: var(--qd-surface-subtle);
     box-shadow: none;
     color: var(--qd-text-secondary);
@@ -162,16 +163,16 @@ export default {
 
     &:hover,
     &:focus-visible,
-    &.replay-indicators__trigger--open { border-color: var(--primary-color, #1890ff); color: var(--primary-color, #1890ff); }
+    &.replay-indicators__trigger--open { border-color: var(--qd-accent); color: var(--qd-accent); }
 
     > span { margin-left: 0; }
   }
-  &__count { min-width: 18px; padding: 0 4px; border-radius: 4px; background: var(--qd-border); color: var(--qd-text-secondary); font-size: 11px; line-height: 18px; text-align: center; }
+  &__count { min-width: 18px; padding: 0 4px; border-radius: var(--qd-radius-sm); background: var(--qd-border); color: var(--qd-text-secondary); font-size: 11px; line-height: 18px; text-align: center; }
   &__menu { width: min(360px, calc(100vw - 48px)); }
   &__list { max-height: ~"min(320px, 50vh)"; overflow-y: auto; margin-top: 8px; scrollbar-width: thin; }
-  &__item { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 2px 0; padding: 4px 6px; border-radius: 6px; }
+  &__item { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 2px 0; padding: 4px 6px; border-radius: var(--qd-radius-md); }
   &__item .ant-checkbox-wrapper { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; margin: 0; font-size: 13px; line-height: 24px; }
-  &__settings { display: inline-flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 14px; cursor: pointer; }
+  &__settings { display: inline-flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--qd-radius-sm); background: transparent; color: inherit; font-size: 14px; cursor: pointer; }
   &__feedback { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; }
   &__selected { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
   &__params .ant-input-number { width: 100%; }
@@ -180,23 +181,14 @@ export default {
 
 <style lang="less">
 .replay-indicators-popup {
-  --picker-surface: #fff;
-  --picker-raised: #f7f9fc;
-  --picker-hover: #edf0f5;
-  --picker-border: #e2e8f0;
-  --picker-text: #434651;
-  --picker-muted: #7b8492;
+  --picker-surface: var(--qd-surface);
+  --picker-raised: var(--qd-surface-subtle);
+  --picker-hover: var(--qd-surface-hover);
+  --picker-border: var(--qd-border);
+  --picker-text: var(--qd-text);
+  --picker-muted: var(--qd-text-secondary);
 
-  &--dark {
-    --picker-surface: #1d1f22;
-    --picker-raised: #171717;
-    --picker-hover: #30343b;
-    --picker-border: #3a3f48;
-    --picker-text: #d1d4dc;
-    --picker-muted: #929aa7;
-  }
-
-  .ant-popover-inner { border: 1px solid var(--picker-border); border-radius: 8px; background: var(--picker-surface); }
+  .ant-popover-inner { border: 1px solid var(--picker-border); border-radius: var(--qd-radius-md); background: var(--picker-surface); }
   .ant-popover-inner-content { padding: 12px; color: var(--picker-text); }
   .ant-popover-arrow { border-color: var(--picker-surface) !important; }
   .ant-checkbox-wrapper { color: var(--picker-text); }
@@ -204,8 +196,8 @@ export default {
   .ant-checkbox + span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ant-checkbox-disabled + span { color: var(--picker-muted); }
   .ant-checkbox-inner { background: var(--picker-surface); border-color: var(--picker-border); }
-  .ant-checkbox-checked .ant-checkbox-inner { background: var(--primary-color, #1890ff); border-color: var(--primary-color, #1890ff); }
-  .ant-input { height: 32px; border-color: var(--picker-border); border-radius: 6px; background: var(--picker-raised); color: var(--picker-text); font-size: 12px; }
+  .ant-checkbox-checked .ant-checkbox-inner { background: var(--qd-accent); border-color: var(--qd-accent); }
+  .ant-input { height: 32px; border-color: var(--picker-border); border-radius: var(--qd-radius-md); background: var(--picker-raised); color: var(--picker-text); font-size: 12px; }
   .ant-input::placeholder,
   .ant-input-prefix,
   .ant-input-clear-icon { color: var(--picker-muted); }
@@ -213,7 +205,7 @@ export default {
   .replay-indicators__item--selected { background: var(--picker-raised); }
   .replay-indicators__settings { color: var(--picker-muted); }
   .replay-indicators__settings:hover { background: var(--picker-hover); color: var(--picker-text); }
-  .replay-indicators__settings:focus-visible { outline: 2px solid var(--primary-color, #1890ff); outline-offset: 1px; }
+  .replay-indicators__settings:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 1px; }
   .replay-indicators__feedback .ant-btn { border-color: var(--picker-border); background: var(--picker-raised); color: var(--picker-text); }
 }
 </style>

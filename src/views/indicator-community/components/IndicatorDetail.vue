@@ -447,6 +447,7 @@
 <script>
 import indicatorPreview from '@/utils/indicatorPreview'
 import { mapState } from 'vuex'
+import { chartNeutrals, designToken } from '@/utils/designTokens'
 import CommentList from './CommentList.vue'
 import MarketShareModal from './MarketShareModal.vue'
 import request from '@/utils/request'
@@ -508,7 +509,7 @@ export default {
      * selectors (which the modal isn't a descendant of). */
     modalWrapClass () {
       const base = 'qd-indicator-detail-modal-wrap'
-      return this.isDarkTheme ? `${base} ${base}--dark` : base
+      return this.isDarkTheme ? `${base} qd-ui ${base}--dark` : `${base} qd-ui`
     },
     /** True only when the buyer paid >0 credits; we don't want to
      * show "your purchase price: 0" on free indicators (would look
@@ -752,21 +753,22 @@ export default {
         })
         const baseline = ys.length ? ys[0] : 0
         const dark = this.isDarkTheme
-        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#52c41a'
+        const primaryColor = designToken('accent', '#0071e3')
+        const neutrals = chartNeutrals(dark)
         const areaTopColor = echarts.color.modifyAlpha(primaryColor, dark ? 0.24 : 0.18)
         const areaBottomColor = echarts.color.modifyAlpha(primaryColor, dark ? 0.015 : 0.025)
-        const axisLabelColor = dark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.45)'
-        const splitLineColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'
-        const axisLineColor = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)'
+        const axisLabelColor = neutrals.text
+        const splitLineColor = neutrals.grid
+        const axisLineColor = neutrals.grid
         inst.setOption({
           backgroundColor: 'transparent',
           grid: { left: 50, right: 16, top: 16, bottom: 32 },
           tooltip: {
             trigger: 'axis',
             confine: true,
-            backgroundColor: dark ? 'rgba(38,38,38,0.96)' : undefined,
-            borderColor: dark ? '#434343' : undefined,
-            textStyle: dark ? { color: 'rgba(255,255,255,0.85)' } : undefined,
+            backgroundColor: neutrals.tooltip,
+            borderColor: neutrals.grid,
+            textStyle: { color: neutrals.strongText },
             axisPointer: { type: 'cross' }
           },
           xAxis: {
@@ -1184,7 +1186,7 @@ export default {
     aspect-ratio: 16 / 9;
     flex-shrink: 0;
     overflow: hidden;
-    background: #111;
+    background: var(--qd-text-muted);
 
     img {
       display: block;
@@ -1198,25 +1200,25 @@ export default {
     display: flex;
     gap: 16px;
     padding: 16px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: #fff;
+    background: var(--qd-accent-fill);
+    color: var(--qd-on-primary);
 
     &--indicator {
-      border-bottom: 1px solid #ededed;
-      background: #fff;
-      color: #262626;
+      border-bottom: 1px solid var(--qd-border);
+      background: var(--qd-surface);
+      color: var(--qd-text);
     }
 
     &--strategy {
-      border-bottom: 1px solid #ededed;
-      background: #fff;
-      color: #262626;
+      border-bottom: 1px solid var(--qd-border);
+      background: var(--qd-surface);
+      color: var(--qd-text);
     }
 
     .header-cover {
       width: 156px;
       height: 100px;
-      border-radius: 8px;
+      border-radius: var(--qd-radius-md);
       overflow: hidden;
       flex-shrink: 0;
 
@@ -1230,14 +1232,13 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.15);
-        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: var(--qd-surface);
+        border: 2px solid var(--qd-border-strong);
 
         .cover-initials {
           font-size: 42px;
-          font-weight: 700;
-          color: #fff;
-          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+          font-weight: 600;
+          color: var(--qd-text);
           letter-spacing: 2px;
         }
       }
@@ -1260,20 +1261,20 @@ export default {
         .detail-vip-free-tag {
           flex: 0 0 auto;
           margin: 0;
-          border-color: rgba(250, 173, 20, 0.38);
-          border-radius: 9px;
-          background: rgba(250, 173, 20, 0.16);
-          color: #d48806;
-          font-size: 10px;
-          font-weight: 700;
+          border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+          border-radius: var(--qd-radius);
+          background: var(--qd-warning-soft);
+          color: var(--qd-warning);
+          font-size: 11px;
+          font-weight: 600;
           line-height: 18px;
         }
 
         .strategy-api-badge {
           margin: 0;
-          border-color: rgba(255, 255, 255, 0.32);
-          background: rgba(255, 255, 255, 0.14);
-          color: #fff;
+          border-color: var(--qd-border-strong);
+          background: var(--qd-surface);
+          color: var(--qd-text);
         }
       }
 
@@ -1281,7 +1282,7 @@ export default {
         font-size: 20px;
         font-weight: 600;
         margin: 0 0 12px 0;
-        color: #fff;
+        color: var(--qd-text);
       }
 
       .indicator-meta {
@@ -1312,12 +1313,12 @@ export default {
 
         ::v-deep .ant-statistic {
           .ant-statistic-title {
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--qd-text-secondary);
             font-size: 12px;
           }
 
           .ant-statistic-content {
-            color: #fff;
+            color: var(--qd-text);
             font-size: 16px;
           }
         }
@@ -1337,9 +1338,9 @@ export default {
 
         .ant-tag {
           margin: 0;
-          border-color: #e0e0e0;
-          background: #f5f5f5;
-          color: #595959;
+          border-color: var(--qd-border);
+          background: var(--qd-surface-subtle);
+          color: var(--qd-text-secondary);
         }
       }
     }
@@ -1349,35 +1350,35 @@ export default {
       .header-info {
         .indicator-name,
         .author-name {
-          color: #1f1f1f;
+          color: var(--qd-text);
         }
 
         .indicator-meta .publish-time {
-          color: #8c8c8c;
+          color: var(--qd-text-muted);
           opacity: 1;
         }
 
         .indicator-stats ::v-deep .ant-statistic {
           .ant-statistic-title {
-            color: #8c8c8c;
+            color: var(--qd-text-muted);
           }
 
           .ant-statistic-content {
-            color: #262626;
+            color: var(--qd-text);
           }
         }
 
         .indicator-stats .rating-text {
-          color: #8c8c8c;
+          color: var(--qd-text-muted);
           opacity: 1;
         }
       }
     }
 
     &--strategy .header-info .strategy-title-row .strategy-api-badge {
-      border-color: rgba(82, 196, 26, 0.28);
-      background: rgba(82, 196, 26, 0.08);
-      color: #389e0d;
+      border-color: color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
+      background: var(--qd-gain-soft);
+      color: var(--qd-gain);
     }
   }
 
@@ -1394,13 +1395,13 @@ export default {
         font-weight: 600;
         margin-bottom: 8px;
         padding-bottom: 6px;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--qd-border);
       }
 
       .description {
         font-size: 14px;
         line-height: 1.8;
-        color: rgba(0, 0, 0, 0.65);
+        color: var(--qd-text-secondary);
         white-space: pre-wrap;
       }
     }
@@ -1424,10 +1425,10 @@ export default {
       gap: 10px;
       min-width: 0;
       padding: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      border-radius: 8px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.025));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface);
+      box-shadow: none;
 
       &__icon {
         width: 34px;
@@ -1436,19 +1437,19 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 7px;
-        background: rgba(24, 144, 255, 0.1);
-        color: var(--primary-color, #1890ff);
+        border-radius: var(--qd-radius-md);
+        background: var(--qd-tint);
+        color: var(--qd-accent);
 
         &--success {
-          background: rgba(82, 196, 26, 0.12);
-          color: #389e0d;
+          background: var(--qd-gain-soft);
+          color: var(--qd-gain);
         }
 
         &--warning,
         &--gold {
-          background: rgba(250, 173, 20, 0.14);
-          color: #d48806;
+          background: var(--qd-warning-soft);
+          color: var(--qd-warning);
         }
       }
 
@@ -1460,12 +1461,12 @@ export default {
 
         span {
           font-size: 12px;
-          color: rgba(0, 0, 0, 0.45);
+          color: var(--qd-text-muted);
         }
 
         strong {
           font-size: 14px;
-          color: rgba(0, 0, 0, 0.82);
+          color: var(--qd-text);
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -1480,9 +1481,9 @@ export default {
       gap: 16px;
       margin-top: 12px;
       padding: 14px 16px;
-      border-radius: 8px;
-      border: 1px solid rgba(24, 144, 255, 0.12);
-      background: linear-gradient(135deg, rgba(24, 144, 255, 0.06), rgba(82, 196, 26, 0.06));
+      border-radius: var(--qd-radius-md);
+      border: 1px solid var(--qd-outline);
+      background: var(--qd-tint);
 
       &__copy {
         min-width: 0;
@@ -1491,11 +1492,11 @@ export default {
         gap: 4px;
 
         strong {
-          color: rgba(0, 0, 0, 0.82);
+          color: var(--qd-text);
         }
 
         span {
-          color: rgba(0, 0, 0, 0.52);
+          color: var(--qd-text-secondary);
           font-size: 12px;
           line-height: 1.6;
         }
@@ -1506,13 +1507,9 @@ export default {
         position: relative;
         height: 58px;
         overflow: hidden;
-        border-radius: 8px;
-        border: 1px solid rgba(24, 144, 255, 0.14);
-        background:
-          linear-gradient(rgba(24, 144, 255, 0.08) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(24, 144, 255, 0.08) 1px, transparent 1px),
-          rgba(0, 0, 0, 0.025);
-        background-size: 100% 18px, 36px 100%, auto;
+        border-radius: var(--qd-radius-md);
+        border: 1px solid var(--qd-outline);
+        background: var(--qd-surface-subtle);
 
         .visual-line,
         .visual-zone {
@@ -1526,20 +1523,20 @@ export default {
 
         .visual-line--fast {
           top: 20px;
-          background: linear-gradient(90deg, #1890ff, #52c41a);
+          background: var(--qd-accent-fill);
           transform: rotate(-8deg);
         }
 
         .visual-line--slow {
           top: 38px;
-          background: rgba(250, 173, 20, 0.9);
+          background: var(--qd-warning);
           transform: rotate(5deg);
         }
 
         .visual-zone {
           top: 28px;
           height: 14px;
-          background: linear-gradient(90deg, rgba(24, 144, 255, 0.18), rgba(82, 196, 26, 0.14));
+          background: var(--qd-tint);
         }
 
         .visual-dot {
@@ -1547,18 +1544,18 @@ export default {
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+          box-shadow: none;
 
           &--buy {
             left: 46px;
             top: 18px;
-            background: #52c41a;
+            background: var(--qd-gain);
           }
 
           &--sell {
             right: 42px;
             top: 36px;
-            background: #faad14;
+            background: var(--qd-warning);
           }
         }
       }
@@ -1579,7 +1576,7 @@ export default {
 
       p {
         margin: 0;
-        color: rgba(0, 0, 0, 0.52);
+        color: var(--qd-text-secondary);
         font-size: 12px;
         line-height: 1.6;
       }
@@ -1611,9 +1608,9 @@ export default {
     .evidence-meta-item {
       min-width: 0;
       padding: 10px 11px;
-      border: 1px solid rgba(15, 23, 42, 0.07);
-      border-radius: 7px;
-      background: #f8fafc;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
 
       span,
       strong {
@@ -1622,27 +1619,27 @@ export default {
 
       span {
         margin-bottom: 4px;
-        color: rgba(15, 23, 42, 0.5);
+        color: var(--qd-text-secondary);
         font-size: 11px;
       }
 
       strong {
         overflow: hidden;
-        color: rgba(15, 23, 42, 0.86);
+        color: var(--qd-text);
         font-size: 12px;
         line-height: 1.45;
         text-overflow: ellipsis;
       }
 
-      .status-visible { color: #389e0d; }
-      .status-hidden { color: #d48806; }
+      .status-visible { color: var(--qd-gain); }
+      .status-hidden { color: var(--qd-warning); }
     }
 
     .strategy-contract-heading {
       align-items: center;
       margin-bottom: 4px;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      border-bottom: 1px solid var(--qd-border);
 
       h3 {
         margin: 0;
@@ -1663,14 +1660,14 @@ export default {
         gap: 3px;
 
         span {
-          color: rgba(0, 0, 0, 0.45);
+          color: var(--qd-text-muted);
           font-size: 11px;
           line-height: 1.4;
         }
 
         strong {
           overflow: hidden;
-          color: rgba(0, 0, 0, 0.82);
+          color: var(--qd-text);
           font-size: 13px;
           line-height: 1.5;
           text-overflow: ellipsis;
@@ -1685,7 +1682,7 @@ export default {
       gap: 8px 22px;
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px dashed rgba(0, 0, 0, 0.08);
+      border-top: 1px dashed var(--qd-border);
 
       &__item {
         min-width: 0;
@@ -1694,12 +1691,12 @@ export default {
         gap: 8px;
 
         > span {
-          color: rgba(0, 0, 0, 0.45);
+          color: var(--qd-text-muted);
           font-size: 11px;
         }
 
         > strong {
-          color: rgba(0, 0, 0, 0.85);
+          color: var(--qd-text);
           font-size: 12px;
         }
       }
@@ -1713,8 +1710,8 @@ export default {
       .ant-tag {
         margin: 0;
         border: 0;
-        background: rgba(24, 144, 255, 0.09);
-        color: #096dd9;
+        background: var(--qd-tint);
+        color: var(--qd-accent);
         font-size: 11px;
       }
     }
@@ -1722,7 +1719,7 @@ export default {
     .parameter-panel {
       margin-top: 12px;
       padding-top: 12px;
-      border-top: 1px solid rgba(24, 144, 255, 0.12);
+      border-top: 1px solid var(--qd-outline);
 
       &__head {
         display: flex;
@@ -1738,12 +1735,12 @@ export default {
         }
 
         strong {
-          color: rgba(0, 0, 0, 0.85);
+          color: var(--qd-text);
           font-size: 13px;
         }
 
         span {
-          color: rgba(0, 0, 0, 0.46);
+          color: var(--qd-text-muted);
           font-size: 11px;
         }
 
@@ -1751,8 +1748,8 @@ export default {
           min-width: 26px;
           padding: 2px 8px;
           border-radius: 999px;
-          background: rgba(24, 144, 255, 0.1);
-          color: var(--primary-color, #1890ff);
+          background: var(--qd-tint);
+          color: var(--qd-accent);
           text-align: center;
           font-weight: 600;
         }
@@ -1772,9 +1769,9 @@ export default {
       gap: 8px;
       min-width: 0;
       padding: 10px 11px;
-      border: 1px solid rgba(0, 0, 0, 0.055);
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface);
 
       &__name,
       &__value,
@@ -1789,7 +1786,7 @@ export default {
       &__value strong,
       &__range strong {
         overflow: hidden;
-        color: rgba(0, 0, 0, 0.8);
+        color: var(--qd-text);
         font-size: 12px;
         line-height: 1.4;
         text-overflow: ellipsis;
@@ -1800,8 +1797,8 @@ export default {
       &__value span,
       &__range span {
         overflow: hidden;
-        color: rgba(0, 0, 0, 0.4);
-        font-size: 10px;
+        color: var(--qd-text-muted);
+        font-size: 11px;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -1826,12 +1823,12 @@ export default {
       gap: 10px;
       margin-bottom: 12px;
       padding: 10px 12px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.025);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
 
       &__label {
-        color: rgba(0, 0, 0, 0.62);
+        color: var(--qd-text-secondary);
         font-size: 12px;
         font-weight: 600;
       }
@@ -1852,18 +1849,18 @@ export default {
 
       &__quality {
         justify-content: flex-end;
-        color: rgba(0, 0, 0, 0.48);
+        color: var(--qd-text-muted);
         font-size: 11px;
 
-        .has-live { color: #389e0d; }
-        .no-live { color: #d48806; }
+        .has-live { color: var(--qd-gain); }
+        .no-live { color: var(--qd-warning); }
       }
 
-      .tag-symbol { background: rgba(24, 144, 255, 0.08); color: #096dd9; }
-      .tag-tf { background: rgba(82, 196, 26, 0.09); color: #389e0d; }
-      .tag-market { background: rgba(19, 194, 194, 0.1); color: #08979c; }
-      .tag-leverage { background: rgba(250, 140, 22, 0.11); color: #d46b08; }
-      .tag-duration { background: rgba(47, 84, 235, 0.09); color: #2f54eb; }
+      .tag-symbol { background: var(--qd-tint); color: var(--qd-accent); }
+      .tag-tf { background: var(--qd-gain-soft); color: var(--qd-gain); }
+      .tag-market { background: var(--qd-tint); color: var(--qd-text-secondary); }
+      .tag-leverage { background: var(--qd-warning-soft); color: var(--qd-warning); }
+      .tag-duration { background: var(--qd-tint); color: var(--qd-accent); }
     }
 
     .performance-grid {
@@ -1874,12 +1871,12 @@ export default {
       .perf-item {
         text-align: center;
         padding: 12px 8px;
-        background: #f5f5f5;
-        border-radius: 8px;
+        background: var(--qd-surface-subtle);
+        border-radius: var(--qd-radius-md);
 
         .perf-label {
           font-size: 12px;
-          color: rgba(0, 0, 0, 0.55);
+          color: var(--qd-text-secondary);
           margin-bottom: 4px;
           display: flex;
           align-items: center;
@@ -1889,35 +1886,35 @@ export default {
 
           .anticon {
             font-size: 12px;
-            color: rgba(0, 0, 0, 0.35);
+            color: var(--qd-text-muted);
           }
 
           .payoff-warning {
-            color: #faad14;
+            color: var(--qd-warning);
           }
         }
 
         .perf-value {
           font-size: 18px;
           font-weight: 600;
-          color: rgba(0, 0, 0, 0.85);
+          color: var(--qd-text);
 
           .perf-unit {
             font-size: 11px;
             font-weight: 400;
-            color: rgba(0, 0, 0, 0.45);
+            color: var(--qd-text-muted);
             margin-left: 2px;
           }
 
-          &.positive { color: #52c41a; }
-          &.negative { color: #f5222d; }
+          &.positive { color: var(--qd-gain); }
+          &.negative { color: var(--qd-loss); }
         }
 
         &--score {
-          background: linear-gradient(135deg, rgba(245, 175, 25, 0.12) 0%, rgba(241, 39, 17, 0.08) 100%);
+          background: var(--qd-warning-soft);
 
           .perf-value {
-            color: #d4380d;
+            color: var(--qd-warning);
           }
         }
       }
@@ -1939,7 +1936,7 @@ export default {
 
       &__label {
         flex-shrink: 0;
-        color: rgba(0, 0, 0, 0.5);
+        color: var(--qd-text-secondary);
         width: 80px;
       }
 
@@ -1955,27 +1952,27 @@ export default {
         }
 
         .tag-symbol {
-          background: rgba(24, 144, 255, 0.08);
-          color: var(--primary-color, #1890ff);
+          background: var(--qd-tint);
+          color: var(--qd-accent);
         }
 
         .tag-tf {
-          background: rgba(82, 196, 26, 0.08);
-          color: #389e0d;
+          background: var(--qd-gain-soft);
+          color: var(--qd-gain);
         }
       }
 
       &__empty {
-        color: rgba(0, 0, 0, 0.3);
+        color: var(--qd-text-muted);
       }
     }
 
     .equity-card {
       margin-top: 16px;
       padding: 16px;
-      background: #fafafa;
-      border: 1px solid #f0f0f0;
-      border-radius: 8px;
+      background: var(--qd-surface-subtle);
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
 
       &__head {
         display: flex;
@@ -1989,7 +1986,7 @@ export default {
       &__title {
         font-size: 14px;
         font-weight: 600;
-        color: rgba(0, 0, 0, 0.85);
+        color: var(--qd-text);
       }
 
       &__meta {
@@ -2005,18 +2002,18 @@ export default {
           border: none;
         }
 
-        .tag-symbol { background: rgba(24, 144, 255, 0.08); color: var(--primary-color, #1890ff); }
-        .tag-tf { background: rgba(82, 196, 26, 0.08); color: #389e0d; }
-        .tag-market--spot { background: rgba(19, 194, 194, 0.1); color: #08979c; }
-        .tag-market--swap { background: rgba(114, 46, 209, 0.1); color: #722ed1; }
-        .tag-leverage { background: rgba(250, 140, 22, 0.12); color: #d46b08; }
-        .tag-duration { background: rgba(47, 84, 235, 0.1); color: #2f54eb; }
-        .positive { color: #52c41a; font-weight: 600; }
-        .negative { color: #f5222d; font-weight: 600; }
+        .tag-symbol { background: var(--qd-tint); color: var(--qd-accent); }
+        .tag-tf { background: var(--qd-gain-soft); color: var(--qd-gain); }
+        .tag-market--spot { background: var(--qd-tint); color: var(--qd-text-secondary); }
+        .tag-market--swap { background: var(--qd-tint); color: var(--qd-accent); }
+        .tag-leverage { background: var(--qd-warning-soft); color: var(--qd-warning); }
+        .tag-duration { background: var(--qd-tint); color: var(--qd-accent); }
+        .positive { color: var(--qd-gain); font-weight: 600; }
+        .negative { color: var(--qd-loss); font-weight: 600; }
       }
 
       &__meta-sep {
-        color: rgba(0, 0, 0, 0.25);
+        color: var(--qd-text-muted);
       }
 
       &__chart {
@@ -2027,7 +2024,7 @@ export default {
       &__hint {
         margin-top: 4px;
         font-size: 11px;
-        color: rgba(0, 0, 0, 0.4);
+        color: var(--qd-text-muted);
         line-height: 1.6;
       }
     }
@@ -2036,23 +2033,25 @@ export default {
 
   .detail-footer {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     justify-content: space-between;
     align-items: center;
     padding: 16px 20px;
-    border-top: 1px solid #f0f0f0;
-    background: #fafafa;
+    border-top: 1px solid var(--qd-border);
+    background: var(--qd-surface-subtle);
 
     .price-info {
       .free-badge {
         font-size: 20px;
         font-weight: 600;
-        color: #52c41a;
+        color: var(--qd-gain);
       }
 
       .price-badge {
         font-size: 20px;
         font-weight: 600;
-        color: #f5222d;
+        color: var(--qd-text);
       }
     }
 
@@ -2109,20 +2108,20 @@ export default {
 
         &__label {
           font-size: 12px;
-          color: rgba(0, 0, 0, 0.45);
+          color: var(--qd-text-muted);
         }
       }
 
       .price-line--primary .price-badge--paid {
         font-size: 18px;
         font-weight: 600;
-        color: #f5222d;
+        color: var(--qd-text);
         line-height: 1.2;
       }
 
       .price-line--secondary .price-current-aside {
         font-size: 12px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--qd-text-muted);
         text-decoration: line-through;
       }
     }
@@ -2132,318 +2131,24 @@ export default {
 // Dark theme: scoped overrides beat the light-theme rules above because
 // `.is-dark` adds an extra class on the same [data-v] subtree.
 .detail-container.is-dark {
-  .detail-preview {
-    background: #111;
-  }
-
-  .detail-header--indicator {
-    border-color: #303030;
-    background: #1f1f1f;
-    color: #e5e5e5;
-
-    .header-info {
-      .indicator-name { color: #f0f0f0; }
-      .publish-time { color: #8c8c8c; }
-
-      .indicator-stats ::v-deep .ant-statistic {
-        .ant-statistic-title { color: #8c8c8c; }
-        .ant-statistic-content { color: #e5e5e5; }
-      }
-
-      .indicator-essential-tags .ant-tag {
-        border-color: #383838;
-        background: #282828;
-        color: #bdbdbd;
-      }
-    }
-  }
-
-  .detail-header--strategy {
-    border-color: #303030;
-    background: #1f1f1f;
-    color: #e5e5e5;
-
-    .header-info {
-      .indicator-name { color: #f0f0f0; }
-      .publish-time { color: #8c8c8c; }
-
-      .strategy-api-badge {
-        border-color: color-mix(in srgb, var(--primary-color, #1890ff) 32%, transparent);
-        background: color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
-        color: var(--primary-color-hover, #69c0ff);
-      }
-
-      .indicator-stats ::v-deep .ant-statistic {
-        .ant-statistic-title { color: #8c8c8c; }
-        .ant-statistic-content { color: #e5e5e5; }
-      }
-    }
-  }
 
   .detail-body {
-    background: #1a1a1a;
-
-    .section h3 {
-      color: rgba(255, 255, 255, 0.88);
-      border-color: #303030;
-    }
-
-    .description {
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .section-heading-row p {
-      color: rgba(255, 255, 255, 0.5);
-    }
-
-    .strategy-contract-section {
-      background: transparent;
-    }
-
-    .strategy-contract-heading {
-      border-color: #303030;
-    }
-
-    .parameter-item {
-      border-color: #383838;
-      background: #292929;
-    }
-
-    .strategy-contract-summary__item {
-      span { color: rgba(255, 255, 255, 0.45); }
-      strong { color: rgba(255, 255, 255, 0.88); }
-    }
-
-    .evidence-context {
-      border-color: #363636;
-      background: #262626;
-    }
-
-    .listing-assurance-item,
-    .evidence-meta-item {
-      border-color: #363636;
-      background: #262626;
-
-      span { color: rgba(255, 255, 255, 0.46); }
-      strong { color: rgba(255, 255, 255, 0.86); }
-      .status-visible { color: #95de64; }
-      .status-hidden { color: #ffd666; }
-    }
-
-    .strategy-contract-metadata {
-      border-color: #303030;
-
-      &__item > span { color: rgba(255, 255, 255, 0.45); }
-      &__item > strong { color: rgba(255, 255, 255, 0.86); }
-    }
-
-    .contract-tags .ant-tag {
-      background: rgba(255, 255, 255, 0.08);
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .parameter-panel {
-      border-color: rgba(255, 255, 255, 0.09);
-
-      &__head {
-        strong { color: rgba(255, 255, 255, 0.88); }
-        span { color: rgba(255, 255, 255, 0.46); }
-        .parameter-count {
-          background: color-mix(in srgb, var(--primary-color, #1890ff) 14%, transparent);
-          color: var(--primary-color-hover, #69c0ff);
-        }
-      }
-    }
-
-    .parameter-item {
-      &__name strong,
-      &__value strong,
-      &__range strong { color: rgba(255, 255, 255, 0.82); }
-
-      &__name code,
-      &__value span,
-      &__range span { color: rgba(255, 255, 255, 0.4); }
-    }
-
-    .evidence-context {
-      &__label { color: rgba(255, 255, 255, 0.7); }
-      &__quality { color: rgba(255, 255, 255, 0.46); }
-      .tag-symbol { background: rgba(24, 144, 255, 0.16); color: #69c0ff; }
-      .tag-tf { background: rgba(82, 196, 26, 0.16); color: #95de64; }
-      .tag-market { background: rgba(19, 194, 194, 0.18); color: #5cdbd3; }
-      .tag-leverage { background: rgba(250, 140, 22, 0.18); color: #ffc069; }
-      .tag-duration { background: rgba(47, 84, 235, 0.2); color: #85a5ff; }
-      .has-live { color: #95de64; }
-      .no-live { color: #ffd666; }
-    }
-
-    .indicator-profile-grid .profile-item {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: #303030;
-
-      &__body {
-        span {
-          color: rgba(255, 255, 255, 0.5);
-        }
-
-        strong {
-          color: rgba(255, 255, 255, 0.86);
-        }
-      }
-    }
-
-    .profile-item__icon {
-      background: rgba(24, 144, 255, 0.16);
-      color: #69c0ff;
-
-      &--success {
-        background: rgba(82, 196, 26, 0.16);
-        color: #95de64;
-      }
-
-      &--warning,
-      &--gold {
-        background: rgba(250, 173, 20, 0.18);
-        color: #ffd666;
-      }
-    }
 
     .visual-showcase {
-      border-color: rgba(255, 255, 255, 0.08);
-      background: linear-gradient(135deg, rgba(24, 144, 255, 0.12), rgba(82, 196, 26, 0.08));
-
-      &__copy {
-        strong {
-          color: rgba(255, 255, 255, 0.88);
-        }
-
-        span {
-          color: rgba(255, 255, 255, 0.56);
-        }
-      }
 
       &__bars {
-        border-color: rgba(255, 255, 255, 0.1);
-        background:
-          linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-          rgba(0, 0, 0, 0.18);
         background-size: 100% 18px, 36px 100%, auto;
       }
     }
 
-    .performance-grid .perf-item {
-      background: #262626;
-
-      .perf-label {
-        color: rgba(255, 255, 255, 0.55);
-
-        .anticon {
-          color: rgba(255, 255, 255, 0.35);
-        }
-      }
-
-      .perf-value {
-        color: rgba(255, 255, 255, 0.88);
-
-        .perf-unit {
-          color: rgba(255, 255, 255, 0.45);
-        }
-
-        &.positive { color: #95de64; }
-        &.negative { color: #ff7875; }
-      }
-
-      &--score {
-        background: linear-gradient(135deg, rgba(245, 175, 25, 0.18) 0%, rgba(241, 39, 17, 0.12) 100%);
-
-        .perf-value {
-          color: #ffa940;
-        }
-      }
-    }
-
-    .applicable-row {
-      &__label {
-        color: rgba(255, 255, 255, 0.65);
-      }
-
-      &__empty {
-        color: rgba(255, 255, 255, 0.3);
-      }
-
-      &__tags {
-        .tag-symbol {
-          background: rgba(24, 144, 255, 0.16);
-          color: #69c0ff;
-        }
-
-        .tag-tf {
-          background: rgba(82, 196, 26, 0.16);
-          color: #95de64;
-        }
-      }
-    }
-
-    .equity-card {
-      background: #262626;
-      border-color: #303030;
-
-      &__title {
-        color: rgba(255, 255, 255, 0.88);
-      }
-
-      &__meta {
-        .tag-symbol {
-          background: rgba(24, 144, 255, 0.16);
-          color: #69c0ff;
-        }
-
-        .tag-tf {
-          background: rgba(82, 196, 26, 0.16);
-          color: #95de64;
-        }
-
-        .tag-market--spot { background: rgba(19, 194, 194, 0.18); color: #5cdbd3; }
-        .tag-market--swap { background: rgba(114, 46, 209, 0.22); color: #b37feb; }
-        .tag-leverage { background: rgba(250, 140, 22, 0.18); color: #ffc069; }
-        .tag-duration { background: rgba(47, 84, 235, 0.2); color: #85a5ff; }
-        .positive { color: #95de64; }
-        .negative { color: #ff7875; }
-      }
-
-      &__meta-sep {
-        color: rgba(255, 255, 255, 0.25);
-      }
-
-      &__hint {
-        color: rgba(255, 255, 255, 0.45);
-      }
-    }
-
-  }
-
-  .detail-footer {
-    background: #1f1f1f;
-    border-color: #303030;
-
-    .price-info {
-      .price-line__label {
-        color: rgba(255, 255, 255, 0.45);
-      }
-
-      .price-line--secondary .price-current-aside {
-        color: rgba(255, 255, 255, 0.35);
-      }
-    }
   }
 }
 
 .indicator-detail-modal {
   &.detail-container {
     max-height: 88vh;
-    background: #fff;
-    color: #1f2937;
+    background: var(--qd-surface);
+    color: var(--qd-text);
     font-size: 14px;
   }
 
@@ -2463,7 +2168,7 @@ export default {
       grid-row: 1;
       align-items: center;
       border-bottom: 0;
-      border-left: 1px solid #e9edf2;
+      border-left: 1px solid var(--qd-border);
     }
 
     .detail-header .header-summary {
@@ -2475,7 +2180,7 @@ export default {
       width: 100%;
       padding-top: 12px;
       padding-left: 0;
-      border-top: 1px solid #edf0f3;
+      border-top: 1px solid var(--qd-border);
       border-left: 0;
       grid-template-columns: 54px minmax(128px, 1fr) 54px;
     }
@@ -2488,7 +2193,7 @@ export default {
 
   .detail-preview {
     aspect-ratio: auto;
-    border-bottom: 1px solid #e9edf2;
+    border-bottom: 1px solid var(--qd-border);
 
     img {
       object-fit: cover;
@@ -2510,9 +2215,9 @@ export default {
     }
 
     .header-info .indicator-name {
-      color: #182230;
+      color: var(--qd-text);
       font-size: 22px;
-      font-weight: 650;
+      font-weight: 600;
       letter-spacing: -0.015em;
       line-height: 1.3;
     }
@@ -2531,17 +2236,17 @@ export default {
     .header-info .indicator-meta {
       gap: 12px;
       margin-bottom: 0;
-      color: #667085;
+      color: var(--qd-text-secondary);
     }
 
     .header-info .indicator-meta .author-info .author-name {
-      color: #344054;
+      color: var(--qd-text-secondary);
       font-size: 13px;
       font-weight: 500;
     }
 
     .header-info .indicator-meta .publish-time {
-      color: #98a2b3;
+      color: var(--qd-text-muted);
       font-size: 12px;
     }
 
@@ -2553,10 +2258,10 @@ export default {
         height: 22px;
         margin: 0;
         padding: 0 7px;
-        border-color: #e4e7ec;
-        border-radius: 5px;
-        background: #f9fafb;
-        color: #667085;
+        border-color: var(--qd-border);
+        border-radius: var(--qd-radius-md);
+        background: var(--qd-surface-subtle);
+        color: var(--qd-text-secondary);
         font-size: 11px;
         line-height: 20px;
       }
@@ -2569,20 +2274,20 @@ export default {
       gap: 12px;
       flex: 0 0 auto;
       padding-left: 20px;
-      border-left: 1px solid #edf0f3;
+      border-left: 1px solid var(--qd-border);
 
       ::v-deep .ant-statistic {
         min-width: 0;
 
         .ant-statistic-title {
           margin-bottom: 2px;
-          color: #98a2b3;
+          color: var(--qd-text-muted);
           font-size: 11px;
           line-height: 1.35;
         }
 
         .ant-statistic-content {
-          color: #344054;
+          color: var(--qd-text-secondary);
           font-size: 14px;
           line-height: 1.4;
           white-space: nowrap;
@@ -2591,7 +2296,7 @@ export default {
 
       .rating-text {
         margin-left: 3px;
-        color: #98a2b3;
+        color: var(--qd-text-muted);
         font-size: 11px;
       }
     }
@@ -2599,7 +2304,7 @@ export default {
 
   .detail-body {
     padding: 20px 24px 26px;
-    background: #fff;
+    background: var(--qd-surface);
 
     .section {
       margin-bottom: 24px;
@@ -2611,17 +2316,17 @@ export default {
       h3 {
         margin: 0 0 10px;
         padding: 0 0 9px;
-        border-color: #eaecf0;
-        color: #182230;
+        border-color: var(--qd-border);
+        color: var(--qd-text);
         font-size: 16px;
-        font-weight: 650;
+        font-weight: 600;
         letter-spacing: -0.01em;
         line-height: 1.4;
       }
 
       .description {
         margin: 0;
-        color: #667085;
+        color: var(--qd-text-secondary);
         font-size: 13px;
         line-height: 1.75;
       }
@@ -2635,9 +2340,9 @@ export default {
       gap: 0;
       padding: 0 4px;
       overflow: hidden;
-      border: 1px solid #e7eaf0;
-      border-radius: 10px;
-      background: #f8fafc;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius);
+      background: var(--qd-surface-subtle);
     }
 
     .listing-assurance-item {
@@ -2647,18 +2352,18 @@ export default {
       background: transparent;
 
       & + .listing-assurance-item {
-        border-left: 1px solid #e7eaf0;
+        border-left: 1px solid var(--qd-border);
       }
 
       span {
         margin-bottom: 5px;
-        color: #98a2b3;
-        font-size: 10px;
+        color: var(--qd-text-muted);
+        font-size: 11px;
         letter-spacing: 0.02em;
       }
 
       strong {
-        color: #344054;
+        color: var(--qd-text-secondary);
         font-size: 12px;
         font-weight: 600;
       }
@@ -2667,25 +2372,25 @@ export default {
     .evidence-context {
       margin-bottom: 10px;
       padding: 10px 13px;
-      border-color: #e7eaf0;
-      border-radius: 9px;
-      background: #f8fafc;
+      border-color: var(--qd-border);
+      border-radius: var(--qd-radius);
+      background: var(--qd-surface-subtle);
     }
 
     .evidence-meta-grid {
       gap: 0;
       margin-bottom: 10px;
       overflow: hidden;
-      border: 1px solid #e7eaf0;
-      border-radius: 9px;
-      background: #fff;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius);
+      background: var(--qd-surface);
     }
 
     .evidence-meta-item {
       padding: 11px 13px;
       border: 0;
-      border-right: 1px solid #edf0f3;
-      border-bottom: 1px solid #edf0f3;
+      border-right: 1px solid var(--qd-border);
+      border-bottom: 1px solid var(--qd-border);
       border-radius: 0;
       background: transparent;
 
@@ -2699,12 +2404,12 @@ export default {
 
       span {
         margin-bottom: 4px;
-        color: #98a2b3;
-        font-size: 10px;
+        color: var(--qd-text-muted);
+        font-size: 11px;
       }
 
       strong {
-        color: #344054;
+        color: var(--qd-text-secondary);
         font-size: 12px;
         font-weight: 600;
       }
@@ -2716,19 +2421,19 @@ export default {
       .perf-item {
         min-height: 78px;
         padding: 12px 9px;
-        border: 1px solid #edf0f3;
-        border-radius: 9px;
-        background: #f8fafc;
+        border: 1px solid var(--qd-border);
+        border-radius: var(--qd-radius);
+        background: var(--qd-surface-subtle);
 
         .perf-label {
           margin-bottom: 6px;
-          color: #98a2b3;
+          color: var(--qd-text-muted);
           font-size: 11px;
         }
 
         .perf-value {
           font-size: 19px;
-          font-weight: 650;
+          font-weight: 600;
           letter-spacing: -0.01em;
         }
       }
@@ -2738,8 +2443,8 @@ export default {
   .detail-footer {
     min-height: 64px;
     padding: 11px 24px;
-    border-color: #e9edf2;
-    background: #fff;
+    border-color: var(--qd-border);
+    background: var(--qd-surface);
 
     .price-info {
       .free-badge,
@@ -2755,7 +2460,7 @@ export default {
       .ant-btn {
         min-width: 92px;
         height: 36px;
-        border-radius: 7px;
+        border-radius: var(--qd-radius-md);
       }
     }
   }
@@ -2773,7 +2478,7 @@ export default {
 
       .detail-header {
         border-left: 0;
-        border-bottom: 1px solid #e9edf2;
+        border-bottom: 1px solid var(--qd-border);
       }
     }
 
@@ -2794,7 +2499,7 @@ export default {
         width: 100%;
         padding-top: 12px;
         padding-left: 0;
-        border-top: 1px solid #edf0f3;
+        border-top: 1px solid var(--qd-border);
         border-left: 0;
       }
 
@@ -2830,12 +2535,12 @@ export default {
 
       .listing-assurance-item:nth-child(even),
       .evidence-meta-item:nth-child(even) {
-        border-left: 1px solid #e7eaf0;
+        border-left: 1px solid var(--qd-border);
       }
 
       .listing-assurance-item:nth-child(n + 3),
       .evidence-meta-item:nth-child(n + 3) {
-        border-top: 1px solid #e7eaf0;
+        border-top: 1px solid var(--qd-border);
       }
 
       .evidence-context {
@@ -2858,10 +2563,10 @@ export default {
   }
 
   .ant-modal-content {
-    border: 1px solid #e5e9ef;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 28px 72px rgba(15, 23, 42, 0.2);
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius);
+    background: var(--qd-surface);
+    box-shadow: var(--qd-shadow-raised);
   }
 
   .ant-spin-nested-loading,
@@ -2873,9 +2578,9 @@ export default {
     height: ~"min(820px, 88vh)";
     max-height: 88vh;
     overflow: hidden;
-    background: #fff;
-    color: #172033;
-    font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--qd-surface);
+    color: var(--qd-text);
+    font-family: inherit;
   }
 
   .indicator-detail-modal.is-indicator-asset {
@@ -2891,11 +2596,11 @@ export default {
       height: 216px;
       padding: 20px 20px 0;
       border: 0;
-      background: #f6f8fa;
+      background: var(--qd-surface-subtle);
 
       img {
-        border: 1px solid #e2e7ed;
-        border-radius: 10px;
+        border: 1px solid var(--qd-border);
+        border-radius: var(--qd-radius);
         object-fit: cover;
       }
     }
@@ -2908,8 +2613,8 @@ export default {
       padding: 18px 20px 22px;
       overflow-y: auto;
       border: 0;
-      border-right: 1px solid #e6eaf0;
-      background: #f6f8fa;
+      border-right: 1px solid var(--qd-border);
+      background: var(--qd-surface-subtle);
     }
 
     .detail-header .strategy-title-row {
@@ -2918,7 +2623,7 @@ export default {
 
     .detail-header .indicator-name {
       font-size: 21px;
-      font-weight: 680;
+      font-weight: 600;
       line-height: 1.32;
     }
 
@@ -2944,24 +2649,24 @@ export default {
       margin-top: 18px;
       padding: 8px 0 0;
       border: 0;
-      border-top: 1px solid #e3e8ee;
+      border-top: 1px solid var(--qd-border);
 
       .ant-statistic {
         display: grid;
         grid-template-columns: 84px minmax(0, 1fr);
         align-items: center;
         min-height: 42px;
-        border-bottom: 1px solid #e8ecf1;
+        border-bottom: 1px solid var(--qd-border);
       }
 
       .ant-statistic-title {
         margin: 0;
-        color: #8994a3;
+        color: var(--qd-text-muted);
         font-size: 11px;
       }
 
       .ant-statistic-content {
-        color: #263244;
+        color: var(--qd-text);
         font-size: 13px;
         text-align: right;
       }
@@ -2973,7 +2678,7 @@ export default {
       min-height: 0;
       padding: 28px 30px 34px;
       overflow-y: auto;
-      background: #fff;
+      background: var(--qd-surface);
     }
 
     .detail-footer {
@@ -2985,13 +2690,13 @@ export default {
   .indicator-detail-modal.is-strategy-asset {
     .detail-header {
       padding: 18px 24px 16px;
-      border-bottom: 1px solid #e8ecf1;
-      background: #fff;
+      border-bottom: 1px solid var(--qd-border);
+      background: var(--qd-surface);
     }
 
     .detail-header .indicator-name {
       font-size: 22px;
-      font-weight: 680;
+      font-weight: 600;
     }
 
     .detail-header .header-info .strategy-title-row {
@@ -3007,7 +2712,7 @@ export default {
       min-height: 0;
       padding: 16px 24px 24px;
       overflow-y: auto;
-      background: #fff;
+      background: var(--qd-surface);
     }
 
     .detail-top-layout {
@@ -3026,9 +2731,9 @@ export default {
       top: 0;
       align-self: start;
       padding: 12px;
-      border: 1px solid #e5e9ef;
-      border-radius: 10px;
-      background: #f7f9fb;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius);
+      background: var(--qd-surface-subtle);
 
       h3 {
         margin-bottom: 4px;
@@ -3051,7 +2756,7 @@ export default {
       min-height: 36px;
       padding: 5px 0;
       border: 0 !important;
-      border-bottom: 1px solid #e5e9ef;
+      border-bottom: 1px solid var(--qd-border);
       background: transparent !important;
 
       &:last-child {
@@ -3102,31 +2807,31 @@ export default {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
       padding: 10px;
-      border-radius: 10px;
-      background: #f7f9fb;
+      border-radius: var(--qd-radius);
+      background: var(--qd-surface-subtle);
     }
 
     .performance-grid .perf-item {
       min-height: 70px;
       padding: 9px 7px;
       border: 0;
-      border-radius: 8px;
-      background: #fff;
-      box-shadow: inset 0 0 0 1px #e8ecf1;
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface);
+      box-shadow: none;
     }
 
     .performance-grid .perf-item--score {
-      background: #fffaf1;
+      background: var(--qd-surface-subtle);
     }
 
     .evidence-context,
     .evidence-meta-grid {
-      border-color: #e5e9ef;
-      background: #f7f9fb;
+      border-color: var(--qd-border);
+      background: var(--qd-surface-subtle);
     }
 
     .evidence-meta-item {
-      background: #fff;
+      background: var(--qd-surface);
     }
 
     .equity-card {
@@ -3199,7 +2904,7 @@ export default {
 
   .indicator-detail-modal .detail-body {
     scrollbar-width: thin;
-    scrollbar-color: #c8d0da transparent;
+    scrollbar-color: var(--qd-border-strong) transparent;
 
     &::-webkit-scrollbar {
       width: 7px;
@@ -3211,7 +2916,7 @@ export default {
 
     &::-webkit-scrollbar-thumb {
       border-radius: 999px;
-      background: #c8d0da;
+      background: var(--qd-border-strong);
     }
 
     .section {
@@ -3221,14 +2926,14 @@ export default {
     .section h3 {
       margin: 0 0 12px;
       padding: 0 0 10px;
-      border-bottom: 1px solid #e8ecf1;
-      color: #172033;
+      border-bottom: 1px solid var(--qd-border);
+      color: var(--qd-text);
       font-size: 16px;
-      font-weight: 680;
+      font-weight: 600;
     }
 
     .description {
-      color: #637083;
+      color: var(--qd-text-secondary);
       font-size: 13px;
       line-height: 1.75;
     }
@@ -3237,216 +2942,15 @@ export default {
   .indicator-detail-modal .detail-footer {
     min-height: 58px;
     padding: 8px 20px;
-    border-top: 1px solid #e5e9ef;
-    background: #fbfcfd;
+    border-top: 1px solid var(--qd-border);
+    background: var(--qd-surface-subtle);
 
     .action-buttons .ant-btn {
       min-width: 96px;
       height: 36px;
-      border-radius: 7px;
+      border-radius: var(--qd-radius-md);
       box-shadow: none;
     }
-  }
-}
-
-.qd-indicator-detail-modal-wrap--dark {
-  .ant-modal-content {
-    border-color: #2b2b2b;
-    background: #141414;
-    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.58);
-  }
-
-  .ant-modal-close {
-    border-color: #323232;
-    background: #191919;
-    color: #929292;
-    backdrop-filter: none;
-
-    &:hover {
-      border-color: #464646;
-      background: #222;
-      color: #f2f2f2;
-    }
-  }
-
-  .indicator-detail-modal.detail-container {
-    background: #141414;
-    color: #ededed;
-  }
-
-  .indicator-detail-modal.is-indicator-asset {
-    .detail-preview,
-    .detail-header {
-      background: #181818 !important;
-    }
-
-    .detail-preview img {
-      border-color: #303030;
-    }
-
-    .detail-header {
-      border-right-color: #2b2b2b !important;
-    }
-
-    .detail-header .indicator-name,
-    .detail-header .author-name {
-      color: #f1f1f1 !important;
-    }
-
-    .detail-header .publish-time,
-    .detail-header .ant-statistic-title {
-      color: #919191 !important;
-    }
-
-    .detail-header .indicator-stats {
-      border-top-color: #2b2b2b;
-    }
-
-    .detail-header .indicator-stats .ant-statistic {
-      border-bottom-color: #2b2b2b;
-    }
-
-    .detail-header .indicator-stats .ant-statistic-content {
-      color: #f1f1f1 !important;
-    }
-  }
-
-  .indicator-detail-modal.is-strategy-asset {
-    .detail-header {
-      border-bottom-color: #2b2b2b !important;
-      background: #181818 !important;
-    }
-
-    .detail-header .indicator-name,
-    .detail-header .author-name {
-      color: #f1f1f1 !important;
-    }
-
-    .detail-header .publish-time {
-      color: #919191 !important;
-    }
-
-    .listing-assurance-section,
-    .performance-evidence-layout .performance-grid {
-      border-color: #303030;
-      background: #1b1b1b;
-    }
-
-    .listing-assurance-item {
-      border: 0 !important;
-      border-bottom: 1px solid #303030 !important;
-      background: transparent !important;
-
-      span {
-        color: #929292;
-      }
-
-      strong {
-        color: #e7e7e7;
-      }
-    }
-
-    .performance-grid .perf-item,
-    .performance-grid .perf-item--score {
-      background: #222 !important;
-      box-shadow: inset 0 0 0 1px #333;
-    }
-
-    .performance-grid .perf-item--score .perf-value {
-      color: #f5b84b;
-    }
-
-    .evidence-context,
-    .evidence-meta-grid,
-    .evidence-meta-item,
-    .equity-card {
-      border-color: #303030;
-      background: #1b1b1b !important;
-    }
-  }
-
-  .indicator-detail-modal .detail-body {
-    background: #141414 !important;
-    scrollbar-color: #424242 transparent;
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: #424242;
-    }
-
-    .section h3 {
-      border-bottom-color: #2b2b2b;
-      color: #f0f0f0;
-    }
-
-    .description {
-      color: #aaa;
-    }
-
-    .strategy-contract-heading,
-    .strategy-contract-metadata,
-    .parameter-panel {
-      border-color: #2d2d2d;
-    }
-
-    .strategy-contract-summary__item span,
-    .strategy-contract-metadata__item > span,
-    .parameter-item__value span,
-    .parameter-item__range span,
-    .parameter-item__name code,
-    .evidence-meta-item span,
-    .perf-label {
-      color: #929292 !important;
-    }
-
-    .strategy-contract-summary__item strong,
-    .strategy-contract-metadata__item > strong,
-    .parameter-item__name strong,
-    .parameter-item__value strong,
-    .parameter-item__range strong,
-    .evidence-meta-item strong,
-    .equity-card__title {
-      color: #e7e7e7 !important;
-    }
-
-    .parameter-item {
-      border-color: #323232;
-      background: #202020;
-    }
-
-    .perf-value {
-      color: #ededed !important;
-
-      &.positive {
-        color: #6fce7a !important;
-      }
-
-      &.negative {
-        color: #ff7276 !important;
-      }
-    }
-
-    .listing-assurance-item,
-    .listing-assurance-item:nth-child(even),
-    .listing-assurance-item:nth-child(n + 3) {
-      border-top: 0 !important;
-      border-right: 0 !important;
-      border-left: 0 !important;
-      background: transparent !important;
-    }
-
-    .ant-alert-info {
-      border-color: #343434;
-      background: #1d1d1d;
-    }
-  }
-
-  .indicator-detail-modal .detail-footer {
-    border-top-color: #292929;
-    background: #181818 !important;
   }
 }
 
@@ -3469,7 +2973,7 @@ export default {
         width: 100%;
         overflow: visible;
         border-right: 0;
-        border-bottom: 1px solid #e5e9ef;
+        border-bottom: 1px solid var(--qd-border);
       }
 
       .detail-header .indicator-stats {
@@ -3538,9 +3042,9 @@ export default {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0;
       padding: 0;
-      border: 1px solid #e5e9ef;
-      border-radius: 10px;
-      background: #f7f9fb;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius);
+      background: var(--qd-surface-subtle);
     }
 
     .listing-assurance-item {
@@ -3551,11 +3055,11 @@ export default {
       min-height: 52px;
       padding: 10px 14px;
       border: 0 !important;
-      border-bottom: 1px solid #e5e9ef !important;
+      border-bottom: 1px solid var(--qd-border) !important;
       background: transparent;
 
       &:nth-child(odd):not(:last-child) {
-        border-right: 1px solid #e5e9ef !important;
+        border-right: 1px solid var(--qd-border) !important;
       }
 
       &:last-child {
@@ -3565,12 +3069,12 @@ export default {
 
       span {
         margin: 0;
-        color: #7d8998;
+        color: var(--qd-text-muted);
         font-size: 12px;
       }
 
       strong {
-        color: #334155;
+        color: var(--qd-text-secondary);
         font-size: 13px;
         text-align: right;
         white-space: normal;
@@ -3580,45 +3084,6 @@ export default {
     .reviews-section .comment-list {
       font-size: 13px;
     }
-  }
-}
-
-.qd-indicator-detail-modal-wrap--dark {
-  .indicator-detail-modal.is-indicator-asset {
-    .listing-assurance-grid {
-      border-color: #303030;
-      background: #1b1b1b;
-    }
-
-    .listing-assurance-item {
-      border-bottom-color: #303030;
-
-      &:nth-child(odd):not(:last-child) {
-        border-right-color: #303030 !important;
-      }
-
-      span {
-        color: #929292;
-      }
-
-      strong {
-        color: #e7e7e7;
-      }
-
-      .status-visible {
-        color: #6fce7a;
-      }
-
-      .status-hidden {
-        color: #e9b654;
-      }
-    }
-  }
-
-  .detail-vip-free-tag {
-    border-color: rgba(250, 173, 20, 0.35) !important;
-    background: rgba(250, 173, 20, 0.14) !important;
-    color: #ffd666 !important;
   }
 }
 </style>
@@ -3644,8 +3109,8 @@ export default {
 
   .ant-modal-content {
     overflow: hidden;
-    border-radius: 12px;
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.2);
+    border-radius: var(--qd-radius);
+    box-shadow: var(--qd-shadow-raised);
   }
 
   .ant-modal-close {
@@ -3653,15 +3118,14 @@ export default {
     right: 12px;
     width: 38px;
     height: 38px;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.9);
-    color: rgba(15, 23, 42, 0.62);
-    backdrop-filter: blur(8px);
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface);
+    color: var(--qd-text-secondary);
 
     &:hover {
-      background: #fff;
-      color: #182230;
+      background: var(--qd-surface);
+      color: var(--qd-text);
     }
   }
 
@@ -3674,338 +3138,36 @@ export default {
 }
 
 .qd-indicator-detail-modal-wrap--dark {
-  .ant-modal-content {
-    background: #1f1f1f;
-    color: #e5e5e5;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  }
-
-  .ant-modal-close {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(20, 20, 20, 0.82);
-    color: rgba(255, 255, 255, 0.65);
-
-    &:hover {
-      background: rgba(32, 32, 32, 0.96);
-      color: rgba(255, 255, 255, 0.92);
-    }
-  }
-
-  .detail-header.detail-header--indicator,
-  .detail-header.detail-header--strategy {
-    border-color: #303030 !important;
-    background: #1f1f1f !important;
-    color: rgba(255, 255, 255, 0.88) !important;
-
-    .indicator-name,
-    .author-name {
-      color: rgba(255, 255, 255, 0.92) !important;
-    }
-
-    .publish-time {
-      color: rgba(255, 255, 255, 0.58) !important;
-    }
-  }
 
   .detail-body {
-    background: #1a1a1a;
-    scrollbar-color: #434343 #1a1a1a;
+    scrollbar-color: var(--qd-border-strong) transparent;
     scrollbar-width: thin;
 
     &::-webkit-scrollbar {
       width: 8px;
     }
 
-    &::-webkit-scrollbar-track {
-      background: #1a1a1a;
-    }
-
     &::-webkit-scrollbar-thumb {
-      background: #434343;
-      border-radius: 4px;
-
-      &:hover {
-        background: #595959;
-      }
-    }
-
-    .section h3 {
-      color: #f0f0f0;
-      border-color: #303030;
-    }
-
-    .description {
-      color: #bdbdbd;
-    }
-
-    .indicator-profile-grid .profile-item {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: #303030;
-
-      &__body {
-        span { color: rgba(255, 255, 255, 0.5); }
-        strong { color: rgba(255, 255, 255, 0.86); }
-      }
-    }
-
-    .profile-item__icon {
-      background: rgba(24, 144, 255, 0.16);
-      color: #69c0ff;
-
-      &--success {
-        background: rgba(82, 196, 26, 0.16);
-        color: #95de64;
-      }
-
-      &--warning,
-      &--gold {
-        background: rgba(250, 173, 20, 0.18);
-        color: #ffd666;
-      }
+      border-radius: var(--qd-radius-sm)
     }
 
     .visual-showcase {
-      border-color: rgba(255, 255, 255, 0.08);
-      background: linear-gradient(135deg, rgba(24, 144, 255, 0.12), rgba(82, 196, 26, 0.08));
-
-      &__copy {
-        strong { color: rgba(255, 255, 255, 0.88); }
-        span { color: rgba(255, 255, 255, 0.56); }
-      }
 
       &__bars {
-        border-color: rgba(255, 255, 255, 0.1);
-        background:
-          linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-          rgba(0, 0, 0, 0.18);
         background-size: 100% 18px, 36px 100%, auto;
       }
-    }
-
-    .performance-grid .perf-item {
-      background: #262626 !important;
-
-      .perf-label {
-        color: rgba(255, 255, 255, 0.55);
-        .anticon { color: rgba(255, 255, 255, 0.35); }
-      }
-
-      .perf-value {
-        color: rgba(255, 255, 255, 0.88);
-        .perf-unit { color: rgba(255, 255, 255, 0.45); }
-        &.positive { color: #95de64; }
-        &.negative { color: #ff7875; }
-      }
-
-      &--score {
-        background: linear-gradient(135deg, rgba(245, 175, 25, 0.18) 0%, rgba(241, 39, 17, 0.12) 100%) !important;
-        .perf-value { color: #ffa940; }
-      }
-    }
-
-    .applicable-row {
-      &__label { color: rgba(255, 255, 255, 0.5); }
-      &__tags {
-        .tag-symbol { background: rgba(24, 144, 255, 0.16); color: #69c0ff; }
-        .tag-tf { background: rgba(82, 196, 26, 0.16); color: #95de64; }
-      }
-      &__empty { color: rgba(255, 255, 255, 0.3); }
-    }
-
-    .equity-card {
-      background: #262626 !important;
-      border-color: #303030;
-
-      &__title { color: rgba(255, 255, 255, 0.88); }
-      &__meta {
-        .tag-symbol { background: rgba(24, 144, 255, 0.16); color: #69c0ff; }
-        .tag-tf { background: rgba(82, 196, 26, 0.16); color: #95de64; }
-        .tag-market--spot { background: rgba(19, 194, 194, 0.18); color: #5cdbd3; }
-        .tag-market--swap { background: rgba(114, 46, 209, 0.22); color: #b37feb; }
-        .tag-leverage { background: rgba(250, 140, 22, 0.18); color: #ffc069; }
-        .tag-duration { background: rgba(47, 84, 235, 0.2); color: #85a5ff; }
-        .positive { color: #95de64; }
-        .negative { color: #ff7875; }
-      }
-      &__meta-sep { color: rgba(255, 255, 255, 0.25); }
-      &__hint { color: rgba(255, 255, 255, 0.4); }
-    }
-
-    .ant-alert-info {
-      background: rgba(24, 144, 255, 0.12);
-      border-color: rgba(24, 144, 255, 0.3);
-
-      .ant-alert-icon {
-        color: var(--primary-color-active, #177ddc);
-      }
-
-      .ant-alert-message {
-        color: rgba(255, 255, 255, 0.88);
-      }
-
-      .ant-alert-description {
-        color: rgba(255, 255, 255, 0.65);
-      }
-    }
-  }
-
-  .detail-footer {
-    background: #1f1f1f !important;
-    border-color: #303030;
-
-    .price-info {
-      .price-line__label { color: rgba(255, 255, 255, 0.45); }
-
-      .price-badge { color: #ff7875; }
-      .price-badge--paid { color: #ff7875; }
-      .free-badge { color: #95de64; }
-
-      .price-line--secondary .price-current-aside {
-        color: rgba(255, 255, 255, 0.35);
-      }
-    }
-  }
-
-  .action-buttons {
-    .ant-btn:not(.ant-btn-primary) {
-      background: #262626;
-      border-color: #434343;
-      color: rgba(255, 255, 255, 0.72);
-
-      &:hover,
-      &:focus {
-        background: #2f2f2f;
-        border-color: #5a5a5a;
-        color: rgba(255, 255, 255, 0.92);
-      }
-    }
-
-    .update-tag {
-      background: rgba(250, 140, 22, 0.15);
-      border-color: rgba(250, 140, 22, 0.4);
-      color: #fa8c16;
-    }
-  }
-
-  .detail-header {
-    .ant-statistic {
-      .ant-statistic-content {
-        color: rgba(255, 255, 255, 0.88);
-      }
-
-      .ant-statistic-title {
-        color: rgba(255, 255, 255, 0.6);
-      }
-    }
-
-    .rating-text {
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .publish-time {
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .author-name {
-      color: rgba(255, 255, 255, 0.92);
     }
   }
 
   // Comments block in the modal: inherit dark colors.
-  .comment-list {
-    color: #e5e5e5;
-
-    .comment-item {
-      border-color: #303030;
-
-      &.is-mine {
-        background: #202020 !important;
-      }
-
-      .user-name { color: #ededed !important; }
-      .comment-content { color: #c7c7c7; }
-      .comment-meta,
-      .comment-time { color: #8c8c8c; }
-    }
-
-    .ant-input,
-    .ant-input:hover,
-    .ant-input:focus {
-      background: #262626;
-      border-color: #434343;
-      color: rgba(255, 255, 255, 0.85);
-
-      &::placeholder { color: rgba(255, 255, 255, 0.35); }
-    }
-  }
 }
 </style>
 
 <style lang="less">
 .qd-indicator-detail-modal-wrap--dark {
-  .ant-modal-content {
-    border-color: #2b2b2b;
-    background: #141414;
-    box-shadow: 0 28px 84px rgba(0, 0, 0, 0.68);
-  }
-
-  .ant-modal-close {
-    border-color: #323232;
-    background: #191919;
-    color: #929292;
-
-    &:hover {
-      border-color: #464646;
-      background: #222;
-      color: #f2f2f2;
-    }
-  }
-
-  .indicator-detail-modal.detail-container,
-  .detail-body {
-    background: #141414 !important;
-    color: #ededed;
-  }
-
-  .detail-header.detail-header--indicator,
-  .detail-header.detail-header--strategy,
-  .detail-footer {
-    border-color: #292929 !important;
-    background: #181818 !important;
-  }
 
   .indicator-detail-modal.is-indicator-asset {
     height: ~"min(620px, 84vh)";
-
-    .detail-preview,
-    .detail-header {
-      background: #181818 !important;
-    }
-
-    .detail-header {
-      border-right-color: #2b2b2b !important;
-    }
-
-    .detail-preview img {
-      border-color: #303030 !important;
-    }
-
-    .detail-header .indicator-name,
-    .detail-header .author-name,
-    .detail-header .ant-statistic-content {
-      color: #f1f1f1 !important;
-    }
-
-    .detail-header .publish-time,
-    .detail-header .ant-statistic-title {
-      color: #919191 !important;
-    }
-
-    .detail-header .indicator-stats,
-    .detail-header .indicator-stats .ant-statistic {
-      border-color: #2b2b2b !important;
-    }
 
     .detail-body {
       padding: 26px 30px 28px;
@@ -4018,148 +3180,35 @@ export default {
     .listing-assurance-section {
       margin-bottom: 22px;
       padding-top: 20px;
-      border-top: 1px solid #2b2b2b;
     }
 
     .reviews-section {
       margin-bottom: 0;
       padding-top: 20px;
-      border-top: 1px solid #2b2b2b;
-    }
-
-    .listing-assurance-grid {
-      border-color: #303030 !important;
-      background: #1b1b1b !important;
-    }
-
-    .listing-assurance-item {
-      border-bottom-color: #303030 !important;
-      border-right-color: #303030 !important;
     }
   }
 
   .indicator-detail-modal.is-strategy-asset {
-    .detail-header {
-      border-bottom-color: #2b2b2b !important;
-      background: #181818 !important;
-    }
-
-    .detail-header .indicator-name,
-    .detail-header .author-name,
-    .detail-header .ant-statistic-content {
-      color: #f1f1f1 !important;
-    }
-
-    .detail-header .publish-time,
-    .detail-header .ant-statistic-title {
-      color: #919191 !important;
-    }
 
     .strategy-contract-section,
     .strategy-performance-section,
     .reviews-section {
       padding-top: 12px;
-      border-top: 1px solid #2b2b2b;
     }
 
     .overview-section {
       margin-bottom: 14px;
     }
-
-    .listing-assurance-section,
-    .performance-evidence-layout .performance-grid,
-    .evidence-context,
-    .evidence-meta-grid,
-    .evidence-meta-item,
-    .equity-card {
-      border-color: #303030 !important;
-      background: #1b1b1b !important;
-    }
-
-    .listing-assurance-item {
-      border-color: #303030 !important;
-      background: transparent !important;
-    }
-
-    .performance-grid .perf-item,
-    .performance-grid .perf-item--score {
-      border: 0 !important;
-      background: #222 !important;
-      box-shadow: inset 0 0 0 1px #333;
-    }
-
-    .performance-grid .perf-item--score .perf-value {
-      color: #f5b84b !important;
-    }
   }
 
   .indicator-detail-modal .detail-body {
-    scrollbar-color: #424242 transparent;
-
-    .section h3 {
-      border-bottom: 0;
-      color: #f0f0f0;
-    }
-
-    .description {
-      color: #aaa;
-    }
-
-    .strategy-contract-heading,
-    .strategy-contract-metadata,
-    .parameter-panel {
-      border-color: #2d2d2d;
-    }
-
-    .strategy-contract-summary__item span,
-    .strategy-contract-metadata__item > span,
-    .parameter-item__value span,
-    .parameter-item__range span,
-    .parameter-item__name code,
-    .evidence-meta-item span,
-    .perf-label,
-    .listing-assurance-item span {
-      color: #929292 !important;
-    }
-
-    .strategy-contract-summary__item strong,
-    .strategy-contract-metadata__item > strong,
-    .parameter-item__name strong,
-    .parameter-item__value strong,
-    .parameter-item__range strong,
-    .evidence-meta-item strong,
-    .equity-card__title,
-    .listing-assurance-item strong {
-      color: #e7e7e7 !important;
-    }
-
-    .parameter-item {
-      border-color: #323232;
-      background: #202020;
-    }
-
-    .contract-tags .ant-tag {
-      background: #292929;
-      color: #d4d4d4;
-    }
-
-    .ant-alert-info {
-      border-color: #343434;
-      background: #1d1d1d;
-    }
+    scrollbar-color: var(--qd-border-strong) transparent
   }
 
   .comment-list {
-    color: #e8e8e8;
 
     .empty-comments {
       padding: 20px 0 6px;
-    }
-
-    .ant-empty-description,
-    .comment-meta,
-    .comment-time {
-      color: #929292 !important;
     }
   }
 }

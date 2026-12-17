@@ -147,6 +147,7 @@
       :title="$t('strategyCenter.positionOwnership.title')"
       :footer="null"
       :width="1120"
+      wrap-class-name="qd-ui"
       destroy-on-close
     >
       <div class="ownership-guidance" :class="{ 'is-dark': isDark }">
@@ -210,7 +211,7 @@
           <a-popover
             v-if="record.allocations && record.allocations.length"
             :title="$t('strategyCenter.positionOwnership.relatedStrategies')"
-            :overlay-class-name="isDark ? 'position-ownership-popover position-ownership-popover--dark' : 'position-ownership-popover'"
+            :overlay-class-name="isDark ? 'position-ownership-popover position-ownership-popover--dark qd-ui' : 'position-ownership-popover qd-ui'"
           >
             <template slot="content">
               <div v-for="allocation in record.allocations" :key="allocation.strategy_id" class="position-ownership-popover__row">
@@ -232,7 +233,13 @@
               <a-tag color="red">{{ $t('strategyCenter.positionOwnership.shortfall') }}</a-tag>
             </a-tooltip>
           </span>
-          <a-button v-else type="link" size="small" :disabled="ownershipLoading || !!ownershipRepairKey" @click="repairOwnership(record, 'recheck')">
+          <a-button
+            v-else
+            class="ownership-recheck"
+            type="link"
+            size="small"
+            :disabled="ownershipLoading || !!ownershipRepairKey"
+            @click="repairOwnership(record, 'recheck')">
             {{ $t('strategyCenter.positionOwnership.recheck') }}
           </a-button>
         </template>
@@ -741,8 +748,8 @@ export default {
 </script>
 
 <style lang="less" scoped>
-@success-color: #0ecb81;
-@danger-color: #f6465d;
+@success-color: var(--qd-gain);
+@danger-color: var(--qd-loss);
 
 .position-records {
   width: 100%;
@@ -755,9 +762,9 @@ export default {
     justify-content: center;
     min-height: 220px;
     padding: 40px 16px;
-    border-radius: 8px;
-    background: #fafafa;
-    border: 1px solid #f0f0f0;
+    border-radius: var(--qd-radius-md);
+    background: var(--qd-surface-subtle);
+    border: 1px solid var(--qd-border);
   }
 
   .empty-state.is-compact {
@@ -765,14 +772,9 @@ export default {
     gap: 8px;
     min-height: 112px;
     padding: 24px 16px;
-    color: #8b95a3;
+    color: var(--qd-text-muted);
 
     > .anticon { font-size: 22px; }
-  }
-
-  &.theme-dark .empty-state {
-    background: #141414;
-    border-color: rgba(255, 255, 255, 0.08);
   }
 
   .position-reconciliation-alert {
@@ -785,10 +787,10 @@ export default {
     gap: 9px;
     margin: 10px 0 12px;
     padding: 8px 11px;
-    border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 18%, #e2e8f0);
-    border-radius: 7px;
-    color: #586579;
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 3%, #fff);
+    border: 1px solid var(--qd-outline);
+    border-radius: var(--qd-radius-md);
+    color: var(--qd-text-secondary);
+    background: var(--qd-tint);
     font-size: 12px;
     line-height: 1.45;
   }
@@ -800,19 +802,13 @@ export default {
     justify-content: center;
     width: 24px;
     height: 24px;
-    border-radius: 6px;
-    color: var(--primary-color, #1890ff);
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 10%, transparent);
+    border-radius: var(--qd-radius-md);
+    color: var(--qd-accent);
+    background: color-mix(in srgb, var(--qd-accent) 10%, transparent);
     font-size: 12px;
   }
 
   .virtual-account-note__copy { min-width: 0; }
-
-  &.theme-dark .virtual-account-note {
-    border-color: color-mix(in srgb, var(--primary-color, #52c41a) 22%, #30343a);
-    color: #aeb7c4;
-    background: color-mix(in srgb, var(--primary-color, #52c41a) 5%, #16181b);
-  }
 
   .ownership-toolbar {
     display: flex;
@@ -821,16 +817,10 @@ export default {
     gap: 12px;
     margin-bottom: 12px;
     padding: 8px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    color: #64748b;
-    background: #f8fafc;
-  }
-
-  &.theme-dark .ownership-toolbar {
-    color: #aeb7c4;
-    border-color: #333333;
-    background: #181818;
+    border: 1px solid var(--qd-border);
+    border-radius: var(--qd-radius-md);
+    color: var(--qd-text-secondary);
+    background: var(--qd-surface-subtle);
   }
 
   .portfolio-position-summary {
@@ -845,14 +835,14 @@ export default {
       gap: 3px;
       min-width: 0;
       padding: 9px 11px;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      background: #f8fafc;
+      border: 1px solid var(--qd-border);
+      border-radius: var(--qd-radius-md);
+      background: var(--qd-surface-subtle);
     }
 
     span {
       overflow: hidden;
-      color: #7a8594;
+      color: var(--qd-text-muted);
       font-size: 11px;
       line-height: 1.3;
       text-overflow: ellipsis;
@@ -860,15 +850,15 @@ export default {
     }
 
     strong {
-      color: #243044;
+      color: var(--qd-text);
       font-size: 14px;
-      font-weight: 680;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
   }
 
   .position-weight {
-    color: var(--primary-color, #1890ff);
+    color: var(--qd-accent);
     font-variant-numeric: tabular-nums;
   }
 
@@ -882,32 +872,23 @@ export default {
   .position-company {
     display: block;
     margin-top: 3px;
-    color: var(--sc-muted, #64748b);
+    color: var(--sc-muted);
     font-size: 12px;
     font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  &.theme-dark .position-company { color: var(--sc-muted, #8f98a5); }
 
   .position-residual-tag {
     margin-right: 0;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 18px;
-  }
-
-  &.theme-dark .portfolio-position-summary > div {
-    border-color: #333333;
-    background: #181818;
-
-    span { color: #8f98a5; }
-    strong { color: #e0e4e9; }
   }
 
   ::v-deep .ant-table {
     font-size: 13px;
-    color: #333;
+    color: var(--qd-text);
   }
 
   ::v-deep .ant-table-body {
@@ -917,67 +898,64 @@ export default {
   }
 
   ::v-deep .ant-table-thead > tr > th {
-    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    background: var(--qd-surface-subtle);
     font-weight: 600;
-    color: #475569;
-    border-bottom: 2px solid #e2e8f0;
+    color: var(--qd-text-secondary);
+    border-bottom: 2px solid var(--qd-border);
     padding: 12px 16px;
     font-size: 13px;
   }
 
   ::v-deep .ant-table-tbody > tr > td {
     padding: 12px 16px;
-    color: #334155;
-    border-bottom: 1px solid #f1f5f9;
+    color: var(--qd-text-secondary);
+    border-bottom: 1px solid var(--qd-border);
   }
 
   ::v-deep .ant-tag {
-    border-radius: 6px;
+    border-radius: var(--qd-radius-md);
     padding: 2px 10px;
     font-weight: 600;
     font-size: 11px;
     border: none;
 
     &[color="green"] {
-      background: linear-gradient(135deg, rgba(14, 203, 129, 0.15) 0%, rgba(14, 203, 129, 0.08) 100%);
+      background: var(--qd-gain-soft);
       color: @success-color;
-      border: 1px solid rgba(14, 203, 129, 0.3);
+      border: 1px solid color-mix(in srgb, var(--qd-gain) 35%, var(--qd-border));
     }
 
     &[color="red"] {
-      background: linear-gradient(135deg, rgba(246, 70, 93, 0.15) 0%, rgba(246, 70, 93, 0.08) 100%);
+      background: var(--qd-loss-soft);
       color: @danger-color;
-      border: 1px solid rgba(246, 70, 93, 0.3);
+      border: 1px solid color-mix(in srgb, var(--qd-loss) 35%, var(--qd-border));
     }
   }
 
   &.theme-dark {
     ::v-deep .ant-table {
-      background: #1c1c1c !important;
-      color: #d1d4dc !important;
+      background: var(--qd-surface-hover) !important;
+      color: var(--qd-text) !important;
     }
 
     ::v-deep .ant-table-thead > tr > th {
-      background: #222222 !important;
-      color: #d1d4dc !important;
-      border-bottom-color: #333333 !important;
+      border-bottom-color: var(--qd-border) !important;
     }
 
     ::v-deep .ant-table-tbody > tr > td {
-      background: #1c1c1c !important;
-      color: #d1d4dc !important;
-      border-bottom-color: #333333 !important;
+      background: var(--qd-surface-hover) !important;
+      border-bottom-color: var(--qd-border) !important;
     }
   }
 
   .profit {
     color: @success-color;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .loss {
     color: @danger-color;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .position-value-summary,
@@ -992,39 +970,28 @@ export default {
 
   .position-value-summary,
   .position-price-summary {
-    color: #64748b;
+    color: var(--qd-text-secondary);
 
-    .anticon { color: #94a3b8; font-size: 10px; }
-    strong { color: #273244; font-weight: 650; }
+    .anticon { color: var(--qd-text-muted); font-size: 11px; }
+    strong { color: var(--qd-text); font-weight: 600; }
   }
 
   .position-pnl-summary {
-    small { font-size: 11px; font-weight: 650; opacity: .82; }
+    small { font-size: 11px; font-weight: 600; opacity: .82; }
   }
 
   .position-leverage {
-    color: #9a6b00;
+    color: var(--qd-warning);
     font-variant-numeric: tabular-nums;
-  }
-
-  &.theme-dark {
-    .position-value-summary,
-    .position-price-summary {
-      color: #8f98a5;
-
-      strong { color: #e0e4e9; }
-    }
-
-    .position-leverage { color: #d9a928; }
   }
 }
 
 .ownership-guidance {
   margin-bottom: 16px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 20%, transparent);
-  border-radius: 10px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-color, #1890ff) 5%, #fff) 0%, #fff 72%);
+  border: 1px solid color-mix(in srgb, var(--qd-accent) 20%, transparent);
+  border-radius: var(--qd-radius);
+  background: var(--qd-tint);
 
   &__main {
     display: flex;
@@ -1041,10 +1008,10 @@ export default {
     width: 30px;
     height: 30px;
     margin-top: 1px;
-    border: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 20%, transparent);
-    border-radius: 8px;
-    color: var(--primary-color, #1890ff);
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--qd-accent) 20%, transparent);
+    border-radius: var(--qd-radius-md);
+    color: var(--qd-accent);
+    background: color-mix(in srgb, var(--qd-accent) 9%, transparent);
     font-size: 15px;
   }
 
@@ -1053,15 +1020,15 @@ export default {
 
     strong {
       display: block;
-      color: #253044;
+      color: var(--qd-text);
       font-size: 14px;
-      font-weight: 650;
+      font-weight: 600;
       line-height: 1.45;
     }
 
     p {
       margin: 4px 0 0;
-      color: #667085;
+      color: var(--qd-text-secondary);
       font-size: 13px;
       line-height: 1.55;
     }
@@ -1072,36 +1039,22 @@ export default {
     align-items: flex-start;
     gap: 8px;
     padding: 9px 15px 10px 57px;
-    border-top: 1px solid color-mix(in srgb, var(--primary-color, #1890ff) 12%, transparent);
-    color: #758095;
-    background: color-mix(in srgb, var(--primary-color, #1890ff) 2%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--qd-accent) 12%, transparent);
+    color: var(--qd-text-secondary);
+    background: color-mix(in srgb, var(--qd-accent) 2%, transparent);
     font-size: 12px;
     line-height: 1.5;
 
     .anticon {
       margin-top: 3px;
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
     }
   }
 
   &.is-dark {
-    border-color: color-mix(in srgb, var(--primary-color, #1890ff) 30%, transparent);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--primary-color, #1890ff) 10%, #1b1d20) 0%, #1b1d20 72%);
-
-    .ownership-guidance__icon {
-      border-color: color-mix(in srgb, var(--primary-color, #1890ff) 30%, transparent);
-      background: color-mix(in srgb, var(--primary-color, #1890ff) 14%, transparent);
-    }
-
-    .ownership-guidance__copy {
-      strong { color: #e5e9ef; }
-      p { color: #a8b0bc; }
-    }
 
     .ownership-guidance__note {
-      border-top-color: rgba(255, 255, 255, 0.07);
-      color: #949eab;
-      background: rgba(255, 255, 255, 0.015);
+      border-top-color: var(--qd-border);
     }
   }
 }
@@ -1110,10 +1063,10 @@ export default {
   position: relative;
   overflow: hidden;
   padding: 13px 15px 13px 58px;
-  border: 1px solid rgba(217, 169, 40, 0.28);
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(217, 169, 40, 0.08) 0%, #fff 72%);
-  box-shadow: inset 3px 0 0 rgba(217, 169, 40, 0.52);
+  border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+  border-radius: var(--qd-radius);
+  background: var(--qd-warning-soft);
+  box-shadow: inset 3px 0 0 var(--qd-warning);
 
   &::before {
     position: absolute;
@@ -1123,7 +1076,7 @@ export default {
     height: 100%;
     content: '';
     pointer-events: none;
-    background: radial-gradient(circle at top right, rgba(217, 169, 40, 0.09), transparent 68%);
+    background: transparent;
   }
 
   ::v-deep .ant-alert-icon {
@@ -1134,25 +1087,25 @@ export default {
     justify-content: center;
     width: 30px;
     height: 30px;
-    color: #b7791f;
+    color: var(--qd-warning);
     font-size: 14px;
-    background: rgba(217, 169, 40, 0.12);
-    border: 1px solid rgba(217, 169, 40, 0.24);
-    border-radius: 8px;
+    background: var(--qd-warning-soft);
+    border: 1px solid color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
+    border-radius: var(--qd-radius-md);
   }
 
   ::v-deep .ant-alert-message {
     position: relative;
-    color: #463819;
+    color: var(--qd-warning);
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.45;
   }
 
   ::v-deep .ant-alert-description {
     position: relative;
     margin-top: 4px;
-    color: #766943;
+    color: var(--qd-warning);
     font-size: 13px;
     line-height: 1.55;
   }
@@ -1160,40 +1113,34 @@ export default {
   ::v-deep .ant-btn-link {
     height: auto;
     padding: 2px 0 0;
-    color: #9a6b00;
+    color: var(--qd-warning);
     font-size: 12px;
     font-weight: 600;
   }
 
   &.is-dark {
-    border-color: rgba(217, 169, 40, 0.3);
-    background: linear-gradient(135deg, rgba(217, 169, 40, 0.1) 0%, #1b1d20 72%);
-    box-shadow: inset 3px 0 0 rgba(217, 169, 40, 0.58);
-
-    &::before {
-      background: radial-gradient(circle at top right, rgba(217, 169, 40, 0.08), transparent 68%);
-    }
+    box-shadow: inset 3px 0 0 var(--qd-warning);
 
     ::v-deep .ant-alert-icon {
-      color: #e0b84d;
-      background: rgba(217, 169, 40, 0.13);
-      border-color: rgba(217, 169, 40, 0.28);
+      color: var(--qd-warning);
+      background: var(--qd-warning-soft);
+      border-color: color-mix(in srgb, var(--qd-warning) 35%, var(--qd-border));
     }
 
     ::v-deep .ant-alert-message {
-      color: #e8e3d7;
+      color: var(--qd-text);
     }
 
     ::v-deep .ant-alert-description {
-      color: #aaa394;
+      color: var(--qd-text-secondary);
     }
 
     ::v-deep .ant-btn-link {
-      color: #d9a928;
+      color: var(--qd-warning);
 
       &:hover,
       &:focus {
-        color: #edc85f;
+        color: var(--qd-warning);
       }
     }
   }
@@ -1211,22 +1158,22 @@ export default {
 <style lang="less">
 .position-ownership-popover {
   .ant-popover-inner {
-    border-color: #e2e8f0;
-    background: #fff;
+    border-color: var(--qd-border);
+    background: var(--qd-surface);
   }
 
   .ant-popover-title {
-    border-bottom-color: #e8edf3;
-    color: #253044;
-    font-weight: 650;
+    border-bottom-color: var(--qd-border);
+    color: var(--qd-text);
+    font-weight: 600;
   }
 
   .ant-popover-inner-content {
-    color: #475569;
+    color: var(--qd-text-secondary);
   }
 
   .ant-popover-arrow {
-    border-color: #fff;
+    border-color: var(--qd-border);
   }
 
   &__row {
@@ -1237,23 +1184,25 @@ export default {
 
 .position-ownership-popover--dark {
   .ant-popover-inner {
-    border-color: #343941 !important;
-    background: #1b1d20 !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.46) !important;
+    border-color: var(--qd-border) !important;
+    background: var(--qd-surface-hover) !important;
+    box-shadow: var(--qd-shadow-raised) !important;
   }
 
   .ant-popover-title {
-    border-bottom-color: rgba(255, 255, 255, 0.09);
-    color: #f2f4f7;
+    border-bottom-color: var(--qd-border);
+    color: var(--qd-text);
   }
 
   .ant-popover-inner-content {
-    color: #d7dce3;
+    color: var(--qd-text);
   }
 
   .ant-popover-arrow {
-    border-color: #1b1d20 !important;
-    background: #1b1d20;
+    border-color: var(--qd-border) !important;
+    background: var(--qd-surface-hover);
   }
 }
+
+.ownership-recheck { max-width: 100%; height: auto; padding: 0; text-align: left; white-space: normal; }
 </style>

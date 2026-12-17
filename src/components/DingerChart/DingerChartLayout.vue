@@ -62,7 +62,7 @@ export default {
 .qd-dinger-standard { flex: 1; min-height: 0; min-width: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .qd-dinger-layout--enabled .qd-dinger-standard { flex: 0 0 var(--dinger-ratio); }
 .qd-dinger-layout--enabled ::v-deep .kline-chart-container { height: 100% !important; min-height: 0 !important; max-height: 100% !important; }
-.qd-dinger-divider { height: 7px; flex: 0 0 7px; cursor: row-resize; touch-action: none; display: flex; align-items: center; justify-content: center; background: var(--border-color, #33333333); z-index: 3; }
-.qd-dinger-divider span { width: 36px; height: 2px; background: #808896; border-radius: 2px; }
-.qd-dinger-divider:hover, .qd-dinger-divider:focus-visible { background: var(--primary-color, #1890ff); outline-offset: -2px; }
+.qd-dinger-divider { height: 7px; flex: 0 0 7px; cursor: row-resize; touch-action: none; display: flex; align-items: center; justify-content: center; background: var(--border-color); z-index: 3; }
+.qd-dinger-divider span { width: 36px; height: 2px; background: var(--qd-text-muted); border-radius: var(--qd-radius-sm); }
+.qd-dinger-divider:hover, .qd-dinger-divider:focus-visible { background: var(--qd-accent-fill); outline-offset: -2px; }
 </style>

@@ -93,15 +93,15 @@ export default {
     height: 38px;
     margin: 0;
     padding: 0;
-    border-radius: 8px;
-    color: rgba(0, 0, 0, 0.65);
+    border-radius: var(--qd-radius-md);
+    color: var(--qd-text-secondary);
     transition: color 0.16s ease, background 0.16s ease;
     cursor: pointer;
     vertical-align: top;
 
     &:hover {
-      color: @primary-color;
-      background: rgba(15, 23, 42, 0.04);
+      color: var(--qd-text);
+      background: var(--qd-surface-hover);
     }
 
     &--icon-button {
@@ -122,50 +122,6 @@ export default {
     .ant-pro-drop-down,
     .ant-pro-account-avatar {
       padding: 0 8px;
-    }
-  }
-}
-
-body.dark,
-body.realdark,
-.ant-layout.dark,
-.ant-layout.realdark,
-.ant-pro-layout.dark,
-.ant-pro-layout.realdark {
-  .ant-pro-global-header-index-right {
-    color: rgba(255, 255, 255, 0.85) !important;
-
-    * {
-      color: rgba(255, 255, 255, 0.85) !important;
-    }
-
-    .ant-pro-global-header-index-action {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-      }
-    }
-
-    .ant-pro-account-avatar {
-      .antd-pro-global-header-index-avatar {
-        background: rgba(255, 255, 255, 0.25) !important;
-      }
-    }
-
-    .ant-pro-drop-down,
-    .ant-dropdown-trigger {
-      color: rgba(255, 255, 255, 0.85) !important;
-
-      &:hover {
-        color: var(--primary-color, #1890ff) !important;
-        background: rgba(255, 255, 255, 0.08) !important;
-      }
-
-      .anticon {
-        color: rgba(255, 255, 255, 0.85) !important;
-      }
     }
   }
 }

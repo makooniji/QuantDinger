@@ -4,6 +4,9 @@ import { TOGGLE_COLOR } from '@/store/mutation-types'
 
 export const THEME_COLOR_STORAGE_KEY = 'qd-ui-primary-color'
 
+// The previous default was saved for everyone on first load, so it is not a choice.
+const PREVIOUS_DEFAULT = '#2454D6'
+
 const isThemeColor = value => /^#[0-9a-f]{6}$/i.test(String(value || '').trim())
 
 export function normalizeThemeColor (value, fallback) {
@@ -14,10 +17,8 @@ export function normalizeThemeColor (value, fallback) {
 
 export function getStoredThemeColor (fallback) {
   const savedColor = storage.get(THEME_COLOR_STORAGE_KEY)
-  if (isThemeColor(savedColor)) return normalizeThemeColor(savedColor, fallback)
-
-  const legacyColor = storage.get(TOGGLE_COLOR)
-  return normalizeThemeColor(legacyColor, fallback)
+  const color = normalizeThemeColor(isThemeColor(savedColor) ? savedColor : storage.get(TOGGLE_COLOR), fallback)
+  return color === PREVIOUS_DEFAULT ? normalizeThemeColor(fallback) : color
 }
 
 export function persistThemeColor (color, fallback) {

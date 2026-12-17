@@ -7,6 +7,9 @@ import i18n from '@/locales'
 const getColorList = () => {
   return [
     {
+      key: i18n.t('app.setting.themecolor.blue'), color: '#0071E3'
+    },
+    {
       key: i18n.t('app.setting.themecolor.dust'), color: '#F5222D'
     },
     {

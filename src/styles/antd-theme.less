@@ -1,0 +1,74 @@
+/*
+ * Ant Design Vue 1.x ships compiled CSS (antd.css), so Less variables cannot
+ * re-theme it. These rules map its defaults to the tokens at antd's own
+ * specificity: antd's grouped variants and page styles still win.
+ */
+body {
+  font-family: var(--qd-font-sans);
+  color: var(--qd-text);
+}
+
+.ant-btn:where(:not(.ant-btn-circle, .ant-btn-round)),
+.ant-input,
+.ant-input-number,
+.ant-select-selection,
+.ant-calendar-picker-input,
+.ant-cascader-picker,
+.ant-alert,
+.ant-message-notice-content {
+  border-radius: var(--qd-radius-md);
+}
+
+.ant-btn-sm:where(:not(.ant-btn-circle, .ant-btn-round)),
+.ant-tag,
+.ant-tooltip-inner {
+  border-radius: var(--qd-radius-sm);
+}
+
+.ant-card,
+.ant-notification-notice {
+  border-radius: var(--qd-radius);
+}
+
+/* Primary buttons: a light top edge instead of a flat fill. */
+.ant-btn-primary:not([disabled]) {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.1), transparent);
+  box-shadow: var(--qd-shadow-primary);
+  text-shadow: none;
+}
+
+/* Segmented control: choices sit in a well and the selected one is raised.
+   The selected colours are set in SettingDrawer/themeColor.js. */
+.ant-radio-group:has(> .ant-radio-button-wrapper) {
+  padding: 2px;
+  border-radius: var(--qd-radius-md);
+  background: var(--qd-well);
+}
+
+.ant-radio-group > .ant-radio-button-wrapper {
+  border-color: transparent;
+  border-radius: calc(var(--qd-radius-md) - 2px);
+  color: var(--qd-text-secondary);
+  background: transparent;
+
+  &::before { display: none; }
+  &:not(.ant-radio-button-wrapper-disabled):hover { color: var(--qd-text); }
+}
+
+.ant-radio-group > .ant-radio-button-wrapper-disabled { color: var(--qd-text-muted); }
+
+body.light {
+  .ant-card,
+  .ant-card-head,
+  .ant-drawer-header {
+    border-color: var(--qd-border);
+  }
+}
+
+.ant-btn:focus-visible,
+.ant-switch:focus-visible,
+.ant-menu-item > a:focus-visible,
+.ant-pagination-item:focus-visible {
+  outline: 2px solid var(--qd-accent-text);
+  outline-offset: 2px;
+}

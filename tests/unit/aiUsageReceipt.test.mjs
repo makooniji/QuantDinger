@@ -19,10 +19,12 @@ test('receipt template compiles and exposes an accessible details control', () =
 })
 
 test('body-mounted usage popover styles cover dark text, borders and all arrow placements', () => {
-  assert.match(source, /overlay-class-name="ai-usage-popover"/)
+  assert.match(source, /overlay-class-name="qd-ui ai-usage-popover"/)
   const styles = source.split('<style lang="less">')[1]
-  assert.match(styles, /body\.dark \.ai-usage-popover/)
-  assert.match(styles, /body\.realdark \.ai-usage-popover/)
+  assert.match(styles, /--ai-usage-surface: var\(--qd-surface\)/)
+  assert.match(styles, /--ai-usage-text: var\(--qd-text\)/)
+  assert.match(styles, /--ai-usage-secondary: var\(--qd-text-secondary\)/)
+  assert.match(styles, /--ai-usage-border: var\(--qd-border\)/)
   assert.match(styles, /\.ant-popover-title\s*\{\s*color: var\(--ai-usage-text\)/)
   assert.match(styles, /\.ant-popover-inner-content\s*\{\s*color: var\(--ai-usage-secondary\)/)
   for (const placement of ['top', 'bottom', 'left', 'right']) assert.ok(styles.includes(`ant-popover-placement-${placement}`))

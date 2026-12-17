@@ -24,7 +24,7 @@
       <a-popconfirm
         v-else-if="!jobId || status === 'failed'"
         placement="topLeft"
-        :overlay-class-name="'experiment-confirm' + (isDark ? ' is-dark' : '')"
+        :overlay-class-name="'experiment-confirm qd-ui' + (isDark ? ' is-dark' : '')"
         :title="$t('backtestChat.experimentConfirm')"
         :ok-text="$t(status === 'failed' ? 'backtestChat.experimentRetry' : 'backtestChat.experimentStart')"
         :cancel-text="$t('backtestChat.experimentCancel')"
@@ -111,21 +111,20 @@ export default {
 </script>
 
 <style scoped>
-.backtest-experiment { margin: 12px 0; padding: 14px; border: 1px solid var(--ra-line); border-radius: 10px; color: var(--ra-text); font-size: 13px; overflow-wrap: anywhere; }
+.backtest-experiment { margin: 12px 0; padding: 14px; border: 1px solid var(--ra-line); border-radius: var(--qd-radius); color: var(--ra-text); font-size: 13px; overflow-wrap: anywhere; }
 .backtest-experiment h4 { margin: 0 0 10px; color: inherit; font-size: 14px; }
 .backtest-experiment p { margin: 10px 0; line-height: 1.65; }
 .experiment-change { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
-.experiment-change strong { color: #ad4e00; font-variant-numeric: tabular-nums; }
-.backtest-experiment.is-dark .experiment-change strong { color: #ffc069; }
+.experiment-change strong { color: var(--qd-warning); font-variant-numeric: tabular-nums; }
 .backtest-experiment summary { color: var(--ra-muted); cursor: pointer; }
 .experiment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
-.experiment-actions button { border: 1px solid var(--ra-line); border-radius: 6px; padding: 5px 10px; background: var(--ra-subtle); color: var(--ra-text); cursor: pointer; }
-.experiment-actions button:hover, .experiment-actions a { color: var(--primary-color); }
+.experiment-actions button { border: 1px solid var(--ra-line); border-radius: var(--qd-radius-md); padding: 5px 10px; background: var(--ra-subtle); color: var(--ra-text); cursor: pointer; }
+.experiment-actions button:hover, .experiment-actions a { color: var(--qd-accent); }
 .experiment-actions button:disabled { opacity: .5; cursor: not-allowed; }
-.experiment-actions button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.experiment-actions button:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 2px; }
 .experiment-result { border-top: 1px solid var(--ra-line); padding-top: 10px; margin-top: 12px; }
 .experiment-scope { color: var(--ra-muted); font-size: 12px; }
-.experiment-error { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--ra-subtle); color: var(--ra-text); font-size: 13px; }
+.experiment-error { margin-top: 12px; padding: 12px; border-radius: var(--qd-radius-md); background: var(--ra-subtle); color: var(--ra-text); font-size: 13px; }
 .experiment-error p { margin: 0; }
 .experiment-error .experiment-error-reason { margin-top: 8px; }
 .experiment-error .anticon { margin-right: 4px; }
@@ -134,7 +133,7 @@ export default {
 <style>
 .experiment-confirm { padding-left: 12px; padding-right: 12px; max-width: 100vw; box-sizing: border-box; }
 .experiment-confirm .ant-popover-inner { max-width: min(320px, calc(100vw - 32px)); }
-.experiment-confirm.is-dark .ant-popover-inner, .experiment-confirm.is-dark .ant-popover-arrow { background: #242424; border-color: #333; }
-.experiment-confirm.is-dark .ant-popover-message { color: #e3e5e8; }
-.experiment-confirm.is-dark .ant-btn:not(.ant-btn-primary) { background: #191919; border-color: #444; color: #e3e5e8; }
+.experiment-confirm.is-dark .ant-popover-inner, .experiment-confirm.is-dark .ant-popover-arrow { background: var(--qd-surface-hover); border-color: var(--qd-border); }
+.experiment-confirm.is-dark .ant-popover-message { color: var(--qd-text); }
+.experiment-confirm.is-dark .ant-btn:not(.ant-btn-primary) { background: var(--qd-surface-subtle); border-color: var(--qd-border-strong); color: var(--qd-text); }
 </style>

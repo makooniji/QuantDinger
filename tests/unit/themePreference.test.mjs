@@ -19,7 +19,7 @@ const indexSource = fs.readFileSync(indexPath, 'utf8')
 
 test('the initial loading screen and workspace share the dark blue defaults', () => {
   assert.equal(defaultSettings.navTheme, 'realdark')
-  assert.equal(defaultSettings.primaryColor, '#1890FF')
+  assert.equal(defaultSettings.primaryColor, '#0071E3')
   assert.ok(indexSource.includes(`var theme = '${defaultSettings.navTheme}'`))
   assert.ok(indexSource.includes(`var accent = '${defaultSettings.primaryColor}'`))
   assert.match(preferenceSource, /return DEFAULT_PRIMARY_COLOR/)
@@ -46,4 +46,18 @@ test('saved theme color is applied once by the layout in production and during l
   assert.doesNotMatch(drawerSource, /updateTheme\(this\.currentPrimaryColor, true\)/)
   assert.doesNotMatch(drawerSource, /updateTheme\(color\)/)
   assert.match(indexSource, /getItem\('qd-ui-primary-color'\) \|\| window\.localStorage\.getItem\('color'\)/)
+})
+
+test('the previous default accent moves to the new one while real choices are kept', () => {
+  const saved = {}
+  const body = preferenceSource.replace(/^import .*$/gm, '').replace(/export /g, '')
+  const getStoredThemeColor = new Function('storage', 'TOGGLE_COLOR', `${body}; return getStoredThemeColor`)({ get: key => saved[key] }, 'color')
+  const read = (...values) => {
+    [saved['qd-ui-primary-color'], saved.color] = values
+    return getStoredThemeColor('#0071E3')
+  }
+  assert.equal(read(), '#0071E3')
+  assert.equal(read('#2454d6', '#2454D6'), '#0071E3')
+  assert.equal(read(undefined, '#2454D6'), '#0071E3')
+  assert.equal(read('#722ED1', '#2454D6'), '#722ED1')
 })

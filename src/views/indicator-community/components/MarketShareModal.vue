@@ -154,6 +154,7 @@
 
 <script>
 import { mapState } from 'vuex'
+import { chartNeutrals, designToken } from '@/utils/designTokens'
 import request, { AI_GENERATE_TIMEOUT } from '@/utils/request'
 import {
   buildListingShareUrl,
@@ -217,14 +218,14 @@ export default {
   },
   computed: {
     ...mapState({
-      primaryColor: state => state.app.color || '#52C41A'
+      primaryColor: state => state.app.color || '#0071E3'
     }),
     shareStyleVars () {
       return { '--share-accent': this.shareAccentColor }
     },
     shareAccentColor () {
       const color = String(this.primaryColor || '').trim()
-      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#52C41A'
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#0071E3'
     },
     isRtlLocale () {
       return String(this.$i18n.locale || '').toLowerCase().startsWith('ar')
@@ -346,7 +347,7 @@ export default {
       return typeof navigator !== 'undefined' && typeof navigator.share === 'function'
     },
     wrapClassName () {
-      return this.isDarkTheme ? 'qd-market-share-modal qd-market-share-modal--dark' : 'qd-market-share-modal'
+      return this.isDarkTheme ? 'qd-market-share-modal qd-ui qd-market-share-modal--dark' : 'qd-market-share-modal qd-ui'
     }
   },
   watch: {
@@ -748,9 +749,18 @@ export default {
       const canvas = this.$refs.shareCanvas
       if (!canvas || !this.detail) return
       const ctx = canvas.getContext('2d')
-      const palette = this.isDarkTheme
-        ? { background: '#111111', panel: '#1d1d1d', text: '#f5f5f5', muted: '#a6a6a6', border: '#333333', accent: this.shareAccentColor, gain: '#4ade80', loss: '#fb7185' }
-        : { background: '#f6f8fb', panel: '#ffffff', text: '#172033', muted: '#697386', border: '#e4e9f0', accent: this.shareAccentColor, gain: '#16a34a', loss: '#dc2626' }
+      const dark = this.isDarkTheme
+      const neutrals = chartNeutrals(dark)
+      const palette = {
+        background: designToken('canvas', dark ? '#0c0c0e' : '#f0f0f3'),
+        panel: neutrals.surface,
+        text: neutrals.strongText,
+        muted: neutrals.text,
+        border: neutrals.grid,
+        accent: this.shareAccentColor,
+        gain: designToken('gain', dark ? '#3fc48f' : '#0b7f56'),
+        loss: designToken('loss', dark ? '#f47a80' : '#c5303b')
+      }
       const image = this.isStrategy ? null : await this.loadPreviewImage()
       ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT)
       ctx.fillStyle = palette.background
@@ -817,27 +827,19 @@ export default {
 
 <style lang="less">
 .qd-market-share-modal {
-  --share-accent: var(--primary-color, #52c41a);
-  --share-text: #262626;
-  --share-muted: #737373;
-  --share-border: #e8e8e8;
-  --share-surface: #fff;
-  --share-surface-soft: #f7f7f7;
-
-  &--dark {
-    --share-text: #e6e6e6;
-    --share-muted: #a3a3a3;
-    --share-border: #303030;
-    --share-surface: #141414;
-    --share-surface-soft: #1c1c1c;
-  }
+  --share-accent: var(--qd-accent);
+  --share-text: var(--qd-text);
+  --share-muted: var(--qd-text-secondary);
+  --share-border: var(--qd-border);
+  --share-surface: var(--qd-surface);
+  --share-surface-soft: var(--qd-surface-subtle);
 
   .ant-modal {
     top: 32px;
     max-width: calc(100vw - 32px);
     padding-bottom: 32px;
   }
-  .ant-modal-content { overflow: hidden; border-radius: 8px; }
+  .ant-modal-content { overflow: hidden; border-radius: var(--qd-radius-md); }
   .ant-modal-content,
   .ant-modal-header,
   .ant-modal-body { background: var(--share-surface) !important; }
@@ -866,7 +868,7 @@ export default {
     &__canvas-shell {
       overflow: hidden;
       border: 1px solid var(--share-border);
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       background: var(--share-surface);
       canvas { display: block; width: 100%; height: auto; }
     }
@@ -907,8 +909,8 @@ export default {
         line-height: 20px;
         white-space: normal;
         &::before { display: none; }
-        &-checked { color: var(--share-accent) !important; border-bottom-color: var(--share-accent) !important; }
-        &:hover { color: var(--share-accent) !important; }
+        &-checked { color: var(--qd-accent-text) !important; border-bottom-color: var(--share-accent) !important; }
+        &:hover { color: var(--qd-accent-text) !important; }
       }
     }
 
@@ -918,7 +920,7 @@ export default {
       gap: 4px;
       padding: 4px;
       background: var(--share-surface-soft);
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       .ant-radio-button-wrapper {
         display: flex;
         flex: 1;
@@ -930,7 +932,7 @@ export default {
         color: var(--share-muted) !important;
         background: transparent !important;
         border: 1px solid transparent !important;
-        border-radius: 4px;
+        border-radius: var(--qd-radius-sm);
         box-shadow: none !important;
         font-size: 13px;
         line-height: 20px;
@@ -960,7 +962,7 @@ export default {
       color: var(--share-muted);
       background: transparent;
       border: 0;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       cursor: help;
     }
     &__textarea.ant-input {
@@ -970,7 +972,7 @@ export default {
       color: var(--share-text) !important;
       background: var(--share-surface) !important;
       border: 1px solid var(--share-border) !important;
-      border-radius: 6px;
+      border-radius: var(--qd-radius-md);
       font-family: inherit;
       font-size: 14px;
       line-height: 1.65;
@@ -1009,7 +1011,7 @@ export default {
       min-height: 32px;
       height: auto;
       padding: 4px 12px;
-      border-radius: 4px;
+      border-radius: var(--qd-radius-sm);
       box-shadow: none;
       font-size: 13px;
       line-height: 22px;
@@ -1019,11 +1021,11 @@ export default {
       color: var(--share-text) !important;
       background: var(--share-surface) !important;
       border-color: var(--share-border) !important;
-      &:hover:not(:disabled) { color: var(--share-accent) !important; border-color: var(--share-accent) !important; }
+      &:hover:not(:disabled) { color: var(--qd-accent-text) !important; border-color: var(--share-accent) !important; }
       &:disabled { color: var(--share-muted) !important; opacity: 0.5; }
     }
     .ant-btn-link { color: var(--share-muted) !important; background: transparent !important; border: 0 !important; }
-    .ant-btn-link:hover { color: var(--share-accent) !important; }
+    .ant-btn-link:hover { color: var(--qd-accent-text) !important; }
     .ant-radio-button-wrapper:focus-within { box-shadow: none !important; }
     button:focus-visible,
     .ant-radio-button-wrapper:has(input:focus-visible) { outline: 2px solid var(--share-accent); outline-offset: 3px; }

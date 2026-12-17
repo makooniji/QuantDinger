@@ -1,5 +1,5 @@
 <template>
-  <div class="agent-tokens-page qd-workspace-page qd-page-frame" :class="{ 'theme-dark': isDarkTheme }">
+  <div class="agent-tokens-page qd-workspace-page qd-page-frame qd-ui" :class="{ 'theme-dark': isDarkTheme }">
     <div class="admin-filters">
       <a-input-search
         v-model="search"
@@ -112,11 +112,12 @@
 
             <template slot="actions" slot-scope="text, record">
               <a-popconfirm
+                overlay-class-name="qd-ui"
                 v-if="record.status === 'active'"
                 :title="$t('agentTokens.revokeConfirm') || 'Revoke this token? Agents using it will immediately fail with 401.'"
                 @confirm="confirmRevoke(record.id)"
               >
-                <a-button type="link" size="small" style="color: #ff4d4f">
+                <a-button type="link" size="small" style="color: var(--qd-loss)">
                   <a-icon type="stop" />
                   {{ $t('agentTokens.revoke') || 'Revoke' }}
                 </a-button>
@@ -434,12 +435,12 @@ export default {
 
   .manage-tabs {
     ::v-deep .ant-tabs-ink-bar {
-      background-color: var(--primary-color, #1890ff);
+      background-color: var(--qd-accent);
     }
 
     ::v-deep .ant-tabs-tab-active,
     ::v-deep .ant-tabs-tab:hover {
-      color: var(--primary-color, #1890ff);
+      color: var(--qd-accent);
     }
   }
 
@@ -449,144 +450,23 @@ export default {
 
   /* Revoked / expired rows — readable on light theme */
   ::v-deep .ant-table-tbody > tr.token-row-revoked > td {
-    background: #fff2f0 !important;
+    background: var(--qd-surface-subtle) !important;
   }
   ::v-deep .ant-table-tbody > tr.token-row-revoked:hover:not(.ant-table-expanded-row) > td {
-    background: #ffe3e0 !important;
+    background: var(--qd-loss-soft) !important;
   }
   ::v-deep .ant-table-tbody > tr.token-row-expired > td {
-    background: #fafafa !important;
+    background: var(--qd-surface-subtle) !important;
   }
   ::v-deep .ant-table-tbody > tr.token-row-expired:hover:not(.ant-table-expanded-row) > td {
-    background: #f0f0f0 !important;
+    background: var(--qd-surface-hover) !important;
   }
 
   .text-muted {
-    color: rgba(0, 0, 0, 0.45);
+    font-size: 12px;
+    color: var(--qd-text-muted);
   }
 
   /* ===== Dark theme ===== */
-  &.theme-dark {
-    .admin-refresh {
-      color: rgba(255, 255, 255, 0.85);
-      background: #1c1c1c;
-      border-color: #434343;
-
-      &:focus,
-      &:hover { border-color: var(--primary-color, #1890ff); }
-    }
-
-    .admin-filters {
-      color: rgba(255, 255, 255, 0.85);
-
-      ::v-deep .ant-select-selection,
-      .ant-btn {
-        color: rgba(255, 255, 255, 0.85);
-        background: #1c1c1c;
-        border-color: #434343;
-      }
-
-      ::v-deep .ant-select-arrow { color: rgba(255, 255, 255, 0.65); }
-
-      ::v-deep .ant-select-focused .ant-select-selection,
-      ::v-deep .ant-select-selection:hover,
-      .ant-btn:focus,
-      .ant-btn:hover { border-color: var(--primary-color, #1890ff); }
-    }
-
-    .admin-search {
-      ::v-deep .ant-input {
-        color: rgba(255, 255, 255, 0.85);
-        background: #1c1c1c;
-        border-color: #434343;
-      }
-
-      ::v-deep .ant-input-suffix,
-      ::v-deep .ant-input-search-icon {
-        color: rgba(255, 255, 255, 0.65);
-      }
-    }
-
-    .text-muted { color: rgba(255, 255, 255, 0.45); }
-
-    ::v-deep .agent-table-card,
-    ::v-deep .ant-card {
-      background: #1c1c1c;
-      border-color: #303030;
-
-      .ant-card-body { background: #1c1c1c; }
-    }
-
-    ::v-deep .ant-tabs-bar { border-bottom-color: #303030; }
-    ::v-deep .ant-tabs-tab { color: rgba(255, 255, 255, 0.65); }
-    ::v-deep .ant-tabs-tab-active { color: var(--primary-color, #1890ff); }
-    ::v-deep .ant-tabs-ink-bar { background-color: var(--primary-color, #1890ff); }
-
-    ::v-deep .ant-table {
-      color: rgba(255, 255, 255, 0.85);
-      background: transparent;
-
-      .ant-table-fixed {
-        background: #1c1c1c;
-      }
-
-      .ant-table-thead > tr > th {
-        background: #262626;
-        color: rgba(255, 255, 255, 0.85);
-        border-bottom-color: #303030;
-      }
-      .ant-table-tbody > tr > td {
-        border-bottom-color: #303030;
-      }
-      .ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td {
-        background: #262626;
-      }
-      /* Revoked: keep a visible tint; do not inherit the same gray as active rows */
-      .ant-table-tbody > tr.token-row-revoked > td {
-        background: rgba(255, 77, 79, 0.12) !important;
-      }
-      .ant-table-tbody > tr.token-row-revoked:hover:not(.ant-table-expanded-row) > td {
-        background: rgba(255, 77, 79, 0.2) !important;
-      }
-      .ant-table-tbody > tr.token-row-expired > td {
-        background: rgba(255, 255, 255, 0.04) !important;
-      }
-      .ant-table-tbody > tr.token-row-expired:hover:not(.ant-table-expanded-row) > td {
-        background: rgba(255, 255, 255, 0.08) !important;
-      }
-      .ant-table-placeholder {
-        background: #1c1c1c;
-        border-color: #303030;
-        color: rgba(255, 255, 255, 0.45);
-      }
-    }
-
-    ::v-deep .ant-pagination-item,
-    ::v-deep .ant-pagination-prev .ant-pagination-item-link,
-    ::v-deep .ant-pagination-next .ant-pagination-item-link {
-      background: #1c1c1c;
-      border-color: #303030;
-      a, .anticon { color: rgba(255, 255, 255, 0.65); }
-    }
-    ::v-deep .ant-pagination-item-active {
-      border-color: var(--primary-color, #1890ff);
-      a { color: var(--primary-color, #1890ff); }
-    }
-    ::v-deep .ant-pagination-disabled .ant-pagination-item-link {
-      color: rgba(255, 255, 255, 0.25);
-    }
-
-  }
-}
-</style>
-
-<style lang="less">
-.agent-admin-filter-dropdown-dark.ant-select-dropdown {
-  background: #1c1c1c;
-
-  .ant-select-dropdown-menu-item { color: rgba(255, 255, 255, 0.85); }
-  .ant-select-dropdown-menu-item-active,
-  .ant-select-dropdown-menu-item:hover { background: #262626; }
-  .ant-select-dropdown-menu-item-selected { background: rgba(24, 144, 255, 0.15); }
 }
 </style>

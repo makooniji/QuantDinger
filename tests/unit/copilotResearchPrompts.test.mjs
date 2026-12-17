@@ -145,7 +145,7 @@ test('phase two connects saved prompts, event ranking, and response contracts', 
   assert.match(report, /button\.research-prompt-pill/)
   assert.match(report, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/)
   assert.match(report, /height: 64px !important/)
-  assert.match(report, /border-radius: 8px !important/)
+  assert.match(report, /border-radius: var\(--qd-radius-md\) !important/)
   assert.match(report, /if \(!Number\.isFinite\(currentPrice\) \|\| currentPrice <= 0\) return '--'/)
   assert.match(report, /@import "\.\/copilot-workbench-layout.less"/)
   assert.match(layout, /grid-template-columns: var\(--research-tools-width\) minmax\(0, 1fr\) !important/)

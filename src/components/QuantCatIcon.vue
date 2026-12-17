@@ -50,8 +50,6 @@ export default { name: 'QuantCatIcon' }
 }
 .quant-cat-icon__eye-left { clip-path: inset(57% 55% 25% 26%); }
 .quant-cat-icon__eye-right { clip-path: inset(57% 26.8% 25% 54%); }
-button:hover .quant-cat-icon__face,
-button:focus-visible .quant-cat-icon__face { transform: translateY(-1px) rotate(-7deg); }
 @keyframes launcher-cat-blink {
   0%, 43%, 47%, 100% { transform: scaleY(1); }
   45% { transform: scaleY(.08); }

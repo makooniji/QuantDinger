@@ -12,6 +12,7 @@ const overlays = new Map()
 const drawn = []
 const context = vm.createContext({
   chartTheme: { value: 'dark' },
+  chartTokens: { value: { accent: '#85a6ff', gain: '#3fc48f', loss: '#f47a80', warning: '#e5ad4f', tooltip: '#1b2028', surface: '#161a21' } },
   normalizeIndicatorLabelFontSize: value => Number(value) || 11,
   resolveIndicatorLabelTextColor: value => value || '#ffffff',
   registerOverlay: overlay => overlays.set(overlay.name, overlay),

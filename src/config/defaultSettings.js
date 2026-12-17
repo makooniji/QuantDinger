@@ -1,6 +1,6 @@
 
 const BUILD_APP_VERSION = typeof APP_VERSION !== 'undefined' ? APP_VERSION : '0.0.0-dev'
-export const DEFAULT_PRIMARY_COLOR = '#1890FF'
+export const DEFAULT_PRIMARY_COLOR = '#0071E3'
 
 export default {
   /** Web UI release label (footer, docs cross-reference). */

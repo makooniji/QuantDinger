@@ -93,6 +93,7 @@ import EvolutionInfo from './EvolutionInfo.vue'
 import { getStrategyFactorResearchRun } from '@/api/strategy'
 import { factorPortfolio, factorResultRows, researchSpecifications, sortedFactorRows } from '@/utils/factorResearchPresentation'
 import { translateStrategyRuntimeError } from '@/utils/strategyRuntimeError'
+import { chartNeutrals, designToken } from '@/utils/designTokens'
 export default {
   name: 'FactorResearchWorkspace',
   components: { FactorResearchResult, EvolutionInfo },
@@ -188,16 +189,16 @@ export default {
       if (!this.$refs.comparison.clientWidth || !this.$refs.comparison.clientHeight) return
       if (this.chart && this.chart.getDom() !== this.$refs.comparison) { this.chart.dispose(); this.chart = null; if (this.observer) this.observer.disconnect() }
       if (!this.chart) { this.chart = echarts.init(this.$refs.comparison); this.observer = new ResizeObserver(() => this.chart && this.chart.resize()); this.observer.observe(this.$refs.comparison) }
-      const muted = this.isDark ? '#a3abb6' : '#677489'
+      const { text: muted, strongText, grid, tooltip: tooltipSurface } = chartNeutrals(this.isDark)
       const selected = ((this.chart.getOption() || {}).legend || [])[0]?.selected || {}
       this.chart.setOption({
-        color: [this.accent, '#2d9a7b', '#bc62bf', '#d99930', '#528acb', '#c85872', '#7a86bd', '#6aa247'],
+        color: [designToken('accent', this.accent), '#2d9a7b', '#bc62bf', '#d99930', '#c85872', '#3f9fb0', '#7a86bd', '#6aa247'],
         animation: false,
-        tooltip: { trigger: 'axis', confine: true, appendToBody: false, backgroundColor: this.isDark ? '#24282d' : '#fff', textStyle: { color: this.isDark ? '#e6ebf0' : '#273444' }, formatter: this.chartTooltip },
+        tooltip: { trigger: 'axis', confine: true, appendToBody: false, backgroundColor: tooltipSurface, borderColor: grid, textStyle: { color: strongText }, formatter: this.chartTooltip },
         legend: { type: 'scroll', top: 0, textStyle: { color: muted }, inactiveColor: this.isDark ? '#484b50' : '#c6cbd3', selected, formatter: id => this.name(id), pageTextStyle: { color: muted } },
         grid: { left: 55, right: 20, top: 54, bottom: 65 },
         xAxis: { type: 'time', axisLabel: { color: muted, formatter: value => moment(value).format('YY/MM/DD') } },
-        yAxis: { type: 'value', axisLabel: { color: muted, formatter: '{value}%' }, splitLine: { lineStyle: { color: this.isDark ? '#30343b' : '#e7ebf1' } } },
+        yAxis: { type: 'value', axisLabel: { color: muted, formatter: '{value}%' }, splitLine: { lineStyle: { color: grid } } },
         dataZoom: [{ type: 'inside' }, { type: 'slider', height: 18, bottom: 8, borderColor: 'transparent', textStyle: { color: muted } }],
         series: this.chartRows.map(row => ({ id: row.id, name: row.id, type: 'line', showSymbol: false, connectNulls: false, lineStyle: { width: row.id === this.selectedId ? 3 : 1.5, type: row.id === 'baseline' ? 'dashed' : 'solid' }, ...(row.id === 'baseline' ? { itemStyle: { color: muted } } : {}), data: row.points.map(point => [moment.utc(point.time).valueOf(), (Number(point.net) - 1) * 100]) }))
       }, true)
@@ -209,23 +210,22 @@ export default {
 
 <style lang="less" scoped>
 .factor-lab {
-  --lab-surface: #f7f8fb; --lab-border: #e7ebf1; --lab-muted: #6c7890; --lab-text: #273444; --lab-positive: #168466; --lab-negative: #dc354c;
+  --lab-surface: var(--qd-surface-subtle); --lab-border: var(--qd-border); --lab-muted: var(--qd-text-secondary); --lab-text: var(--qd-text); --lab-positive: var(--qd-gain); --lab-negative: var(--qd-loss);
   --evo-muted: var(--lab-muted); --evo-accent: var(--primary-color); --evo-surface: var(--lab-surface);
   color: var(--lab-text); min-width: 0;
-  &--dark { --lab-surface: #1b1e22; --lab-border: #30343b; --lab-muted: #9aa4b2; --lab-text: #e1e7ef; --lab-positive: #51c99b; --lab-negative: #ff6674; }
   &__context { display: flex; gap: 12px; flex-wrap: wrap; color: var(--lab-muted); font-size: 12px; margin-bottom: 12px; }
-  &__selection { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; background: var(--backtest-surface, #fff); label { flex: none; margin: 0; font-size: 12px; color: var(--lab-muted); } .ant-select { min-width: 0; flex: 1; max-width: 480px; } }
+  &__selection { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; background: var(--backtest-surface); label { flex: none; margin: 0; font-size: 12px; color: var(--lab-muted); } .ant-select { min-width: 0; flex: 1; max-width: 480px; } }
   &__tabs { overflow: visible; }
-  &__tabs /deep/ .ant-tabs-bar { position: sticky; top: 48px; z-index: 5; background: var(--backtest-surface, #fff); }
+  &__tabs /deep/ .ant-tabs-bar { position: sticky; top: 48px; z-index: 5; background: var(--backtest-surface); }
   &__tabs /deep/ .factor-detail-tabs .ant-tabs-bar { position: static; }
-  &__specification { padding: 14px; border: 1px solid var(--lab-border); border-radius: 8px; margin-bottom: 10px; > strong { display: block; font-size: 13px; } > span { color: var(--lab-muted); font-size: 12px; } dl { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 20px; div { padding: 8px 0; } } }
-  &__metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 16px 0 24px; article { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--lab-border); border-radius: 10px; padding: 18px; background: var(--lab-surface); } span { color: var(--lab-muted); font-size: 12px; } strong { font-size: 24px; font-variant-numeric: tabular-nums; } }
+  &__specification { padding: 14px; border: 1px solid var(--lab-border); border-radius: var(--qd-radius-md); margin-bottom: 10px; > strong { display: block; font-size: 13px; } > span { color: var(--lab-muted); font-size: 12px; } dl { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 20px; div { padding: 8px 0; } } }
+  &__metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 16px 0 24px; article { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--lab-border); border-radius: var(--qd-radius); padding: 18px; background: var(--lab-surface); } span { color: var(--lab-muted); font-size: 12px; } strong { font-size: 24px; font-variant-numeric: tabular-nums; } }
   &__section { margin: 20px 0; min-width: 0; }
   &__heading { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; h3 { margin: 0; color: var(--lab-text); font-size: 16px; } > span { margin-left: auto; color: var(--lab-muted); font-size: 12px; } }
   &__chart { height: 360px; width: 100%; }
-  &__link { border: 0; background: none; color: var(--primary-color); cursor: pointer; padding: 0; font-weight: 600; text-align: start; }
+  &__link { border: 0; background: none; color: var(--qd-accent); cursor: pointer; padding: 0; font-weight: 600; text-align: start; }
   code { display: block; color: var(--lab-muted); font-size: 11px; overflow-wrap: anywhere; }
-  &__details { border: 1px solid var(--lab-border); border-radius: 8px; margin: 16px 0; padding: 14px; summary { cursor: pointer; font-weight: 600; } pre { white-space: pre-wrap; margin: 12px 0 0; } }
+  &__details { border: 1px solid var(--lab-border); border-radius: var(--qd-radius-md); margin: 16px 0; padding: 14px; summary { cursor: pointer; font-weight: 600; } pre { white-space: pre-wrap; margin: 12px 0 0; } }
   &__matrix { overflow: auto; margin-top: 16px; max-height: 420px; td, th { min-width: 100px; text-align: center; border: 2px solid var(--lab-surface); padding: 10px; font-size: 11px; } }
   dl { margin: 0; div { display: flex; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--lab-border); padding: 12px 0; } dt { color: var(--lab-muted); } dd { margin: 0; text-align: end; } }
   .positive { color: var(--lab-positive); } .negative { color: var(--lab-negative); }
@@ -236,7 +236,7 @@ export default {
   /deep/ .ant-table-tbody > tr > td { border-color: var(--lab-border); }
   /deep/ .ant-table-tbody > tr:hover > td { background: var(--lab-surface); }
   /deep/ .ant-alert { margin-bottom: 12px; }
-  button:focus-visible, summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--qd-accent); outline-offset: 3px; }
 }
 @media (max-width: 760px) { .factor-lab { &__metrics { grid-template-columns: repeat(2,minmax(0,1fr)); article { padding: 12px; } strong { font-size: 21px; } } &__selection { flex-wrap: wrap; .ant-select { width: 100%; } } } }
 </style>

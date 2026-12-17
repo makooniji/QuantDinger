@@ -17,8 +17,5 @@ test('setting drawer support content has stable groups for narrow layouts', () =
 })
 
 test('sidebar uses the full viewport when the custom footer is disabled', () => {
-  assert.match(source, /var\(--menu-footer-height, 0px\)/)
-  assert.match(source, /var\(--footer-height, 0px\)/)
-  assert.doesNotMatch(source, /var\(--menu-footer-height, 220px\)/)
-  assert.doesNotMatch(source, /var\(--footer-height, 280px\)/)
+  assert.doesNotMatch(source, /footer-height/)
 })

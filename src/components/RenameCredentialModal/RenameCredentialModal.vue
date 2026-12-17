@@ -7,6 +7,7 @@
     :cancel-text="$t('common.cancel')"
     :mask-closable="false"
     width="440px"
+    wrap-class-name="qd-ui"
     @ok="handleSave"
     @cancel="handleCancel"
   >
@@ -108,17 +109,17 @@ export default {
 }
 .rename-cred-exchange {
   font-weight: 600;
-  color: #1f1f1f;
+  color: var(--qd-text);
 }
 .rename-cred-hint {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
 }
 .rename-cred-hint-text {
   margin: 0 0 12px;
   font-size: 12px;
-  color: #8c8c8c;
+  color: var(--qd-text-muted);
   line-height: 1.5;
 }
 </style>

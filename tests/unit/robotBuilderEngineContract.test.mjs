@@ -55,14 +55,13 @@ test('embedded robot types reset to the top with advanced settings closed', () =
 })
 
 test('embedded advanced settings render as one bordered disclosure surface', () => {
-  assert.match(builderSource, /\.is-embedded \.advanced-collapse\s*\{[^}]*border:\s*1px solid #e5e7eb;[^}]*border-radius:\s*8px;[^}]*overflow:\s*hidden;/s)
-  assert.match(builderSource, /\.is-embedded \.advanced-collapse \/deep\/ \.ant-collapse-content\s*\{[^}]*border-top:\s*1px solid #e5e7eb;/s)
-  assert.match(builderSource, /\.theme-dark\.is-embedded \.advanced-collapse \/deep\/ \.ant-collapse-content\s*\{[^}]*border-color:\s*#2a2a2a;/s)
+  assert.match(builderSource, /\.is-embedded \.advanced-collapse\s*\{[^}]*border:\s*1px solid var\(--qd-border\);[^}]*border-radius:\s*var\(--qd-radius-md\);[^}]*overflow:\s*hidden;/s)
+  assert.match(builderSource, /\.is-embedded \.advanced-collapse \/deep\/ \.ant-collapse-content\s*\{[^}]*border-top:\s*1px solid var\(--qd-border\);/s)
 })
 
 test('embedded robot catalog uses compact theme-aware icons', () => {
   assert.match(builderSource, /<span class="catalog-icon"><a-icon :type="item\.icon" \/><\/span>/)
-  assert.match(builderSource, /\.is-embedded \.catalog-icon \{[\s\S]*?color: var\(--primary-color[\s\S]*?background: color-mix/)
+  assert.match(builderSource, /\.is-embedded \.catalog-icon \{[\s\S]*?color: var\(--qd-accent\)[\s\S]*?background: color-mix/)
   assert.doesNotMatch(builderSource, /v-if="!embedded" class="catalog-icon"/)
 })
 
@@ -75,14 +74,14 @@ test('embedded preview table only scrolls vertically when rows exceed the compac
 })
 
 test('robot risk surfaces use a neutral visual treatment', () => {
-  assert.match(builderSource, /\.theme-dark \.equity-risk-card \{[\s\S]*?background: #171717/)
-  assert.match(builderSource, /\.theme-dark \.trigger-contract-card \{[\s\S]*?background: #171717/)
-  assert.doesNotMatch(builderSource, /\.theme-dark \.equity-risk-card \{[\s\S]*?background: #102a43/)
+  assert.match(builderSource, /\.equity-risk-card \{[^}]*background: var\(--qd-surface-subtle\)/)
+  assert.match(builderSource, /\.trigger-contract-card \{[^}]*background: var\(--qd-surface-subtle\)/)
+  assert.doesNotMatch(builderSource, /#102a43/)
 })
 
 test('robot builder accents follow the active system theme', () => {
-  assert.match(builderSource, /\.panel-step \{[\s\S]*?background: var\(--primary-color/)
-  assert.match(builderSource, /\.catalog-item\.active \{[\s\S]*?border-color: var\(--primary-color/)
+  assert.match(builderSource, /\.panel-step \{[\s\S]*?background: var\(--qd-accent-fill/)
+  assert.match(builderSource, /\.catalog-item\.active \{[\s\S]*?border-color: var\(--qd-accent/)
   assert.match(builderSource, /class="theme-accent-tag"/)
   assert.doesNotMatch(builderSource, /#52c41a|#389e0d|#73d13d|#b7eb8f|#f6ffed/)
 })

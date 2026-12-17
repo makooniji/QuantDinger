@@ -150,11 +150,11 @@ test('coverage states distinguish no data, partial data, and stale reports', () 
   assert.equal(state.rowState({ ready: false, stale: true, period_end: '2026-01-01' }), 'stale')
 })
 
-test('coverage status and field tags define readable dark-theme colors', () => {
+test('coverage status and field tags define theme-aware colors', () => {
   const source = fs.readFileSync(new URL('../../src/views/settings/FundamentalSyncPanel.vue', import.meta.url), 'utf8')
   assert.match(source, /state-tag-' \+ rowState\(row\)/)
   assert.match(source, /class="fundamental-field-tag"/)
-  assert.match(source, /\.fundamental-dark[\s\S]*\.fundamental-state-tag, \.fundamental-field-tag \{ background: #25292d; border-color: #46505b; color: #d2d9e2; \}/)
+  assert.match(source, /\.fundamental-state-tag[\s\S]*?color: var\(--qd-[a-z-]+\)/)
 })
 
 test('new schedules include new members while legacy schedules preserve their scope', () => {
