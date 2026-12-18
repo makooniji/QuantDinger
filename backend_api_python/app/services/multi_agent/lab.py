@@ -341,10 +341,12 @@ def tick(uid):
 # --- decisions ---------------------------------------------------------------------------------------
 
 def launch(uid, name, code):
-    """Start a simulated deployment. Idempotent by name, so a repeated approval never creates a second one."""
-    from app import get_trading_executor
+    """Start a simulated deployment. Idempotent by name, so a repeated approval never creates a second one.
+
+    The start is a durable command for the trading workers, as from the API, so no process here runs a strategy itself."""
     from app.services.script_source import get_script_source_service
     from app.services.strategy import get_strategy_service
+    from app.services.strategy_command_client import StrategyCommandClient
     from app.services.strategy_start import dispatch_strategy_start
     from app.services.strategy_v2 import canonical_source_metadata
 
@@ -362,7 +364,7 @@ def launch(uid, name, code):
     if deployment["execution_mode"] != "signal":
         raise RuntimeError("only simulated deployments may be started here")
     if deployment["status"] == "stopped":
-        result = dispatch_strategy_start(strategy_id, uid, service=service, executor_factory=get_trading_executor, expected_deployment=deployment)
+        result = dispatch_strategy_start(strategy_id, uid, service=service, executor_factory=StrategyCommandClient, expected_deployment=deployment)
         if result.status_code >= 400:
             raise RuntimeError(f"{result.message} {result.details or ''}")
     return strategy_id

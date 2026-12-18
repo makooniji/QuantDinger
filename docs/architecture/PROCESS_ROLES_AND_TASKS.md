@@ -14,7 +14,7 @@ The production deployment uses one backend image with independent process roles.
 | Scheduler | `python -m app.commands.scheduler` | Portfolio monitoring, deployment schedules, payment scans, signal alerts |
 | Celery Worker | `celery -A app.celery_app:celery_app worker -Q ai,maintenance` | AI, reports, and maintenance jobs |
 | Backtest Worker | `celery -A app.celery_app:celery_app worker -Q backtest` | Backtests, factor research, and finite experiment jobs; each child exits after one task |
-| Agents Worker (optional) | `celery -A app.celery_app:celery_app worker -Q agents` | Paper-only agent desk and strategy lab; the only image with the Claude CLI |
+| Agents Worker (optional) | `celery -A app.celery_app:celery_app worker -Q agents` | Paper-only agent desk, strategy lab and the optional Jarvis HUD feed; the only image with the Claude CLI |
 | Celery Beat | `celery -A app.celery_app:celery_app beat` | Periodic maintenance dispatch |
 
 ## Ownership rules

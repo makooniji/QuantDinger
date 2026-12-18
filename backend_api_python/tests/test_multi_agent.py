@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.multi_agent import common, desk, lab
+from app.services.multi_agent import common, desk, hud, lab
 
 CODE = "def want_long(bars, P, holding):\n    return bars['close'].iloc[-1] > bars['close'].mean() * P['k']"
 IDEA = {"name": 'a"""b', "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "code": CODE,
@@ -102,13 +102,58 @@ def test_model_process_gets_no_platform_secrets(monkeypatch):
 def test_ticks_run_only_on_the_optional_agents_queue():
     from app.celery_app import celery_app
 
-    for name in ("quantdinger.tasks.agent_desk_tick", "quantdinger.tasks.agent_lab_tick"):
-        assert celery_app.conf.task_routes[name]["queue"] == "agents"
+    for name in ("agent_desk_tick", "agent_lab_tick", "agent_hud_tick", "agent_hud_backtests"):
+        assert celery_app.conf.task_routes[f"quantdinger.tasks.{name}"]["queue"] == "agents"
 
-    script = "from app.celery_app import celery_app; print('agent-desk' in celery_app.conf.beat_schedule)"
-    for enabled in ("false", "true"):
-        out = subprocess.run([sys.executable, "-c", script], env={**os.environ, "MULTI_AGENT_ENABLED": enabled}, capture_output=True, text=True, check=True)
-        assert out.stdout.strip().lower().endswith(enabled)
+    script = "from app.celery_app import celery_app as c; print('agent-desk' in c.conf.beat_schedule, 'agent-hud' in c.conf.beat_schedule)"
+    for enabled, vault, expected in (("false", "/v", "False False"), ("true", "", "True False"), ("true", "/v", "True True")):
+        env = {**os.environ, "MULTI_AGENT_ENABLED": enabled, "JARVIS_VAULT": vault}
+        out = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, check=True)
+        assert out.stdout.strip().endswith(expected), (enabled, vault, out.stdout)
+
+
+def test_hud_views():
+    result = {"return": 50.0, "hold_return": 40.0, "sharpe": 1.2, "hold_sharpe": 0.7, "drawdown": -20.0, "trades": 15, "win_rate": 50}
+    idea = {"name": "n", "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "params": [{"name": "k", "value": 2}], "code": "x"}
+    row = {"id": 3, "batch_id": 9, "idea": idea, "stage": "waiting", "reason": None, "eras": [result, result], "final": result}
+    said = {role: {"headline": "h", "report": role} for role in hud.TITLES}
+    data = {"account": {"cash": 500.0, "btc": 5.0, "halted": False, "worker_seen_at": 7}, "mark": {"ts": 1, "price": 100.0, "equity": 1000.0},
+            "rounds": [{"status": "running", "said": {"technical": said["technical"]}, "active": ["news"]},
+                       {"status": "done", "said": said, "active": [], "finished_at": 1797508800, "rating": "Buy", "price": 100.0, "side": None, "weight": 0.5, "risk_cap": 0.5}],
+            "batches": [{"id": 9, "status": "done", "started_at": 1797508800}], "ideas": [row], "counts": {"waiting": 1, "tested": 2, "new": 1},
+            "tested": 3, "sources": {"own": 4}}
+    view = hud.desk_view(data)
+    assert view["weight"] == 0.5 and [a["state"] for a in view["agents"]][:3] == ["done", "thinking", "waiting"]
+    lab_view = hud.lab_view(data)
+    assert lab_view["waiting"][0]["sharpe"] == 1.2 and lab_view["failed"] == 2
+    assert lab_view["funnel"] == {"ideas": 4, "tested": 3, "screened": 1, "passed": 1, "paper": 0}
+    assert len(hud.notes(data)) == 2
+
+
+def test_hud_metrics_keep_other_rows():
+    text = f"{hud.HEADER}\n2026-01-01T00:00:00Z,youtube,subscribers,5,ok,\n"
+    for i in range(hud.KEEP + 3):
+        text = hud.merge(text, {"btc_price": i}, f"t{i}")
+    lines = text.splitlines()
+    prices = [line for line in lines if ",btc_price," in line]
+    assert "youtube,subscribers,5" in lines[1] and len(prices) == hud.KEEP and prices[0].startswith("t3,")
+
+
+def test_hud_backtest_summary():
+    curve = [["2026-01-05T00:00:00Z", 100], ["2026-01-31T00:00:00Z", 104], ["2026-01-31T12:00:00Z", 110], ["2026-02-02T00:00:00Z", 99]]
+    trades = [["long", "2026-01-05T09:00:00Z", "2026-01-06T00:00:00Z", 1, 2, 10.0, "x"], ["short", "2026-01-05T23:00:00Z", "2026-02-01T00:00:00Z", 1, 2, -11.0, "y"]]
+    raw = dict.fromkeys(("totalReturn", "benchmarkTotalReturn", "maxDrawdown", "totalTrades", "winRate", "profitLossRatio", "sharpeRatio"), 1)
+    r = hud.summarize({**raw, "curve": curve, "hold": curve[:1], "trades": trades})
+    assert r["curve"] == [["2026-01-05", 100, 100], ["2026-01-31", 110, None], ["2026-02-02", 99, None]]
+    assert r["months"] == [["2026-01", 10.0], ["2026-02", -10.0]]
+    assert r["weekdays"][0] == {"label": "周一", "pnl": -1.0, "trades": 2, "wins": 1}
+    assert [s["pnl"] for s in r["sessions"]] == [0.0, 10.0, -11.0] and r["last_trades"][0]["side"] == "short"
+
+
+def test_hud_needs_a_real_vault(tmp_path, monkeypatch):
+    monkeypatch.setattr(hud, "VAULT", tmp_path)
+    with pytest.raises(RuntimeError):
+        hud.metrics_dir()
 
 
 @unittest.skipUnless(os.environ.get("QD_TEST_POSTGRES_DSN"), "Isolated PostgreSQL DSN required")
@@ -157,6 +202,22 @@ class MultiAgentPostgres(unittest.TestCase):
 
     def stage(self, idea):
         return common.rows("SELECT stage FROM qd_strategy_lab_ideas WHERE id = %s", idea)[0]["stage"]
+
+    def test_hud_mirror_is_per_user_and_passes_decisions(self):
+        import tempfile
+
+        vault = Path(tempfile.mkdtemp())
+        (vault / "system" / "metrics").mkdir(parents=True)
+        self.addCleanup(lambda: __import__("shutil").rmtree(vault))
+        waiting, foreign = self.add_idea(stage="waiting"), self.add_idea(uid=2, stage="waiting")
+        for idea in (waiting, foreign):
+            (vault / "system" / "metrics" / f"strategy-lab-decision-{idea}.json").write_text(f'{{"id": {idea}, "decision": "reject"}}')
+        with patch.object(hud, "VAULT", vault):
+            hud.mirror(1)
+        assert self.stage(waiting) == "rejected" and self.stage(foreign) == "waiting", "a decision only reaches the owner's ideas"
+        assert not list((vault / "system" / "metrics").glob("strategy-lab-decision-*"))
+        lab_view = hud.json.loads((vault / "system" / "metrics" / "strategy-lab.json").read_text())
+        assert lab_view["funnel"]["ideas"] == 2 and lab_view["sources"] == {"own": 2}
 
     def test_paper_account_and_exits(self):
         day = 86400 * 20000

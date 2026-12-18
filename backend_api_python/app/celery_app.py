@@ -74,6 +74,8 @@ celery_app.conf.update(
         "quantdinger.tasks.reconcile_reported_pnl": {"queue": "maintenance"},
         "quantdinger.tasks.agent_desk_tick": {"queue": "agents"},
         "quantdinger.tasks.agent_lab_tick": {"queue": "agents"},
+        "quantdinger.tasks.agent_hud_tick": {"queue": "agents"},
+        "quantdinger.tasks.agent_hud_backtests": {"queue": "agents"},
     },
     beat_schedule={
         "copilot-recovery": {"task": "quantdinger.tasks.copilot_recover", "schedule": 30.0},
@@ -113,5 +115,11 @@ if os.getenv("MULTI_AGENT_ENABLED", "false").strip().lower() in {"1", "true", "y
         "agent-desk": {"task": "quantdinger.tasks.agent_desk_tick", "schedule": 300.0, "options": {"expires": 290}},
         "agent-lab": {"task": "quantdinger.tasks.agent_lab_tick", "schedule": 60.0, "options": {"expires": 55}},
     })
+    # The Jarvis HUD feed writes into a vault mounted from the host (integrations/jarvis).
+    if os.getenv("JARVIS_VAULT", "").strip():
+        celery_app.conf.beat_schedule.update({
+            "agent-hud": {"task": "quantdinger.tasks.agent_hud_tick", "schedule": 15.0, "options": {"expires": 14}},
+            "agent-hud-backtests": {"task": "quantdinger.tasks.agent_hud_backtests", "schedule": 600.0, "options": {"expires": 590}},
+        })
 
 __all__ = ["celery_app"]

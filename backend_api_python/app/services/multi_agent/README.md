@@ -19,8 +19,10 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 | --- | --- | --- |
 | `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
 | `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00 |
+| `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD |
+| `quantdinger.tasks.agent_hud_backtests` | 10 minutes | Only with `JARVIS_VAULT`: backtests each running simulated strategy once a day for the HUD's trade page, saving nothing in QuantDinger |
 
-`agents-worker` consumes both from the `agents` queue. State is in the `qd_agent_desk_*` and `qd_strategy_lab_*` tables; a
+`agents-worker` consumes them from the `agents` queue. The HUD side is in [integrations/jarvis](../../../../integrations/jarvis/README.md). State is in the `qd_agent_desk_*` and `qd_strategy_lab_*` tables; a
 PostgreSQL advisory lock keeps ticks from overlapping, and an interrupted idea is tested again.
 
 To propose a batch now: `docker exec quantdinger-agents-worker python -m app.commands.multi_agent propose 6`.
