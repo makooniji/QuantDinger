@@ -66,8 +66,8 @@ Celery owns finite jobs that can be serialized, retried, and observed independen
 - bounded order-level venue P&L backfills (`quantdinger.tasks.reconcile_reported_pnl`,
   `maintenance` queue; no order placement or strategy state mutations);
 - runtime metadata cleanup;
-- ticks of the optional paper-only agent desk and strategy lab (`agents` queue). PostgreSQL holds their state, an
-  advisory lock keeps ticks from overlapping, and neither can submit an exchange order.
+- ticks of the optional paper-only agent desk, strategy lab and entry-signal book (`agents` queue). PostgreSQL holds
+  their state, an advisory lock keeps ticks from overlapping, and none can submit an exchange order.
 
 Celery must not own long-lived strategy loops, exchange polling, broker sessions, or grid runtime state. Those remain in the trading process because they require renewable ownership, reconciliation, and controlled shutdown.
 

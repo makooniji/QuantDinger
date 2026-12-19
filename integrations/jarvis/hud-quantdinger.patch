@@ -28,9 +28,39 @@ index 0000000..9f10e6a
 +    return Response.json({ error: "The decision could not be saved" }, { status: 503 });
 +  }
 +}
+diff --git a/jarvis-v2/app/api/signal/route.ts b/jarvis-v2/app/api/signal/route.ts
+new file mode 100644
+index 0000000..702438b
+--- /dev/null
++++ b/jarvis-v2/app/api/signal/route.ts
+@@ -0,0 +1,24 @@
++import fs from "node:fs";
++import path from "node:path";
++import { serverBridge as bridge } from "@/lib/bridge-server";
++import { sameOrigin } from "@/lib/preview";
++
++export const dynamic = "force-dynamic";
++
++// Leaves the person's decision for QuantDinger's entry signals (app/services/multi_agent/signals.py), which checks it again.
++export async function POST(request: Request) {
++  if (!sameOrigin(request)) return Response.json({ error: "Origin not allowed" }, { status: 403 });
++  try {
++    const { id, decision } = await request.json();
++    if (!Number.isInteger(id) || id < 1 || !["approve", "reject"].includes(decision)) {
++      return Response.json({ error: "Invalid decision" }, { status: 400 });
++    }
++    const { vault } = await bridge("/status");
++    const file = path.join(vault, "system", "metrics", `trade-signal-decision-${id}.json`);
++    fs.writeFileSync(`${file}.tmp`, JSON.stringify({ id, decision }));
++    fs.renameSync(`${file}.tmp`, file);
++    return Response.json({ ok: true });
++  } catch {
++    return Response.json({ error: "The decision could not be saved" }, { status: 503 });
++  }
++}
 diff --git a/jarvis-v2/app/api/trade/route.ts b/jarvis-v2/app/api/trade/route.ts
 new file mode 100644
-index 0000000..6e2cb27
+index 0000000..1cc0c23
 --- /dev/null
 +++ b/jarvis-v2/app/api/trade/route.ts
 @@ -0,0 +1,20 @@
@@ -41,15 +71,15 @@ index 0000000..6e2cb27
 +
 +export const dynamic = "force-dynamic";
 +
-+// Everything the trade page shows. The strategy file comes from integrations/jarvis/strategies.py.
++// Everything the trade page shows. QuantDinger's agents worker writes these files (app/services/multi_agent/hud.py).
 +export async function GET() {
 +  try {
 +    const { vault } = await bridge("/status");
 +    setVaultRoot(vault);
-+    const { metrics, desk, lab } = await readCachedVaultState();
++    const { metrics, desk, lab, signals } = await readCachedVaultState();
 +    const file = path.join(vault, "system", "metrics", "strategy-results.json");
 +    const strategies = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
-+    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, strategies }, { headers: { "Cache-Control": "no-store" } });
++    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, strategies }, { headers: { "Cache-Control": "no-store" } });
 +  } catch {
 +    return Response.json({ error: "Trade data unavailable" }, { status: 503 });
 +  }
@@ -258,7 +288,7 @@ index 0000000..159f844
 +}
 +@media(prefers-reduced-motion:reduce){.tb-pulse {display:none;}}
 diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
-index 998ff4b..bf485c9 100644
+index 998ff4b..7ccf944 100644
 --- a/jarvis-v2/components/HUD.tsx
 +++ b/jarvis-v2/components/HUD.tsx
 @@ -4,7 +4,8 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
@@ -431,7 +461,27 @@ index 998ff4b..bf485c9 100644
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.liveReport)?current.filter(card=>!card.liveReport):current)},[liveCall.state]);
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.target.startsWith('live:'))?current.filter(card=>!card.target.startsWith('live:')):current)},[liveCall.state]);
  
-@@ -1143,7 +1239,7 @@ export default function HUD() {
+@@ -1106,6 +1202,19 @@ export default function HUD() {
+     });
+   }, [state,voiceSettings.prefs.voiceMode]);
+ 
++  // Read each entry signal aloud once while it waits; the decision happens on the trade page.
++  const spokenSignalsRef = useRef<Set<number>>(new Set());
++  useEffect(() => {
++    if (!state?.signals || !localTaskSpeech(voiceSettings.prefs.voiceMode)) return;
++    for (const s of state.signals.pending) {
++      if (spokenSignalsRef.current.has(s.id) || s.expires_at * 1000 < Date.now()) continue;
++      spokenSignalsRef.current.add(s.id);
++      const verdict = s.analysis?.verdict === "enter" ? "交易大脑建议入场" : s.analysis?.verdict === "wait" ? "交易大脑建议观望" : "交易大脑未能分析";
++      void voice.announce(`signal:${s.id}`, `${s.strategy_name}出现${s.side === "long" ? "开多" : "开空"}信号，价格${Math.round(s.price)}。${verdict}。请在十五分钟内到交易大脑审批。`)
++        .catch(() => spokenSignalsRef.current.delete(s.id));
++    }
++  }, [state, voiceSettings.prefs.voiceMode]);
++
+   const onQueued = useCallback(
+     (skill: string, ok: boolean, id?:string) => {
+       pushLine(ok ? "sys" : "err", ok ? `workflow queued → ${skill}` : `could not queue → ${skill}`);
+@@ -1143,7 +1252,7 @@ export default function HUD() {
          <button aria-pressed={provider === "claude"} disabled={selecting} onClick={() => void chooseProvider("claude").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 2l8 20M2 8l20 8M2 16l20-8M8 22l8-20" /></svg>Claude Code</button>
          <button aria-pressed={provider === "codex"} disabled={selecting} onClick={() => void chooseProvider("codex").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18" /></svg>Codex</button>
        </nav>
@@ -440,7 +490,7 @@ index 998ff4b..bf485c9 100644
        {selectionError && <div role="alert" className="selection-error">{selectionError}</div>}
  
        <div className="scrim scrim-l" aria-hidden="true" />
-@@ -1156,6 +1252,7 @@ export default function HUD() {
+@@ -1156,6 +1265,7 @@ export default function HUD() {
  
          <div className="hud-left">
            {state && <Vitals state={state} hot={hotPanels.includes("vitals")} provider={provider} />}
@@ -448,7 +498,7 @@ index 998ff4b..bf485c9 100644
            {state && (
              <Priorities
                state={state}
-@@ -1264,6 +1361,7 @@ export default function HUD() {
+@@ -1264,6 +1374,7 @@ export default function HUD() {
              onQueued={onQueued}
            />
            <AudioIO mode={mode} voiceMode={voiceMode} call={liveCall} message={voiceMessage} provider={provider} tasks={work.tasks} target={work.target} selectionError={work.selectionError} onTarget={async id=>{setVoiceMessage('');await work.selectVoice(id);voice.syncLiveContext()}} onOpen={()=>work.setOpen(true)} />
@@ -511,14 +561,14 @@ index 0000000..df8bd41
 +}
 diff --git a/jarvis-v2/components/TradeBrain.tsx b/jarvis-v2/components/TradeBrain.tsx
 new file mode 100644
-index 0000000..02016f7
+index 0000000..88f2ec3
 --- /dev/null
 +++ b/jarvis-v2/components/TradeBrain.tsx
-@@ -0,0 +1,382 @@
+@@ -0,0 +1,421 @@
 +"use client";
 +
 +import { useEffect, useMemo, useState, type PointerEvent } from "react";
-+import type { DeskState, LabState, Metric } from "@/lib/vault";
++import type { DeskState, LabState, Metric, SignalsState } from "@/lib/vault";
 +import { useLabDecision } from "@/lib/labDecision";
 +import ParticleSphere from "./ParticleSphere";
 +import ReportOverlay from "./ReportOverlay";
@@ -533,7 +583,7 @@ index 0000000..02016f7
 +  id: number; name: string; timeframe: string; market: string; leverage: number; error: string | null; result: Result | null;
 +  paper: { since: string; pnl: number; fills: number };
 +}
-+interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; strategies: Strategy[] }
++interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; strategies: Strategy[] }
 +type Read = (title: string, content: string) => void;
 +
 +const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -578,12 +628,51 @@ index 0000000..02016f7
 +  );
 +}
 +
-+function Waiting({ lab, onRead }: { lab: LabState; onRead: Read }) {
++const VERDICT: Record<string, string> = { enter: "建议入场", wait: "建议观望", unknown: "未能分析" };
++const OUTCOME: Record<string, string> = { approved: "已批准，持仓中", closed: "已平仓", rejected: "已否决", expired: "已过期", missed: "策略已平仓，错过" };
++
++// Entry signals of the simulated strategies; an approval opens the same position in a separate paper book.
++function Signals({ signals }: { signals: SignalsState }) {
++  const { sent, decide } = useLabDecision({ sending: "正在提交…", approved: "已批准，按现价模拟入场", rejected: "已否决", failed: "没有保存成功，请再试" }, "/api/signal");
++  const now = Date.now() / 1000;
++  const listening = now - signals.updated < 120;
++  const b = signals.book;
++  return (
++    <>
++      {signals.pending.map((s) => {
++        const left = Math.max(0, Math.ceil((s.expires_at - now) / 60));
++        const a = s.analysis;
++        return (
++          <article key={`signal-${s.id}`}>
++            <b>入场信号 · {s.strategy_name}</b>
++            <p><b className={s.side === "long" ? "tb-up" : "tb-down"}>{s.side === "long" ? "开多" : "开空"}</b> {s.symbol} @ {num(s.price, 1)}，还剩 {left} 分钟</p>
++            {a && <p><b className={a.verdict === "enter" ? "tb-up" : ""}>{VERDICT[a.verdict] ?? a.verdict}</b>：{a.reason}</p>}
++            {sent[s.id]?.ok ? <p role="status">{sent[s.id].text}</p> : (
++              <div className="tb-actions">
++                <button disabled={!listening || !left} onClick={() => void decide(s.id, "approve")}>批准（模拟）</button>
++                <button disabled={!listening || !left} onClick={() => void decide(s.id, "reject")}>否决</button>
++                {sent[s.id] && <span role="status">{sent[s.id].text}</span>}
++              </div>
++            )}
++          </article>
++        );
++      })}
++      {signals.recent.slice(0, 3).map((s) => (
++        <p key={`recent-${s.id}`}>{s.strategy_name} {s.side === "long" ? "开多" : "开空"} @ {num(s.price, 1)}：{OUTCOME[s.status] ?? s.status}
++          {s.pnl !== null && <> <b className={tone(s.pnl)}>{signed(s.pnl, 2)}</b> USDT</>}</p>
++      ))}
++      {b.approved > 0 && <p>跟随批准 {b.approved} 笔，已平仓 {b.closed} 笔（盈利 {b.wins} 笔），合计 <b className={tone(b.pnl)}>{signed(b.pnl, 2)}</b> USDT</p>}
++    </>
++  );
++}
++
++function Waiting({ lab, signals, onRead }: { lab: LabState; signals: SignalsState | null; onRead: Read }) {
 +  const { sent, decide } = useLabDecision({ sending: "正在提交…", approved: "正在启动模拟盘…", rejected: "已否决", failed: "没有保存成功，请再试" });
 +  const listening = Date.now() / 1000 - lab.alive < 1200;
 +  return (
 +    <section className="tb-card tb-waiting">
-+      <header><h2>等你决定</h2><span>{lab.waiting.length} 项</span></header>
++      <header><h2>等你决定</h2><span>{lab.waiting.length + (signals?.pending.length ?? 0)} 项</span></header>
++      {signals && <Signals signals={signals} />}
 +      {lab.waiting.map((w) => {
 +        const failed = w.stage === "launch_failed";
 +        const pending = w.stage === "launching" || (sent[w.id]?.ok && !failed);
@@ -602,7 +691,7 @@ index 0000000..02016f7
 +          </article>
 +        );
 +      })}
-+      {!lab.waiting.length && <p>现在没有要你决定的策略。实验室每晚 02:00 后提出一批新想法，通过全部测试的会出现在这里。</p>}
++      {!lab.waiting.length && !signals?.pending.length && <p>现在没有要你决定的事。策略出现入场信号，或实验室有策略通过全部测试时，会出现在这里。</p>}
 +      {!listening && <p className="tb-down">多 Agent 服务没有响应，按钮暂时不可用。</p>}
 +      {lab.latest.length > 0 && (
 +        <button className="tb-foot" onClick={() => onRead("最近一批想法", lab.report)}>最近一批想法（{lab.latest.length}）<span aria-hidden="true">›</span></button>
@@ -847,7 +936,7 @@ index 0000000..02016f7
 +  }, []);
 +  const read: Read = (path, content) => setReport({ path, content });
 +
-+  const { lab = null, desk = null, strategies = [] } = data ?? {};
++  const { lab = null, desk = null, signals = null, strategies = [] } = data ?? {};
 +  const now = Date.now() / 1000;
 +  const testing = !!lab && (lab.status === "testing" || lab.status === "proposing") && now - lab.updated < 1200;
 +  const debating = desk?.status === "running" && now - desk.updated < 600;
@@ -884,7 +973,7 @@ index 0000000..02016f7
 +                  </div>
 +                  <Brain lab={lab} busy={testing || debating} />
 +                </div>
-+                <Waiting lab={lab} onRead={read} />
++                <Waiting lab={lab} signals={signals} onRead={read} />
 +              </div>
 +            )}
 +            {data && !lab && <p className="tb-empty">策略实验室还没有数据。请确认 agents-worker 已启动。</p>}
@@ -899,28 +988,28 @@ index 0000000..02016f7
 +}
 diff --git a/jarvis-v2/lib/labDecision.ts b/jarvis-v2/lib/labDecision.ts
 new file mode 100644
-index 0000000..a2f42ef
+index 0000000..df38fab
 --- /dev/null
 +++ b/jarvis-v2/lib/labDecision.ts
 @@ -0,0 +1,13 @@
 +import { useState } from "react";
 +
-+/** Sends a person's decision on a strategy idea; `sent` holds the reply per idea. */
-+export function useLabDecision(text: { sending: string; approved: string; rejected: string; failed: string }) {
++/** Sends a person's decision on a strategy idea (or, with url "/api/signal", an entry signal); `sent` holds the reply per id. */
++export function useLabDecision(text: { sending: string; approved: string; rejected: string; failed: string }, url = "/api/lab") {
 +  const [sent, setSent] = useState<Record<number, { ok: boolean; text: string }>>({});
 +  const decide = async (id: number, decision: "approve" | "reject") => {
 +    setSent((cur) => ({ ...cur, [id]: { ok: true, text: text.sending } }));
-+    const ok = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) })
++    const ok = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, decision }) })
 +      .then((r) => r.ok, () => false);
 +    setSent((cur) => ({ ...cur, [id]: { ok, text: ok ? (decision === "approve" ? text.approved : text.rejected) : text.failed } }));
 +  };
 +  return { sent, decide };
 +}
 diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
-index 45a8dea..e66351d 100644
+index 45a8dea..a6811e1 100644
 --- a/jarvis-v2/lib/vault.ts
 +++ b/jarvis-v2/lib/vault.ts
-@@ -83,7 +83,37 @@ export interface DailyNote {
+@@ -83,7 +83,51 @@ export interface DailyNote {
    focus: string;
  }
  
@@ -952,13 +1041,27 @@ index 45a8dea..e66351d 100644
 +  report: string;
 +}
 +
++/** Entry signals waiting for a decision, written by app/services/multi_agent/signals.py through hud.py. */
++export interface Signal {
++  id: number; strategy_name: string; symbol: string; side: "long" | "short"; price: number; amount: number;
++  created_at: number; expires_at: number; status: string; analysis: { verdict: string; reason: string } | null;
++  fill_price: number | null; exit_price: number | null; pnl: number | null;
++}
++export interface SignalsState {
++  updated: number;
++  pending: Signal[];
++  recent: Signal[];
++  book: { approved: number; rejected: number; expired: number; closed: number; wins: number; pnl: number };
++}
++
  export interface VaultState {
 +  desk?: DeskState | null;
 +  lab?: LabState | null;
++  signals?: SignalsState | null;
    generated_at: string;
    vault_root: string;
    metrics: Metric[];
-@@ -184,6 +214,51 @@ export function readRunnerStatus(): RunnerStatus | null {
+@@ -184,6 +228,56 @@ export function readRunnerStatus(): RunnerStatus | null {
    };
  }
  
@@ -1007,15 +1110,21 @@ index 45a8dea..e66351d 100644
 +  };
 +}
 +
++export function readSignals(): SignalsState | null {
++  const j = safeJson<SignalsState>(path.join(VAULT_ROOT, "system", "metrics", "trade-signals.json"));
++  return j && Array.isArray(j.pending) && Array.isArray(j.recent) && j.book ? j : null;
++}
++
  // --- latest-video.json --------------------------------------------------------
  export function readLatestVideo(): LatestVideo | null {
    const j = safeJson<Record<string, unknown>>(
-@@ -696,6 +771,8 @@ export function readVaultState(includeRuntime=true): VaultState {
+@@ -696,6 +790,9 @@ export function readVaultState(includeRuntime=true): VaultState {
      generated_at: new Date().toISOString(),
      vault_root: VAULT_ROOT,
      metrics: readMetrics(),
 +    desk: readDesk(),
 +    lab: readLab(),
++    signals: readSignals(),
      runner: includeRuntime?readRunnerStatus():null as any,
      latestVideo: readLatestVideo(),
      daily: readDailyNote(),

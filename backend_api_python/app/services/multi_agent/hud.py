@@ -13,7 +13,7 @@ from pathlib import Path
 
 from celery.exceptions import SoftTimeLimitExceeded
 
-from app.services.multi_agent import lab
+from app.services.multi_agent import lab, signals
 from app.services.multi_agent.common import rows, single
 from app.utils.logger import get_logger
 
@@ -140,16 +140,51 @@ def notes(data):
 
 
 def pass_decisions(metrics, uid):
-    """Buttons on the HUD leave one small file per decision; the lab checks it again."""
-    for path in sorted(metrics.glob("strategy-lab-decision-*.json")):
-        try:
-            choice = json.loads(path.read_text(encoding="utf-8"))
-            idea, approve = int(choice["id"]), {"approve": True, "reject": False}[choice["decision"]]
-        except (ValueError, KeyError, TypeError) as error:
-            logger.warning("Jarvis: ignored %s: %s", path.name, error)
-        else:
-            logger.info("Jarvis: idea %s %s -> %s", idea, choice["decision"], lab.decide(uid, idea, approve))
-        path.unlink(missing_ok=True)
+    """Buttons on the HUD leave one small file per decision; the lab or the signal book checks it again."""
+    for prefix, decide in (("strategy-lab-decision-", lab.decide), ("trade-signal-decision-", signals.decide)):
+        for path in sorted(metrics.glob(f"{prefix}*.json")):
+            try:
+                choice = json.loads(path.read_text(encoding="utf-8"))
+                item, approve = int(choice["id"]), {"approve": True, "reject": False}[choice["decision"]]
+            except (ValueError, KeyError, TypeError) as error:
+                logger.warning("Jarvis: ignored %s: %s", path.name, error)
+            else:
+                try:
+                    logger.info("Jarvis: %s%s %s -> %s", prefix, item, choice["decision"], decide(uid, item, approve))
+                except Exception:  # e.g. a stale price: the signal stays pending and the person can try again
+                    logger.exception("Jarvis: %s%s failed", prefix, item)
+            path.unlink(missing_ok=True)
+
+
+def weekly(uid, today):
+    """Last week's note: each simulated strategy and the approvals, so the person can judge readiness for live trading."""
+    from app.services.multi_agent.common import cursor
+
+    start = today - timedelta(days=today.weekday() + 7)
+    end = start + timedelta(days=7)
+    with cursor() as cur:
+        cur.execute("""SELECT s.strategy_name AS name, COUNT(t.id) AS trades, COUNT(t.id) FILTER (WHERE t.profit > 0) AS wins,
+                              COALESCE(SUM(t.profit), 0)::float AS pnl,
+                              (SELECT COUNT(*) FROM qd_strategy_virtual_trades a WHERE a.strategy_id = s.id AND a.type LIKE 'close%%') AS total,
+                              (SELECT COALESCE(SUM(profit), 0)::float FROM qd_strategy_virtual_trades a WHERE a.strategy_id = s.id) AS total_pnl,
+                              to_char(s.created_at, 'YYYY-MM-DD') AS since
+                       FROM qd_strategies_trading s LEFT JOIN qd_strategy_virtual_trades t
+                         ON t.strategy_id = s.id AND t.type LIKE 'close%%' AND t.created_at >= %s AND t.created_at < %s
+                       WHERE s.user_id = %s AND s.status = 'running' AND s.execution_mode = 'signal' GROUP BY s.id ORDER BY s.id""",
+                    (start, end, uid))
+        strategies = cur.fetchall()
+        cur.execute("""SELECT status, COUNT(*) AS n, COALESCE(SUM(pnl), 0)::float AS pnl FROM qd_agent_signals
+                       WHERE user_id = %s AND created_at >= %s AND created_at < %s GROUP BY 1""",
+                    (uid, int(datetime(start.year, start.month, start.day).timestamp()), int(datetime(end.year, end.month, end.day).timestamp())))
+        book = {r["status"]: r for r in cur.fetchall()}
+    lines = [f"| {s['name']} | {s['since']} | {s['trades']} | {s['wins']} | {s['pnl']:+.2f} | {s['total']} | {s['total_pnl']:+.2f} |" for s in strategies]
+    count = lambda *keys: sum(book[k]["n"] for k in keys if k in book)
+    return (f"---\ntype: trade-weekly\nweek: {start:%G-W%V}\n---\n\n# 交易周报 {start:%Y-%m-%d} 至 {end - timedelta(days=1):%Y-%m-%d}\n\n"
+            "## 模拟盘策略\n\n| 策略 | 开始 | 本周平仓 | 盈利笔数 | 本周盈亏 USDT | 累计平仓 | 累计盈亏 USDT |\n|---|---|---|---|---|---|---|\n"
+            + ("\n".join(lines) or "| 没有运行中的模拟策略 | | | | | | |")
+            + f"\n\n## 入场信号\n\n共 {count(*book)} 个：批准 {count('approved', 'closed', 'missed')}，否决 {count('rejected')}，过期 {count('expired')}。"
+            + f"批准后已平仓的合计 {book['closed']['pnl'] if 'closed' in book else 0:+.2f} USDT。\n\n"
+            "> 参考：一个策略模拟满 4 周、累计平仓不少于 20 笔、累计盈亏为正，且回撤不比回测差太多，再考虑开实盘。\n")
 
 
 def mirror(uid):
@@ -161,7 +196,13 @@ def mirror(uid):
         return
     write(metrics / "multi-agent.json", json.dumps(desk_view(data), ensure_ascii=False))
     write(metrics / "strategy-lab.json", json.dumps(lab_view(data), ensure_ascii=False))
-    for name, text in notes(data).items():
+    write(metrics / "trade-signals.json", json.dumps({"updated": int(time.time()), **signals.view(uid)}, ensure_ascii=False))
+    today = datetime.now().date()
+    week = f"周报/{today - timedelta(days=today.weekday() + 7):%G-W%V}.md"
+    pending = notes(data)
+    if not (root / "QuantDinger" / week).exists():
+        pending[week] = weekly(uid, today)
+    for name, text in pending.items():
         if not (root / "QuantDinger" / name).exists():
             write(root / "QuantDinger" / name, text)
 

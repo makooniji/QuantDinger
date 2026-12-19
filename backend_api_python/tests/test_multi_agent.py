@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.multi_agent import common, desk, hud, lab
+from app.services.multi_agent import common, desk, hud, lab, signals
 
 CODE = "def want_long(bars, P, holding):\n    return bars['close'].iloc[-1] > bars['close'].mean() * P['k']"
 IDEA = {"name": 'a"""b', "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "code": CODE,
@@ -102,7 +102,7 @@ def test_model_process_gets_no_platform_secrets(monkeypatch):
 def test_ticks_run_only_on_the_optional_agents_queue():
     from app.celery_app import celery_app
 
-    for name in ("agent_desk_tick", "agent_lab_tick", "agent_hud_tick", "agent_hud_backtests"):
+    for name in ("agent_desk_tick", "agent_lab_tick", "agent_signal_tick", "agent_hud_tick", "agent_hud_backtests"):
         assert celery_app.conf.task_routes[f"quantdinger.tasks.{name}"]["queue"] == "agents"
 
     script = "from app.celery_app import celery_app as c; print('agent-desk' in c.conf.beat_schedule, 'agent-hud' in c.conf.beat_schedule)"
@@ -186,7 +186,14 @@ class MultiAgentPostgres(unittest.TestCase):
         self.addCleanup(patcher.stop)
         migration = (Path(__file__).parents[1] / "migrations/20261217_multi_agent.sql").read_text()
         with common.cursor() as cur:
-            cur.execute("CREATE TABLE qd_users (id INTEGER PRIMARY KEY)")
+            cur.execute("CREATE TABLE qd_users (id INTEGER PRIMARY KEY, notification_settings TEXT)")
+            # Just the columns the signal book and the weekly note read from the trading tables.
+            cur.execute("""CREATE TABLE qd_strategies_trading (id INTEGER PRIMARY KEY, user_id INTEGER, strategy_name TEXT, status TEXT,
+                           execution_mode TEXT, created_at TIMESTAMP DEFAULT NOW())""")
+            cur.execute("""CREATE TABLE qd_strategy_virtual_trades (id SERIAL PRIMARY KEY, user_id INTEGER, strategy_id INTEGER, symbol TEXT,
+                           type TEXT, side TEXT, price NUMERIC, amount NUMERIC, profit NUMERIC DEFAULT 0, created_at TIMESTAMP DEFAULT NOW())""")
+            cur.execute("""CREATE TABLE qd_strategy_notifications (id SERIAL PRIMARY KEY, user_id INTEGER, strategy_id INTEGER, symbol TEXT,
+                           signal_type TEXT, channels TEXT, title TEXT, message TEXT, payload_json TEXT, created_at TIMESTAMP)""")
             cur.execute("INSERT INTO qd_users VALUES (1), (2) RETURNING id")
             cur.execute(migration)
             cur.execute(migration)
@@ -217,7 +224,38 @@ class MultiAgentPostgres(unittest.TestCase):
         assert self.stage(waiting) == "rejected" and self.stage(foreign) == "waiting", "a decision only reaches the owner's ideas"
         assert not list((vault / "system" / "metrics").glob("strategy-lab-decision-*"))
         lab_view = hud.json.loads((vault / "system" / "metrics" / "strategy-lab.json").read_text())
-        assert lab_view["funnel"]["ideas"] == 2 and lab_view["sources"] == {"own": 2}
+        assert lab_view["funnel"]["ideas"] == 1 and lab_view["sources"] == {"own": 1}, "counts are per user"
+        assert hud.json.loads((vault / "system" / "metrics" / "trade-signals.json").read_text())["pending"] == []
+        assert list((vault / "QuantDinger" / "周报").glob("*.md")), "last week's note"
+
+    def test_signals_wait_for_their_owner_and_follow_the_strategy_out(self):
+        fill = lambda sid, uid, kind, side, price: common.insert(
+            "INSERT INTO qd_strategy_virtual_trades (user_id, strategy_id, symbol, type, side, price, amount) VALUES (%s, %s, 'BTC/USDT', %s, %s, %s, 0.5)",
+            uid, sid, kind, side, price)
+        common.run("INSERT INTO qd_strategies_trading (id, user_id, strategy_name, status, execution_mode) VALUES (7, 1, 'S7', 'running', 'signal'), (8, 2, 'S8', 'running', 'signal')")
+        fill(7, 1, "open_short", "short", 100)
+        fill(8, 2, "open_long", "long", 100)
+        common.run("INSERT INTO qd_strategy_virtual_trades (user_id, strategy_id, symbol, type, side, price, amount, created_at) VALUES (1, 7, 'BTC/USDT', 'open_long', 'long', 1, 1, NOW() - INTERVAL '2 hours')")
+        with patch.object(signals, "claude_ready", lambda: False):
+            assert signals.tick(1) == "new 1", "only fresh fills of the user's own strategies"
+            assert signals.tick(1) == "new 0"
+        pending = signals.view(1)["pending"]
+        assert [(p["strategy_id"], p["side"], p["analysis"]["verdict"]) for p in pending] == [(7, "short", "unknown")]
+        assert common.rows("SELECT COUNT(*) AS n FROM qd_strategy_notifications WHERE user_id = 1")[0]["n"] == 1
+        sid = pending[0]["id"]
+        assert signals.decide(2, sid, True, price=100.0) is None, "another user cannot decide it"
+        assert signals.decide(1, sid, True, price=100.0) == "approved"
+        assert signals.decide(1, sid, False) is None, "decided once"
+        fill(7, 1, "close_short", "short", 90)
+        signals.tick(1)
+        closed = signals.view(1)["recent"][0]
+        assert closed["status"] == "closed" and abs(closed["pnl"] - 0.5 * (10 - 190 * signals.COST)) < 1e-9
+        fill(7, 1, "open_long", "long", 95)
+        with patch.object(signals, "claude_ready", lambda: False):
+            signals.tick(1)
+        common.run("UPDATE qd_agent_signals SET expires_at = 0 WHERE status = 'pending'")
+        signals.tick(1)
+        assert signals.view(1)["book"]["expired"] == 1 and not signals.view(1)["pending"]
 
     def test_paper_account_and_exits(self):
         day = 86400 * 20000

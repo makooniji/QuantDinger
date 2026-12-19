@@ -78,3 +78,28 @@ CREATE TABLE IF NOT EXISTS qd_strategy_lab_ideas (
     strategy_id INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_strategy_lab_ideas ON qd_strategy_lab_ideas (user_id, id DESC);
+
+-- Entry signals of running simulated strategies, held for a person's decision. An approval opens a position in this
+-- paper book only; trade_id is the strategy's own simulated opening fill.
+CREATE TABLE IF NOT EXISTS qd_agent_signals (
+    id BIGSERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES qd_users(id) ON DELETE CASCADE,
+    strategy_id INTEGER NOT NULL,
+    strategy_name TEXT NOT NULL,
+    trade_id INTEGER NOT NULL UNIQUE,
+    symbol TEXT NOT NULL,
+    side TEXT NOT NULL CHECK (side IN ('long', 'short')),
+    price DOUBLE PRECISION NOT NULL,
+    amount DOUBLE PRECISION NOT NULL,
+    created_at BIGINT NOT NULL,
+    expires_at BIGINT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN (
+        'new', 'pending', 'approved', 'rejected', 'expired', 'missed', 'closed')),
+    analysis JSONB,
+    decided_at BIGINT,
+    fill_price DOUBLE PRECISION,
+    exit_price DOUBLE PRECISION,
+    exit_at BIGINT,
+    pnl DOUBLE PRECISION
+);
+CREATE INDEX IF NOT EXISTS idx_agent_signals ON qd_agent_signals (user_id, id DESC);

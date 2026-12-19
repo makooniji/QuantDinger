@@ -39,3 +39,11 @@ def agent_hud_backtests() -> str:
     from app.services.multi_agent import common, hud
 
     return hud.backtests(common.user_id())
+
+
+@celery_app.task(name="quantdinger.tasks.agent_signal_tick", soft_time_limit=600, time_limit=660)
+def agent_signal_tick() -> str:
+    """Offer new entry signals of the simulated strategies for a decision, and settle the approved ones."""
+    from app.services.multi_agent import common, signals
+
+    return signals.tick(common.user_id())

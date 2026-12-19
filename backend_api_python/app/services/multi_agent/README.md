@@ -1,6 +1,6 @@
-# Agent desk and strategy lab (paper only)
+# Agent desk, strategy lab and entry signals (paper only)
 
-Two optional jobs for one user's BTC/USDT research. The debate design is inspired by
+Optional jobs for one user's BTC/USDT research. The debate design is inspired by
 [TradingAgents](https://github.com/TauricResearch/TradingAgents); no code is taken from it.
 
 ## Turn it on
@@ -19,7 +19,8 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 | --- | --- | --- |
 | `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
 | `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00 |
-| `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD |
+| `quantdinger.tasks.agent_signal_tick` | 1 minute | Offers each new opening fill of a running simulated strategy for a decision, with Claude's view; see [Entry signals](#entry-signals) |
+| `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD; writes a weekly note under `QuantDinger/周报/` |
 | `quantdinger.tasks.agent_hud_backtests` | 10 minutes | Only with `JARVIS_VAULT`: backtests each running simulated strategy once a day for the HUD's trade page, saving nothing in QuantDinger |
 
 `agents-worker` consumes them from the `agents` queue. The HUD side is in [integrations/jarvis](../../../../integrations/jarvis/README.md). State is in the `qd_agent_desk_*` and `qd_strategy_lab_*` tables; a
@@ -54,3 +55,17 @@ desk on its forward record against holding BTC.
 
 Nothing starts by itself. Approving an idea starts it in simulated `signal` mode with 1,000 USDT; there is no way to start
 live trading from here. Most batches should produce nothing. Only the paper record after approval is a truly unseen test.
+
+## Entry signals
+
+1. **Find.** Each new opening fill of a running simulated strategy becomes a signal. Fills older than 30 minutes are skipped.
+2. **Check.** Claude gets the market, the strategy's record, the desk's last view and the news. It answers "enter" or "wait"
+   with a reason. Without Claude, or if the call fails, the signal still goes out marked as not analysed.
+3. **Tell.** You get a notice in the web app's bell and, if your profile has Telegram, a Telegram message. The Jarvis HUD
+   reads it aloud. `JARVIS_TRADE_URL` sets the link in the message.
+4. **Decide.** You can approve or reject on the Jarvis trade page within 15 minutes. An approval opens the same position
+   in a separate paper book (`qd_agent_signals`) at the current price. The position closes when the strategy closes its
+   own. If the strategy has already closed it, the signal is marked missed.
+
+The strategies keep trading their own simulation regardless of the decision. The book shows what following your
+approvals earns. Nothing here places a live order; going live is a separate, manual step per strategy.

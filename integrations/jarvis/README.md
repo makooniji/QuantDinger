@@ -16,7 +16,7 @@ Needs Node.js 22+, a signed-in `claude` CLI, and the QuantDinger stack with the
 project `.env` and turns on start at login (`node aos.mjs autostart off` in the Agentic OS folder turns it off again); then
 run `docker compose up -d agents-worker celery-beat` so the worker mounts the vault. The HUD opens at
 <http://127.0.0.1:3217>, and its trade page at <http://127.0.0.1:3217/trade>: where strategy ideas come from, the lab's funnel,
-ideas that wait for your decision, and a daily backtest of every running simulated strategy. In Obsidian, enable **Agentic OS V2** under Community plugins once.
+ideas and entry signals that wait for your decision, and a daily backtest of every running simulated strategy. The HUD reads each new entry signal aloud; see [Entry signals](../../backend_api_python/app/services/multi_agent/README.md#entry-signals). In Obsidian, enable **Agentic OS V2** under Community plugins once.
 
 | File | Purpose |
 | --- | --- |
