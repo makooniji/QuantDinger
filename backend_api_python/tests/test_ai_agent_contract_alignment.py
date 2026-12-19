@@ -35,7 +35,15 @@ def _local_markdown_targets(document: Path) -> set[Path]:
 
 
 def test_repository_agent_instruction_references_exist():
-    documents = (BACKEND_ROOT / "AGENTS.md", BACKEND_ROOT / "CLAUDE.md")
+    documents = (
+        BACKEND_ROOT / "AGENTS.md",
+        BACKEND_ROOT / "CLAUDE.md",
+        BACKEND_ROOT / "GEMINI.md",
+        BACKEND_ROOT / ".github" / "copilot-instructions.md",
+        BACKEND_ROOT / ".cursor" / "rules" / "quantdinger.mdc",
+        BACKEND_ROOT / ".windsurf" / "rules" / "quantdinger.md",
+        BACKEND_ROOT / ".clinerules" / "quantdinger.md",
+    )
     for document in documents:
         assert document.is_file(), document
         for target in _local_markdown_targets(document):

@@ -1,6 +1,6 @@
 # QuantDinger Repository Instructions
 
-This is the canonical instruction file for coding agents working in this repository. Keep tool-specific entrypoints thin and do not duplicate these rules elsewhere.
+This is the canonical instruction file for coding agents working in this repository. Keep tool-specific entrypoints (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.windsurf/rules/`, `.clinerules/`) thin and do not duplicate these rules elsewhere.
 
 ## Repository map
 
