@@ -16,7 +16,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.multi_agent import common, desk, hud, lab, notices, signals
+from app.services.multi_agent import common, desk, hud, lab, notices, signals, watch
 
 CODE = "def want_long(bars, P, holding):\n    return bars['close'].iloc[-1] > bars['close'].mean() * P['k']"
 IDEA = {"name": 'a"""b', "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "code": CODE,
@@ -154,6 +154,71 @@ def test_a_usage_limit_is_retried_when_it_resets_but_only_tonight(beijing):
     batch = {"error": LIMIT, "finished_at": two, "started_at": two}
     assert lab.explain(batch) == "Claude 订阅额度用完，04:00 恢复"
     assert lab.explain({**batch, "error": "the worker stopped"}) == "生成想法时后台服务中断"
+
+
+LIBRARY = Path(__file__).parents[2] / "library/strategies"
+
+
+def candles(moves, seconds, now, price=45000.0):
+    """Closed candles up to `now` whose closes follow the given moves and end at `price`."""
+    import numpy as np
+    import pandas as pd
+
+    close = np.exp(np.cumsum(moves))
+    close = close / close[-1] * price
+    start = np.concatenate([close[:1], close[:-1]])
+    end = now // seconds * seconds - seconds
+    index = pd.to_datetime([end - (len(close) - 1 - i) * seconds for i in range(len(close))], unit="s")
+    return pd.DataFrame({"open": start, "high": np.maximum(start, close), "low": np.minimum(start, close), "close": close, "volume": 1.0}, index=index)
+
+
+def test_the_watch_copy_only_adds_log_lines_to_the_strategy():
+    code = (LIBRARY / "btc_15m_trend_reversal_long_short.py").read_text()
+    copy, chains = watch.instrument(code)
+    tree = ast.parse(copy)
+    handler = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "handle_data")
+    logged = [n for n in handler.body if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and n.value.func.id == "watch_log"]
+    handler.body = [n for n in handler.body if n not in logged]
+    original = next(n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "handle_data")
+    assert ast.dump(handler) == ast.dump(original) and len(logged) == 12
+    assert [c[1][0] for c in chains["bull"]] == ["高于", "高于", "不低于"] and [c[1][0] for c in chains["bear"]] == ["低于", "低于", "不高于"]
+    with pytest.raises(watch.Unclear):
+        watch.instrument("def initialize(context):\n    pass")
+    stateful = "def initialize(context):\n    g.a = 1\ndef handle_data(context, data):\n    g.a = 2"
+    assert watch.keeps_private_state(stateful, {}) and not watch.keeps_private_state(stateful, {"PERSIST_RUNTIME_STATE": True})
+    assert not watch.keeps_private_state(code, {})
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the strategy sandbox needs Linux memory limits")
+def test_the_watch_agrees_with_the_strategy(monkeypatch):
+    import numpy as np
+
+    now = int(time.time())
+    code = (LIBRARY / "trend_reversal_toolkit_long.py").read_text()
+    # A long decline that has just started to turn: flat, bearish, and a strong next candle would trigger the entry.
+    frame = candles(np.concatenate([np.full(1000, -0.0003), np.tile([0.003, -0.003], 50)]), 4 * 3600, now)
+    monkeypatch.setattr(watch, "load_frames", lambda uid, program, at: {"4h": {"Crypto:BTC/USDT@binance:spot": frame}})
+    strategy = {"code": code, "state": None, "position": None, "capital": 1000.0, "params": {}}
+    r = watch.study(1, strategy, now)
+    close = frame["close"].tail(800)
+    fast, slow = (float(close.ewm(span=n, adjust=False).mean().iloc[-1]) for n in (21, 55))
+    assert {x["name"]: x["price"] for x in r["refs"]}["慢均线"] == round(slow, 1) and r["direction"] == ("long" if fast > slow else "short")
+    assert r["bar"] <= now and r["conditions"]["long"] and not r["note"] and set(r["conditions"]) == {"long"}
+    up = next(t for t in r["triggers"] if t["action"] == "long")
+
+    def signal(price):
+        import pandas as pd
+
+        c = pd.concat([frame["close"], pd.Series([price])]).tail(800)
+        f, s, t = (c.ewm(span=n, adjust=False).mean() for n in (21, 55, 200))
+        gain, loss = (m.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean() for m in (c.diff(), -c.diff()))
+        bull = (f > s) & (c > s) & (100 * gain / (gain + loss) >= 55)
+        return bool(bull.iloc[-1] and not bull.iloc[-2] and price > t.iloc[-1])
+
+    assert signal(up["price"] * 1.0002) and not signal(up["price"] * 0.9998), "the trigger is where the strategy itself turns"
+    frame.index = frame.index - (frame.index[-1] - frame.index[-4])
+    with pytest.raises(watch.Stale):
+        watch.study(1, strategy, now)
 
 
 def test_telegram_errors_never_show_the_token_or_chat():
@@ -441,8 +506,30 @@ class MultiAgentPostgres(unittest.TestCase):
         assert "secret" not in str(shown) and "-42" not in str(shown)
         assert notices.tell(2, "x:1", "lab", "t", "body") and notices.view(2)["channels"] == ["browser"], "each user has an own list"
 
+    def add_strategy(self, sid=7, uid=1, name="S7 (paper)", **fields):
+        common.run("INSERT INTO qd_strategies_trading (id, user_id, strategy_name, status, execution_mode) VALUES (%s, %s, %s, 'running', 'signal')", sid, uid, name)
+
     def told(self, kind):
         return [n for n in notices.view(1)["recent"] if n["kind"] == kind]
+
+    def test_the_watch_runs_once_per_candle_and_shows_reasons(self):
+        self.add_strategy()
+        good = {"bar": int(time.time()) // 900 * 900, "price": 100.0, "direction": "short", "reason": "", "reversal": 2, "conditions": {}, "triggers": []}
+        with patch.object(watch, "study", return_value=good) as study:
+            assert watch.tick(1) == "studied 1" and watch.tick(1) == "studied 0"
+            common.run("INSERT INTO qd_strategy_virtual_positions (strategy_id, side, size, entry_price, unrealized_pnl) VALUES (7, 'short', 0.5, 100, 2)")
+            common.run("""INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json)
+                          VALUES (1, 7, 'strategy_v2_session', '{"protection": {"specs": {"x": {"stop_loss_price": 0, "stop_loss_pct": 0.1}}}}')""")
+            assert watch.tick(1) == "studied 1" and study.call_count == 2, "a new position is looked at again"
+        shown = watch.view(1)[0]
+        assert abs(shown["position"]["stop"] - 110) < 1e-9 and shown["pnl"] == 2 and watch.view(2) == []
+        common.run("UPDATE qd_agent_watch SET key = ''")
+        with patch.object(watch, "study", side_effect=RuntimeError("no route")) as study:
+            watch.tick(1)
+            watch.tick(1)
+            assert study.call_count == 2, "a failure is tried again"
+        shown = watch.view(1)[0]
+        assert "RuntimeError" in shown["reason"] and "price" not in shown, "no old or invented numbers beside a reason"
 
     def test_one_broken_check_does_not_silence_the_others(self):
         with patch.object(notices, "SWEEPS", (lambda uid, now: 1 / 0, notices.tell_lab)), patch.object(notices.lab, "explain", lambda b: "x"):

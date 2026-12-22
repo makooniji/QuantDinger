@@ -60,7 +60,7 @@ index 0000000..702438b
 +}
 diff --git a/jarvis-v2/app/api/trade/route.ts b/jarvis-v2/app/api/trade/route.ts
 new file mode 100644
-index 0000000..1cc0c23
+index 0000000..d3bc25a
 --- /dev/null
 +++ b/jarvis-v2/app/api/trade/route.ts
 @@ -0,0 +1,20 @@
@@ -76,10 +76,10 @@ index 0000000..1cc0c23
 +  try {
 +    const { vault } = await bridge("/status");
 +    setVaultRoot(vault);
-+    const { metrics, desk, lab, signals } = await readCachedVaultState();
++    const { metrics, desk, lab, signals, watch } = await readCachedVaultState();
 +    const file = path.join(vault, "system", "metrics", "strategy-results.json");
 +    const strategies = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
-+    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, strategies }, { headers: { "Cache-Control": "no-store" } });
++    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, watch, strategies }, { headers: { "Cache-Control": "no-store" } });
 +  } catch {
 +    return Response.json({ error: "Trade data unavailable" }, { status: 503 });
 +  }
@@ -147,10 +147,10 @@ index 0000000..e922788
 +export default function Page() { return <TradeBrain />; }
 diff --git a/jarvis-v2/app/trade/trade.css b/jarvis-v2/app/trade/trade.css
 new file mode 100644
-index 0000000..6bb4e74
+index 0000000..61944c7
 --- /dev/null
 +++ b/jarvis-v2/app/trade/trade.css
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,154 @@
 +/* The trade page. Gains and losses always carry a sign as well as a colour. */
 +.tb {--card:#0d1015d9;--edge:#ffffff14;--text:#eef1f6;--dim:#9aa3b2;--up:#3cc4ba;--down:#f08a74;--mono:ui-monospace,"SF Mono",Menlo,monospace;
 +  position:fixed;inset:0;overflow-y:auto;color:var(--text);font:13px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;
@@ -214,6 +214,23 @@ index 0000000..6bb4e74
 +.tb .tb-actions button:first-child {background:#f3f5f9;color:#0b0d11;font-weight:600;}
 +.tb-actions button:disabled {opacity:.4;}
 +.tb .tb-foot {display:flex;justify-content:space-between;margin-top:auto;padding:10px 14px;border-radius:10px;background:#1a1f29;text-align:left;}
++
++.tb-watches {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;}
++.tb-watch {display:grid;align-content:start;gap:10px;min-width:0;padding:16px;border-radius:12px;background:#141922;}
++.tb-watch header {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;}
++.tb-watch h3 {flex-basis:100%;font-size:14px;font-weight:600;overflow-wrap:anywhere;}
++.tb-watch header span {font-size:12px;color:var(--dim);}
++.tb-tag {padding:1px 10px;border:1px solid var(--edge);border-radius:999px;font-size:12px;font-weight:500;}
++.tb-tag.is-held {background:#f3f5f9;color:#0b0d11;}
++.tb-needs {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
++.tb-needs h4 {margin-bottom:6px;font-size:12px;font-weight:600;}
++.tb-needs ul {display:grid;gap:8px;list-style:none;}
++.tb-needs li {display:grid;grid-template-columns:14px minmax(0,1fr);gap:6px;font-size:12px;}
++.tb-needs li i {font-style:normal;color:var(--down);}
++.tb-needs li.is-ok i {color:var(--up);}
++.tb-needs li.is-ok span,.tb-needs small {color:var(--dim);}
++.tb-needs small {display:block;font-size:11px;font-variant-numeric:tabular-nums;}
++.tb .tb-trigger {display:grid;gap:4px;color:var(--text);}
 +
 +.tb-steps {display:grid;grid-template-columns:repeat(5,1fr);}
 +.tb-steps div {display:grid;}
@@ -288,6 +305,80 @@ index 0000000..6bb4e74
 +  .tb-card {overflow-x:auto;}
 +}
 +@media(prefers-reduced-motion:reduce){.tb-pulse {display:none;}}
+diff --git a/jarvis-v2/components/EntryWatch.tsx b/jarvis-v2/components/EntryWatch.tsx
+new file mode 100644
+index 0000000..ecd6c7b
+--- /dev/null
++++ b/jarvis-v2/components/EntryWatch.tsx
+@@ -0,0 +1,68 @@
++"use client";
++
++import type { WatchState, WatchedStrategy } from "@/lib/vault";
++
++const REACH = 10; // percent each way that QuantDinger tries (app/services/multi_agent/watch.py)
++const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
++const signed = (n: number, digits = 2) => `${n > 0 ? "+" : ""}${num(n, digits)}`;
++const tone = (n: number) => (n > 0 ? "tb-up" : n < 0 ? "tb-down" : "");
++const clock = (at: number) => new Date(at * 1000).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
++const SIDE = { long: "做多", short: "做空" } as const;
++
++function Strategy({ s }: { s: WatchedStrategy }) {
++  const p = s.position;
++  // The side it already holds is no entry any more.
++  const sides = (["long", "short"] as const).filter((side) => s.conditions?.[side] && side !== p?.side);
++  const act = (action: "long" | "short" | "close") => (action === "close" ? "平仓" : p && p.side !== action ? `反手${SIDE[action]}` : SIDE[action]);
++  return (
++    <article className="tb-watch">
++      <header>
++        <h3>{s.name.replace(" (paper)", "")}</h3>
++        <span>{s.timeframe}，{s.market === "spot" ? "现货" : "合约"}</span>
++        <b className={`tb-tag ${p ? "is-held" : ""}`}>{p ? (p.side === "long" ? "持有多单" : "持有空单") : "空仓"}</b>
++        {s.direction && <b className={`tb-tag ${s.direction === "long" ? "tb-up" : "tb-down"}`}>趋势{s.direction === "long" ? "偏多 ↑" : "偏空 ↓"}</b>}
++      </header>
++      {p && (
++        <p>开仓价 {num(p.entry)}，浮动 <b className={tone(p.pnl)}>{signed(p.pnl)}</b> USDT，
++          {p.stop ? <>止损 {num(p.stop)}</> : <b className="tb-down">没有找到止损记录</b>}</p>
++      )}
++      {s.reason ? <p className="tb-alert">暂时算不出来：{s.reason}</p> : (
++        <>
++          <div className="tb-needs">
++            {sides.map((side) => {
++              const items = s.conditions![side]!, left = items.filter((i) => !i.ok).length;
++              return (
++                <div key={side}>
++                  <h4>{p ? "反手" : ""}{SIDE[side]}{left ? `，还差 ${left} 项` : "，条件都满足"}</h4>
++                  <ul>{items.map((i) => <li key={i.text} className={i.ok ? "is-ok" : ""}><i aria-hidden="true">{i.ok ? "✓" : "○"}</i><span>{i.text}<small>{i.ok ? "已满足" : "未满足"}{i.now && `，${i.now}`}</small></span></li>)}</ul>
++                </div>
++              );
++            })}
++          </div>
++          {s.note && <p>{s.note}。</p>}
++          {s.tested && (
++            <p className="tb-trigger">
++              {s.triggers?.length ? s.triggers.map((t) => (
++                <span key={t.action + t.price}>下一根 K 线收在 <b>{num(t.price)}</b>（{signed(t.move)}%）附近会触发<b>{act(t.action)}</b>。</span>
++              )) : `下一根 K 线的收盘价涨跌 ${REACH}% 以内，都不会触发交易。`}
++            </p>
++          )}
++          {!!s.refs?.length && <p>参考价位：{s.refs.map((r) => `${r.name} ${num(r.price)}（${signed((r.price / s.price! - 1) * 100)}%）`).join("，")}</p>}
++          {s.bar && <p>按 {clock(s.bar)} 收盘的 K 线计算，收盘价 {num(s.price!)}。</p>}
++        </>
++      )}
++    </article>
++  );
++}
++
++/** What each running simulated strategy still waits for, computed by the strategy itself on closed candles. */
++export default function EntryWatch({ watch }: { watch: WatchState }) {
++  const late = Date.now() / 1000 - watch.updated > 300;
++  return (
++    <section className="tb-card">
++      <header><h2>BTC 入场观察</h2><span>只看已收盘的 K 线，模拟盘</span></header>
++      {late && <p className="tb-alert" role="status">数据从 {clock(watch.updated)} 起没有更新，下面的内容可能已经过时。</p>}
++      {watch.strategies.length ? <div className="tb-watches">{watch.strategies.map((s) => <Strategy key={s.id} s={s} />)}</div> : <p>没有正在运行的模拟盘策略。</p>}
++    </section>
++  );
++}
 diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
 index 998ff4b..921e8df 100644
 --- a/jarvis-v2/components/HUD.tsx
@@ -563,15 +654,16 @@ index 0000000..df8bd41
 +}
 diff --git a/jarvis-v2/components/TradeBrain.tsx b/jarvis-v2/components/TradeBrain.tsx
 new file mode 100644
-index 0000000..5ecfb95
+index 0000000..4958d44
 --- /dev/null
 +++ b/jarvis-v2/components/TradeBrain.tsx
-@@ -0,0 +1,422 @@
+@@ -0,0 +1,424 @@
 +"use client";
 +
 +import { useEffect, useMemo, useState, type PointerEvent } from "react";
-+import type { DeskState, LabState, Metric, SignalsState } from "@/lib/vault";
++import type { DeskState, LabState, Metric, SignalsState, WatchState } from "@/lib/vault";
 +import { labFailure, useLabDecision } from "@/lib/labDecision";
++import EntryWatch from "./EntryWatch";
 +import ParticleSphere from "./ParticleSphere";
 +import ReportOverlay from "./ReportOverlay";
 +
@@ -585,7 +677,7 @@ index 0000000..5ecfb95
 +  id: number; name: string; timeframe: string; market: string; leverage: number; error: string | null; result: Result | null;
 +  paper: { since: string; pnl: number; fills: number };
 +}
-+interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; strategies: Strategy[] }
++interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; watch: WatchState | null; strategies: Strategy[] }
 +type Read = (title: string, content: string) => void;
 +
 +const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -939,7 +1031,7 @@ index 0000000..5ecfb95
 +  }, []);
 +  const read: Read = (path, content) => setReport({ path, content });
 +
-+  const { lab = null, desk = null, signals = null, strategies = [] } = data ?? {};
++  const { lab = null, desk = null, signals = null, watch = null, strategies = [] } = data ?? {};
 +  const now = Date.now() / 1000;
 +  const testing = !!lab && (lab.status === "testing" || lab.status === "proposing") && now - lab.updated < 1200;
 +  const debating = desk?.status === "running" && now - desk.updated < 600;
@@ -966,6 +1058,7 @@ index 0000000..5ecfb95
 +      <div className="tb-page">
 +        {view === "strategies" ? data && <Strategies strategies={strategies} /> : (
 +          <>
++            {watch && <EntryWatch watch={watch} />}
 +            {lab && (
 +              <div className="tb-hero">
 +                <div className="tb-main">
@@ -1016,10 +1109,10 @@ index 0000000..822bee6
 +  return { sent, decide };
 +}
 diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
-index 45a8dea..83bc7fb 100644
+index 45a8dea..be273f2 100644
 --- a/jarvis-v2/lib/vault.ts
 +++ b/jarvis-v2/lib/vault.ts
-@@ -83,7 +83,55 @@ export interface DailyNote {
+@@ -83,7 +83,68 @@ export interface DailyNote {
    focus: string;
  }
  
@@ -1068,14 +1161,27 @@ index 45a8dea..83bc7fb 100644
 +  book: { approved: number; rejected: number; expired: number; closed: number; wins: number; pnl: number };
 +}
 +
++/** How far each running simulated strategy is from its next trade, written by app/services/multi_agent/watch.py through hud.py. */
++export interface WatchedStrategy {
++  id: number; name: string; timeframe: string; market: string; pnl: number; reason?: string; note?: string; reversal: number;
++  position: { side: "long" | "short"; size: number; entry: number; pnl: number; stop: number | null } | null;
++  // Missing while `reason` says why nothing could be worked out.
++  bar?: number; price?: number; direction?: string; tested?: boolean;
++  conditions?: Partial<Record<"long" | "short", { text: string; now: string; ok: boolean }[]>>;
++  triggers?: { action: "long" | "short" | "close"; price: number; move: number }[];
++  refs?: { name: string; price: number }[];
++}
++export interface WatchState { updated: number; strategies: WatchedStrategy[] }
++
  export interface VaultState {
++  watch?: WatchState | null;
 +  desk?: DeskState | null;
 +  lab?: LabState | null;
 +  signals?: SignalsState | null;
    generated_at: string;
    vault_root: string;
    metrics: Metric[];
-@@ -184,6 +232,60 @@ export function readRunnerStatus(): RunnerStatus | null {
+@@ -184,6 +245,65 @@ export function readRunnerStatus(): RunnerStatus | null {
    };
  }
  
@@ -1133,16 +1239,22 @@ index 45a8dea..83bc7fb 100644
 +  return j && Array.isArray(j.pending) && Array.isArray(j.recent) && j.book ? j : null;
 +}
 +
++export function readWatch(): WatchState | null {
++  const j = safeJson<WatchState>(path.join(VAULT_ROOT, "system", "metrics", "entry-watch.json"));
++  return j && Array.isArray(j.strategies) ? j : null;
++}
++
  // --- latest-video.json --------------------------------------------------------
  export function readLatestVideo(): LatestVideo | null {
    const j = safeJson<Record<string, unknown>>(
-@@ -696,6 +798,9 @@ export function readVaultState(includeRuntime=true): VaultState {
+@@ -696,6 +816,10 @@ export function readVaultState(includeRuntime=true): VaultState {
      generated_at: new Date().toISOString(),
      vault_root: VAULT_ROOT,
      metrics: readMetrics(),
 +    desk: readDesk(),
 +    lab: readLab(),
 +    signals: readSignals(),
++    watch: readWatch(),
      runner: includeRuntime?readRunnerStatus():null as any,
      latestVideo: readLatestVideo(),
      daily: readDailyNote(),

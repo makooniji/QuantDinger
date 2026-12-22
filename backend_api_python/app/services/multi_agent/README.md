@@ -19,7 +19,7 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 | --- | --- | --- |
 | `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
 | `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00; see [Usage limits](#usage-limits) |
-| `quantdinger.tasks.agent_notice_tick` | 1 minute | Tells the owner once about each new event; see [Notices](#notices) |
+| `quantdinger.tasks.agent_notice_tick` | 1 minute | Refreshes the [entry watch](#entry-watch), then tells the owner once about each new event; see [Notices](#notices) |
 | `quantdinger.tasks.agent_signal_tick` | 1 minute | Offers each new opening fill of a running simulated strategy for a decision, with Claude's view; see [Entry signals](#entry-signals) |
 | `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD; writes a weekly note under `QuantDinger/周报/` |
 | `quantdinger.tasks.agent_hud_backtests` | 10 minutes | Only with `JARVIS_VAULT`: backtests each running simulated strategy once a day for the HUD's trade page, saving nothing in QuantDinger |
@@ -76,6 +76,19 @@ errors are not retried. The HUD shows the reason, the time and the next try.
 
 The strategies keep trading their own simulation regardless of the decision. The book shows what following your
 approvals earns. Nothing here places a live order; going live is a separate, manual step per strategy.
+
+## Entry watch
+
+The HUD's trade page shows, for each running simulated strategy: flat or held, the trend direction, which entry conditions are
+met, and the price at which the next candle's close would trigger a trade. Trend reversal strategies come first.
+
+`watch.py` runs the strategy's own code in the usual sandbox, on closed candles only, once per candle. It works on a copy
+with added log lines for the conditions, and finds the trigger by judging made-up next candles up to 10% away. It uses no
+Claude calls, stores no orders and leaves the running strategy alone. If the conditions disagree with the strategy's own
+decision they are hidden, and if nothing can be worked out the page says why. Not covered: strategies with several symbols or
+schedules, and strategies whose private state is not saved.
+
+A trigger is where one candle would have to close, not a forecast. Live stops act on ticks, not on candle closes.
 
 ## Notices
 
