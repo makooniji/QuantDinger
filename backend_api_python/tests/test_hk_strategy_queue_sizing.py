@@ -9,6 +9,7 @@ from app.services.strategy_runtime import hk_order_sizing
 @pytest.fixture
 def runner(monkeypatch):
     executor = runtime.TradingExecutor.__new__(runtime.TradingExecutor)
+    executor._unknown_protection = {}
     executor._load_strategy = lambda _: {"user_id": 12, "status": "running", "market_category": "HKStock"}
     executor.runtime_guard = None
     executor.runtime_fencing_token = lambda _: 0

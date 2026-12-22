@@ -317,42 +317,70 @@ def complete_order_failure_stop(command, stop_strategy) -> dict:
     return result
 
 
+def _claim_notice(run_id: int, strategy_id: int, state_key: str) -> bool:
+    """Return True for the first caller only, so one event is told once per run."""
+    with get_db_connection() as db:
+        cur = db.cursor()
+        cur.execute(
+            """
+            INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json)
+            VALUES (%s, %s, %s, '{}'::jsonb)
+            ON CONFLICT (strategy_run_id, strategy_id, state_key) DO NOTHING RETURNING id
+            """,
+            (int(run_id), int(strategy_id), state_key),
+        )
+        claimed = cur.fetchone()
+        db.commit()
+        cur.close()
+    return bool(claimed)
+
+
+def _notice_config(user_id: int, config) -> dict:
+    from app.services.portfolio_monitor_notifications import resolve_notification_delivery
+
+    config = config or {}
+    if isinstance(config, str):
+        config = json.loads(config)
+    return {**config, **resolve_notification_delivery(user_id, config)}
+
+
 def notify_order_failure_stop(command, strategy: dict) -> None:
     """Claim one best-effort stop notice per run, independent of order notices."""
     try:
-        with get_db_connection() as db:
-            cur = db.cursor()
-            cur.execute(
-                """
-                INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json)
-                VALUES (%s, %s, 'order_failure_stop_notice', '{}'::jsonb)
-                ON CONFLICT (strategy_run_id, strategy_id, state_key) DO NOTHING RETURNING id
-                """,
-                (int(command.payload["strategy_run_id"]), command.strategy_id),
-            )
-            claimed = cur.fetchone()
-            db.commit()
-            cur.close()
-        if not claimed:
+        if not _claim_notice(command.payload["strategy_run_id"], command.strategy_id, "order_failure_stop_notice"):
             return
-        from app.services.portfolio_monitor_notifications import resolve_notification_delivery
         from app.services.signal_notifier import SignalNotifier
 
-        config = strategy.get("notification_config") or {}
-        if isinstance(config, str):
-            config = json.loads(config)
-        delivery = resolve_notification_delivery(command.user_id, config)
         results = SignalNotifier().notify_strategy_stopped(
             strategy_id=command.strategy_id, strategy_name=str(strategy.get("strategy_name") or ""),
             reason=str(command.payload.get("reason") or ""),
             consecutive_failures=int(command.payload.get("consecutive_failures") or 5),
             failure_unit=str(command.payload.get("failure_unit") or "order"),
-            notification_config={**config, **delivery},
+            notification_config=_notice_config(command.user_id, strategy.get("notification_config")),
         )
         if any(not result.get("ok") for result in results.values()):
             logger.warning("Auto-stop notice delivery failed: strategy=%s channels=%s", command.strategy_id, results)
     except Exception:
         logger.exception("Auto-stop notice failed: strategy=%s", command.strategy_id)
+
+
+def notify_unknown_protection(strategy_id: int, strategy: dict, run_id: int, problems: dict[str, str]) -> None:
+    """Tell the owner once per run and position leg that its stop is unknown."""
+    try:
+        legs = [key for key in problems if _claim_notice(run_id, strategy_id, f"unknown_protection:{key}"[:128])]
+        if not legs:
+            return
+        from app.services.signal_notifier import SignalNotifier
+
+        results = SignalNotifier().notify_unknown_protection(
+            strategy_id=strategy_id, strategy_name=str(strategy.get("strategy_name") or ""), legs=legs,
+            notification_config=_notice_config(int(strategy.get("user_id") or 0), strategy.get("notification_config")),
+        )
+        failed = [channel for channel, result in results.items() if not result.get("ok")]
+        if failed:
+            logger.warning("Unknown protection notice not delivered: strategy=%s channels=%s", strategy_id, failed)
+    except Exception:
+        logger.exception("Unknown protection notice failed: strategy=%s", strategy_id)
 
 
 def maybe_auto_stop_on_exchange_error(
