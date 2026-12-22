@@ -3269,6 +3269,16 @@ class StrategyV2LiveSession:
         return {
             "specs": {symbol: spec.metadata() for symbol, spec in self.protection_specs.items()},
             "states": {symbol: state.metadata() for symbol, state in self.protection_states.items()},
+            # Identifies the exact position each state protects, for a later run.
+            "positions": {
+                symbol: {
+                    "side": "long" if position.amount > 0 else "short",
+                    "amount": abs(position.amount),
+                    "avg_cost": position.avg_cost,
+                }
+                for symbol, position in self.portfolio.positions.items()
+                if symbol in self.protection_states and abs(position.amount) > 1e-12
+            },
             "exitPending": sorted(self._protection_exit_pending),
             "exitTargets": dict(self._protection_exit_targets),
             "exitReasons": dict(self._protection_exit_reasons),

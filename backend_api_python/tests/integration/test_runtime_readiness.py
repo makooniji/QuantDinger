@@ -29,7 +29,7 @@ def runtime_db(monkeypatch):
     tables = (
         "qd_strategies_trading", "qd_strategy_commands", "qd_strategy_runtime_leases",
         "qd_strategy_event_subscriptions", "strategy_runs", "strategy_runtime_state",
-        "strategy_runtime_events",
+        "strategy_runtime_events", "strategy_order_intents",
         "pending_orders", "strategy_order_fills", "qd_strategy_virtual_trades",
         "qd_strategy_virtual_orders", "qd_execution_events", "qd_grid_actor_events",
     )
@@ -306,3 +306,240 @@ def test_concurrent_claimers_never_execute_two_commands_for_one_strategy(runtime
 
             results = list(pool.map(claim, ("a", "b")))
             assert sum(result is not None for result in results) == 1
+
+
+class ProtectionRig:
+    """Runs the real runtime loop and state SQL with synthetic prices, positions and orders."""
+
+    SID, KEY, STOP = 1324, "Crypto:BTC/USDT@binance:swap", 50162.78
+    SOURCE = f'''
+def initialize(context):
+    g.symbol = "{KEY}"
+    context.set_universe([g.symbol])
+    context.subscribe(frequency="15m")
+    context.set_metadata(direction_mode="one_way")
+
+def handle_data(context, data):
+    if context.params.get("enter") and get_position(g.symbol).amount == 0:
+        order_target_percent(g.symbol, -0.95, reason="entry", stop_loss_price={STOP})
+'''
+
+    def __init__(self, monkeypatch, query, mode):
+        self.patch, self.query, self.mode, self.epoch = monkeypatch, query, mode, 6
+        self.position, self.logs, self.stopped = None, [], []
+        query("DELETE FROM strategy_runs")
+
+    def hold(self, amount=0.02, avg_cost=45578.69925, side="short"):
+        self.position = {self.KEY: {"side": side, "amount": amount, "avg_cost": avg_cost, "last_price": avg_cost}}
+
+    def runs(self):
+        return self.query("SELECT id, runtime_status FROM strategy_runs WHERE strategy_id = %s ORDER BY id", (self.SID,))
+
+    def executor(self):
+        from app.services import trading_executor as rt
+        self.patch.setattr(rt, "append_strategy_log", lambda _sid, level, text: self.logs.append((level, text)))
+        self.patch.setattr("app.services.grid.runner.shutdown_grid_for_strategy", lambda _sid: None)
+        self.patch.setattr("app.services.virtual_trading.cancel_virtual_limit_orders", lambda _sid: 0)
+        return rt.TradingExecutor(external_bar_triggers=False)
+
+    def run(self, prices, *, enter=False, handoff=True):
+        """One runtime lifetime; a handoff leaves the run open, as a process restart does."""
+        from unittest.mock import Mock
+
+        import pandas as pd
+
+        from app.services import trading_executor as rt, virtual_trading
+
+        executor, orders, ticks, price = self.executor(), [], iter(prices), [45000.0]
+        end = pd.Timestamp.now(tz="UTC").tz_localize(None).floor("15min") - pd.Timedelta("15min")
+        frame = pd.DataFrame({"open": 45000.0, "high": 45010.0, "low": 44990.0, "close": 45000.0, "volume": 1.0},
+                             index=pd.date_range(end=end, periods=50, freq="15min"))
+        member = {"key": self.KEY, "market": "Crypto", "symbol": "BTC/USDT", "market_type": "swap", "exchange_id": "binance"}
+        strategy = {"id": self.SID, "user_id": 1, "execution_mode": self.mode, "initial_capital": 1000,
+                    "desired_runtime_epoch": self.epoch, "trading_config": {"params": {"enter": enter}}}
+
+        def running(*_args):
+            price[0] = next(ticks, None)
+            return price[0] is not None
+
+        def submit(**kwargs):
+            orders.append((price[0], kwargs["intent"].reason, kwargs["intent"].value))
+            if kwargs["intent"].reason == "entry":
+                self.hold()
+            return True
+
+        def quote(*_args, **_kwargs):
+            return {self.KEY: price[0] or 45000.0}
+
+        self.patch.setenv("SHARED_PUBLIC_MARKET_FEED_ENABLED", "0")
+        self.patch.setattr(rt.StrategyV2BacktestService, "resolve_candidates", lambda *a, **k: ([dict(member)], 0))
+        self.patch.setattr(rt.StrategyV2BacktestService, "fetch_frequency_frames",
+                           Mock(return_value=({"15m": {self.KEY: frame}}, [])))
+        self.patch.setattr(rt, "persist_cancellations", Mock())
+        self.patch.setattr(virtual_trading, "reconcile_virtual_tick", Mock(return_value=False))
+        self.patch.setattr("app.services.live_trading.records.mark_live_positions", Mock())
+        for name, value in {
+            "_load_strategy": lambda _sid: strategy, "_load_source": lambda _s: (1, self.SOURCE),
+            "_load_schedule_timezone": lambda _uid: "UTC", "_live_prices": quote, "_execution_account_prices": quote,
+            "_positions_by_symbol": lambda *a, **k: self.position or {},
+            "_calculate_current_equity": lambda *a, **k: 1000.0, "_register_event_subscriptions": lambda *a: None,
+            "_heartbeat": Mock(), "_is_strategy_running": running, "_execute_strategy_v2_intent": submit,
+            "_mark_stopped": lambda *a, **k: self.stopped.append(a),
+        }.items():
+            self.patch.setattr(executor, name, value)
+        if handoff:
+            executor._runtime_handoff_ids.add(self.SID)
+        try:
+            for _delay in executor._run_strategy_loop(self.SID):
+                pass
+        finally:
+            executor.close()
+        return orders
+
+    def stop(self):
+        executor = self.executor()
+        try:
+            assert executor.stop_strategy(self.SID, persist_status=False)
+        finally:
+            executor.close()
+
+    def warnings(self):
+        return [text for level, text in self.logs if level == "warning"]
+
+
+PROTECTION_TICKS = [50100.0, 50200.0, 51000.0]
+PROTECTION_EXIT = [(50200.0, "stop_loss", 0.0)]
+
+
+@pytest.fixture(params=["signal", "live"])
+def protected(request, monkeypatch, runtime_db):
+    """A run that opened a protected short through the strategy's own order."""
+    rig = ProtectionRig(monkeypatch, runtime_db[0], request.param)
+    assert [item[1] for item in rig.run([45000.0, 45000.0], enter=True)] == ["entry"]
+    assert len(rig.runs()) == 1
+    return rig
+
+
+def test_process_restart_keeps_the_stop_in_the_same_run(protected):
+    assert protected.run(PROTECTION_TICKS) == PROTECTION_EXIT
+    assert len(protected.runs()) == 1
+
+
+@pytest.mark.parametrize("new_generation", [True, False], ids=["restart-command", "same-epoch-run-replaced"])
+def test_new_run_keeps_the_stop_and_closes_at_the_stop_price(protected, new_generation):
+    protected.stop()
+    protected.epoch += int(new_generation)
+    # Starting must not place anything, so an exchange-side stop is never doubled.
+    assert protected.run([45000.0]) == []
+    assert protected.run(PROTECTION_TICKS) == PROTECTION_EXIT
+    assert [row["runtime_status"] for row in protected.runs()] == ["stopped", "running"]
+    assert protected.warnings() == []
+
+
+def test_stop_survives_repeated_stop_and_start_and_a_gap_beyond_it(protected):
+    for _ in range(3):
+        protected.stop()
+        protected.epoch += 1
+        assert protected.run([45000.0]) == []
+    protected.stop()
+    protected.epoch += 1
+    assert protected.run([60000.0]) == [(60000.0, "stop_loss", 0.0)]
+
+
+@pytest.mark.parametrize("change", [
+    {"amount": 0.01}, {"amount": 0.03, "avg_cost": 46000.0}, {"avg_cost": 48000.0}, {"side": "long"},
+], ids=["reduced", "scaled-in", "reopened", "reversed"])
+def test_new_run_warns_instead_of_applying_an_old_stop_to_another_position(protected, change):
+    protected.stop()
+    protected.epoch += 1
+    protected.hold(**change)
+    assert protected.run(PROTECTION_TICKS) == []
+    assert len(protected.warnings()) == 1 and "position changed" in protected.warnings()[0]
+
+
+def test_flat_strategy_starts_a_new_run_silently(protected):
+    protected.stop()
+    protected.epoch += 1
+    protected.position = None
+    assert protected.run(PROTECTION_TICKS) == []
+    assert protected.warnings() == []
+
+
+def _fail_reads(monkeypatch, module, count):
+    real, remaining = module.get_db_connection, [count]
+
+    def flaky():
+        if remaining[0]:
+            remaining[0] -= 1
+            raise TimeoutError("database timeout")
+        return real()
+
+    monkeypatch.setattr(module, "get_db_connection", flaky)
+    return remaining
+
+
+def test_unreadable_own_state_never_becomes_a_missing_stop(protected, monkeypatch):
+    from app.services import trading_executor as rt
+    from app.services.strategy_runtime import state
+
+    real_retry = getattr(rt, "read_state_with_retry", None)
+    monkeypatch.setattr(rt, "read_state_with_retry",
+                        lambda read, stop: real_retry(read, stop, delays=(0.0, 0.0, 0.0)), raising=False)
+    remaining = _fail_reads(monkeypatch, state, 2)
+    assert protected.run([45000.0]) == [] and remaining == [0]
+
+    # A longer outage ends this start only: no stopped status, no closed run, no overwrite.
+    remaining[0] = 4
+    assert protected.run(PROTECTION_TICKS, handoff=False) == []
+    assert protected.stopped == []
+    assert [row["runtime_status"] for row in protected.runs()] == ["running"]
+    assert protected.run(PROTECTION_TICKS) == PROTECTION_EXIT
+
+
+def test_new_run_keeps_polling_until_the_previous_protection_is_readable(protected, monkeypatch):
+    from app.services.strategy_runtime import protection_carryover
+
+    protected.stop()
+    protected.epoch += 1
+    remaining = _fail_reads(monkeypatch, protection_carryover, 7)
+    assert protected.run([51000.0] * 7 + PROTECTION_TICKS) == PROTECTION_EXIT
+    assert remaining == [0] and protected.stopped == []
+    assert protected.warnings() == ["strategyRuntime.stateUnavailable"]
+
+
+def test_lease_loss_with_the_old_runtime_alive_keeps_run_and_stop(protected, monkeypatch):
+    from unittest.mock import Mock
+
+    from app.services import distributed_runtime_host as hosts
+
+    class Runtime:
+        alive = True
+
+        def is_alive(self):
+            return self.alive
+
+        def cancel(self):
+            pass
+
+        def join(self, timeout=None):
+            self.alive = False
+
+    heartbeat = Mock()
+    heartbeat.strategy_valid.return_value = False
+    monkeypatch.setattr(hosts, "LeaseHeartbeat", lambda *_a: heartbeat)
+    monkeypatch.setattr(hosts, "append_strategy_log", lambda *_a: None)
+    repository = Mock()
+    repository.runtime_request.return_value = {"status": "running", "desired_runtime_epoch": protected.epoch}
+    repository.acquire_strategy_lease.return_value = 9
+    executor = protected.executor()
+    monkeypatch.setattr(executor, "start_strategy", lambda _sid: False)
+    host = hosts.DistributedRuntimeHost(owner_id="evaluator", executor=executor, repository=repository)
+    host._owned_strategies.add(protected.SID)
+    host._owned_epochs[protected.SID] = protected.epoch
+    executor.running_strategies[protected.SID] = Runtime()
+    host._lease_lost("strategy", protected.SID)
+    host.prepare(protected.SID)
+    executor.close()
+
+    assert [row["runtime_status"] for row in protected.runs()] == ["running"]
+    assert protected.run(PROTECTION_TICKS) == PROTECTION_EXIT
