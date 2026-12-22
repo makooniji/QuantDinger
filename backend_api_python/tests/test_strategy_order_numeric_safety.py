@@ -88,6 +88,7 @@ def test_zero_target_remains_a_valid_exit(kind):
 @pytest.mark.parametrize("bad", BAD_NUMBERS + [0, -1])
 def test_invalid_live_and_bar_prices_never_generate_order(bad):
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._execute_signal = Mock(side_effect=AssertionError("must not submit"))
     key = "Crypto:BTC/USDT@okx:swap"
     with pytest.raises(RuntimeError, match="strategyV2.priceUnavailable"):

@@ -169,6 +169,7 @@ def test_repeated_spot_round_trips_do_not_stall_on_precision_dust():
 def test_live_target_tolerance_preserves_full_close(target, expected):
     from app.services.trading_executor import TradingExecutor
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *args: [{"side": "long", "size": 1.0}]
     calls = []
     executor._execute_signal = lambda **kwargs: calls.append(kwargs) or True

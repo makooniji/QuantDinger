@@ -127,6 +127,7 @@ def test_daily_entry_sizes_from_current_quote_without_changing_signal_candle():
     from app.services.trading_executor import TradingExecutor
 
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_: []
     captured = {}
 

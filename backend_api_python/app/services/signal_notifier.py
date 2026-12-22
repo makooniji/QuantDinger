@@ -367,6 +367,20 @@ class SignalNotifier:
             cfg={**cfg, "channels": channels}, title=title, message=message, payload=payload,
         )
 
+    def notify_unknown_protection(
+        self, *, strategy_id: int, strategy_name: str, legs: List[str], notification_config: Dict[str, Any],
+    ) -> Dict[str, Dict[str, Any]]:
+        cfg = _safe_json(notification_config)
+        messages = strategy_messages(cfg.get("language"))["unknown_protection"]
+        # Always leave an in-app notice; external channels follow opt-ins.
+        channels = list(dict.fromkeys(["browser", *_as_list(cfg.get("channels"))]))
+        return self._notify_strategy_event(
+            strategy_id=strategy_id, strategy_name=strategy_name, signal_type="unknown_protection",
+            cfg={**cfg, "channels": channels}, title=messages["title"],
+            message=messages["body"].format(name=strategy_name, id=strategy_id, legs=", ".join(legs)),
+            payload={"event": "qd.strategy.unknown_protection", "strategy_id": strategy_id, "legs": legs},
+        )
+
     def notify_rebalance_summary(
         self, *, strategy_id: int, strategy_name: str, group_id: str,
         execution_mode: str, orders: List[Dict[str, Any]], notification_config: Dict[str, Any],

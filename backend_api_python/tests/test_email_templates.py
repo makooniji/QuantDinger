@@ -213,6 +213,11 @@ def test_all_notification_emails_use_selected_language(monkeypatch, language, br
     assert email.call_args.kwargs["subject"] == events["rebalance"]["title"]
     assert events["rebalance"]["modes"]["signal"] in email.call_args.kwargs["body_html"]
     assert events["rebalance"]["footnote"] in email.call_args.kwargs["body_text"]
+    notifier.notify_unknown_protection(strategy_id=1, strategy_name="Demo", legs=["Crypto:BTC/USDT@spot"],
+                                       notification_config=cfg)
+    assert email.call_args.kwargs["subject"] == events["unknown_protection"]["title"]
+    assert "Crypto:BTC/USDT@spot" in email.call_args.kwargs["body_html"]
+    assert "Crypto:BTC/USDT@spot" in email.call_args.kwargs["body_text"]
     notifier.notify_signal(strategy_id=1, strategy_name="Demo", symbol="META", signal_type="open_long",
                            price=450, stake_amount=100, notification_config={k: v for k, v in cfg.items() if k != "language"},
                            extra={"mode": "signal"})
@@ -223,7 +228,7 @@ def test_all_notification_emails_use_selected_language(monkeypatch, language, br
     assert email.call_args.kwargs["subject"] == labels["test_title"]
     assert email.call_args.kwargs["body_text"] == labels["test_body"]
     assert f'lang="{language}"' in email.call_args.kwargs["body_html"]
-    assert email.call_count == 4
+    assert email.call_count == 5
     for call in email.call_args_list:
         assert brand in call.kwargs["subject"]
         assert html.escape(brand) in call.kwargs["body_html"]

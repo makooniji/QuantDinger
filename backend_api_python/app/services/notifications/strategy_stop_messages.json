@@ -31,6 +31,10 @@
       },
       "row": "{symbol} | {action} | Requested: {quantity} | Filled: {filled} | {status} {error}",
       "footnote": "This is a snapshot of the queued orders, not confirmation that the whole rebalance completed. Accepted and pending orders are not necessarily filled. Later results and individual order records remain available in the application. Individual failures do not undo successful orders."
+    },
+    "unknown_protection": {
+      "title": "{brand} | Position without a confirmed stop",
+      "body": "Strategy: {name} (#{id})\nPosition: {legs}\n\nThe correct stop-loss for this position could not be determined. New entries are paused and nothing was closed automatically. The position may have no stop. Review it now, and close it or protect it yourself. Entries resume once the position is closed."
     }
   },
   "zh-CN": {
@@ -65,6 +69,10 @@
       },
       "row": "{symbol} | {action} | 委托数量：{quantity} | 已成交数量：{filled} | {status} {error}",
       "footnote": "此通知是已入队订单的状态快照，不代表整批调仓已完成。已接单或待确认不等于已成交，后续结果和逐笔订单记录请在系统内查看。个别订单失败不会撤销其他已成功执行的订单。"
+    },
+    "unknown_protection": {
+      "title": "{brand} | 持仓止损无法确认",
+      "body": "策略：{name}（#{id}）\n持仓：{legs}\n\n系统无法确定这笔持仓的正确止损。已暂停开新仓，没有自动平仓。这笔持仓可能没有止损，请立即检查，并自行平仓或设置保护。持仓平掉后会恢复开仓。"
     }
   },
   "zh-TW": {
@@ -99,6 +107,10 @@
       },
       "row": "{symbol} | {action} | 委託數量: {quantity} | 已成交數量: {filled} | {status} {error}",
       "footnote": "此通知是已入佇列訂單的狀態快照，不代表整批調倉已完成。已接單或待確認不等於已成交，後續結果和逐筆訂單紀錄請在系統內查看。個別訂單失敗不會撤銷其他已成功執行的訂單。"
+    },
+    "unknown_protection": {
+      "title": "{brand} | 持倉停損無法確認",
+      "body": "策略：{name}（#{id}）\n持倉：{legs}\n\n系統無法確定這筆持倉的正確停損。已暫停開新倉，沒有自動平倉。這筆持倉可能沒有停損，請立即檢查，並自行平倉或設定保護。持倉平掉後會恢復開倉。"
     }
   },
   "ja-JP": {
@@ -133,6 +145,10 @@
       },
       "row": "{symbol} | {action} | 注文数量: {quantity} | 約定数量: {filled} | {status} {error}",
       "footnote": "これはキュー登録済み注文の状態のスナップショットであり、リバランス全体の完了確認ではありません。受付済み・確認待ちの注文が約定済みとは限りません。その後の結果と個別の注文記録はアプリで確認してください。一部の注文の失敗によって、成功した注文が取り消されることはありません。"
+    },
+    "unknown_protection": {
+      "title": "{brand} | 損切りを確認できないポジション",
+      "body": "戦略：{name}（#{id}）\nポジション：{legs}\n\nこのポジションの正しい損切りを特定できませんでした。新規エントリーを一時停止し、自動決済は行っていません。損切りが設定されていない可能性があります。すぐに確認し、手動で決済するか保護を設定してください。ポジションが決済されるとエントリーを再開します。"
     }
   },
   "ko-KR": {
@@ -167,6 +183,10 @@
       },
       "row": "{symbol} | {action} | 주문 수량: {quantity} | 체결 수량: {filled} | {status} {error}",
       "footnote": "이 알림은 대기열에 등록된 주문의 상태 요약이며 전체 리밸런싱 완료를 확인하는 것은 아닙니다. 접수됨 또는 확인 대기 상태가 체결을 의미하지는 않습니다. 이후 결과와 개별 주문 기록은 앱에서 확인하세요. 일부 주문이 실패해도 성공한 주문은 취소되지 않습니다."
+    },
+    "unknown_protection": {
+      "title": "{brand} | 손절을 확인할 수 없는 포지션",
+      "body": "전략: {name} (#{id})\n포지션: {legs}\n\n이 포지션의 올바른 손절을 확인할 수 없습니다. 신규 진입을 일시 중지했으며 자동 청산은 하지 않았습니다. 손절이 없을 수 있으니 지금 확인하고 직접 청산하거나 보호 주문을 설정하세요. 포지션이 청산되면 진입이 재개됩니다."
     }
   },
   "de-DE": {
@@ -201,6 +221,10 @@
       },
       "row": "{symbol} | {action} | Ordermenge: {quantity} | Ausgeführte Menge: {filled} | {status} {error}",
       "footnote": "Dies ist eine Momentaufnahme der eingereihten Orders, keine Bestätigung der vollständigen Umschichtung. Angenommene Orders und Orders mit ausstehender Bestätigung sind nicht unbedingt ausgeführt. Spätere Ergebnisse und einzelne Orders finden Sie in der Anwendung. Einzelne Fehler machen erfolgreiche Orders nicht rückgängig."
+    },
+    "unknown_protection": {
+      "title": "{brand} | Position ohne bestätigten Stop",
+      "body": "Strategie: {name} (#{id})\nPosition: {legs}\n\nDer richtige Stop-Loss für diese Position konnte nicht ermittelt werden. Neue Einstiege sind pausiert, es wurde nichts automatisch geschlossen. Die Position hat möglicherweise keinen Stop. Prüfen Sie sie jetzt und schließen oder sichern Sie sie selbst. Einstiege werden fortgesetzt, sobald die Position geschlossen ist."
     }
   },
   "fr-FR": {
@@ -235,6 +259,10 @@
       },
       "row": "{symbol} | {action} | Quantité demandée: {quantity} | Quantité exécutée: {filled} | {status} {error}",
       "footnote": "Cette notification est un instantané des ordres en file d’attente, pas une confirmation de l’achèvement du rééquilibrage. Un ordre accepté ou en attente de confirmation n’est pas nécessairement exécuté. Consultez les résultats ultérieurs et les ordres individuels dans l’application. L’échec d’un ordre n’annule pas les ordres exécutés avec succès."
+    },
+    "unknown_protection": {
+      "title": "{brand} | Position sans stop confirmé",
+      "body": "Stratégie : {name} (#{id})\nPosition : {legs}\n\nLe stop-loss correct de cette position n'a pas pu être déterminé. Les nouvelles entrées sont suspendues et rien n'a été clôturé automatiquement. La position n'a peut-être aucun stop. Vérifiez-la maintenant, puis clôturez-la ou protégez-la vous-même. Les entrées reprendront une fois la position clôturée."
     }
   },
   "ru-RU": {
@@ -269,6 +297,10 @@
       },
       "row": "{symbol} | {action} | Запрошенный объём: {quantity} | Исполненный объём: {filled} | {status} {error}",
       "footnote": "Это снимок состояния заявок в очереди, а не подтверждение завершения всей ребалансировки. Принятие заявки или ожидание подтверждения не означает исполнение. Последующие результаты и отдельные заявки доступны в приложении. Ошибки отдельных заявок не отменяют успешно исполненные заявки."
+    },
+    "unknown_protection": {
+      "title": "{brand} | Позиция без подтверждённого стопа",
+      "body": "Стратегия: {name} (#{id})\nПозиция: {legs}\n\nНе удалось определить правильный стоп-лосс для этой позиции. Новые входы приостановлены, автоматически ничего не закрыто. У позиции может не быть стопа. Проверьте её сейчас и закройте или защитите самостоятельно. Входы возобновятся после закрытия позиции."
     }
   },
   "vi-VN": {
@@ -303,6 +335,10 @@
       },
       "row": "{symbol} | {action} | Khối lượng đặt: {quantity} | Khối lượng đã khớp: {filled} | {status} {error}",
       "footnote": "Đây là ảnh chụp trạng thái của các lệnh trong hàng đợi, không phải xác nhận toàn bộ đợt tái cân bằng đã hoàn tất. Lệnh đã được chấp nhận hoặc đang chờ xác nhận chưa chắc đã khớp. Hãy xem kết quả tiếp theo và từng lệnh trong ứng dụng. Một số lệnh thất bại không hủy các lệnh đã thực hiện thành công."
+    },
+    "unknown_protection": {
+      "title": "{brand} | Vị thế chưa xác nhận được cắt lỗ",
+      "body": "Chiến lược: {name} (#{id})\nVị thế: {legs}\n\nKhông thể xác định mức cắt lỗ đúng cho vị thế này. Đã tạm dừng mở vị thế mới và không tự động đóng vị thế nào. Vị thế có thể không có cắt lỗ. Hãy kiểm tra ngay và tự đóng hoặc đặt bảo vệ. Việc mở vị thế sẽ tiếp tục khi vị thế này được đóng."
     }
   },
   "th-TH": {
@@ -337,6 +373,10 @@
       },
       "row": "{symbol} | {action} | จำนวนที่สั่ง: {quantity} | จำนวนที่จับคู่แล้ว: {filled} | {status} {error}",
       "footnote": "นี่คือภาพรวมสถานะของคำสั่งในคิว ไม่ใช่การยืนยันว่าการปรับพอร์ตทั้งชุดเสร็จสมบูรณ์ คำสั่งที่ยอมรับแล้วหรือรอยืนยันอาจยังไม่ได้จับคู่ ตรวจสอบผลล่าสุดและคำสั่งแต่ละรายการในแอป คำสั่งบางรายการที่ล้มเหลวจะไม่ยกเลิกคำสั่งอื่นที่สำเร็จแล้ว"
+    },
+    "unknown_protection": {
+      "title": "{brand} | สถานะที่ยืนยันจุดตัดขาดทุนไม่ได้",
+      "body": "กลยุทธ์: {name} (#{id})\nสถานะ: {legs}\n\nไม่สามารถระบุจุดตัดขาดทุนที่ถูกต้องของสถานะนี้ได้ ระบบหยุดเปิดสถานะใหม่ชั่วคราวและไม่ได้ปิดสถานะใดโดยอัตโนมัติ สถานะนี้อาจไม่มีจุดตัดขาดทุน โปรดตรวจสอบทันที แล้วปิดหรือตั้งการป้องกันด้วยตนเอง ระบบจะเปิดสถานะใหม่ได้อีกเมื่อสถานะนี้ถูกปิด"
     }
   },
   "ar-SA": {
@@ -371,6 +411,10 @@
       },
       "row": "{symbol} | {action} | الكمية المطلوبة: {quantity} | الكمية المنفذة: {filled} | {status} {error}",
       "footnote": "هذا الإشعار لقطة لحالة الأوامر في قائمة الانتظار، وليس تأكيدًا لاكتمال إعادة الموازنة بالكامل. قبول الأمر أو انتظار تأكيده لا يعني بالضرورة تنفيذه. راجع النتائج اللاحقة وسجلات الأوامر الفردية في التطبيق. فشل بعض الأوامر لا يلغي الأوامر الأخرى التي نُفذت بنجاح."
+    },
+    "unknown_protection": {
+      "title": "{brand} | مركز بلا وقف خسارة مؤكد",
+      "body": "الاستراتيجية: {name} (#{id})\nالمركز: {legs}\n\nتعذر تحديد وقف الخسارة الصحيح لهذا المركز. تم إيقاف فتح مراكز جديدة مؤقتًا ولم يُغلق أي شيء تلقائيًا. قد يكون المركز بلا وقف خسارة. راجعه الآن وأغلقه أو احمه بنفسك. يُستأنف فتح المراكز بعد إغلاق هذا المركز."
     }
   }
 }

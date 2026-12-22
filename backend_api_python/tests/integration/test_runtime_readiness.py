@@ -32,6 +32,7 @@ def runtime_db(monkeypatch):
         "strategy_runtime_events", "strategy_order_intents",
         "pending_orders", "strategy_order_fills", "qd_strategy_virtual_trades",
         "qd_strategy_virtual_orders", "qd_execution_events", "qd_grid_actor_events",
+        "qd_strategy_trades", "qd_strategy_positions", "qd_strategy_virtual_positions", "qd_strategy_virtual_accounts",
     )
     with admin.cursor() as cur:
         cur.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
@@ -39,7 +40,8 @@ def runtime_db(monkeypatch):
             cur.execute(sql.SQL("CREATE TABLE {}.{} (LIKE public.{} INCLUDING DEFAULTS INCLUDING INDEXES)").format(
                 sql.Identifier(schema), sql.Identifier(table), sql.Identifier(table),
             ))
-            if table not in {"qd_strategy_runtime_leases", "qd_strategy_event_subscriptions"}:
+            if table not in {"qd_strategy_runtime_leases", "qd_strategy_event_subscriptions",
+                             "qd_strategy_virtual_accounts"}:
                 cur.execute(sql.SQL("CREATE SEQUENCE {}.{}").format(sql.Identifier(schema), sql.Identifier(table + "_ids")))
                 cur.execute(sql.SQL("ALTER TABLE {}.{} ALTER COLUMN id SET DEFAULT nextval(%s)").format(
                     sql.Identifier(schema), sql.Identifier(table),
@@ -308,6 +310,7 @@ def test_concurrent_claimers_never_execute_two_commands_for_one_strategy(runtime
             assert sum(result is not None for result in results) == 1
 
 
+
 class ProtectionRig:
     """Runs the real runtime loop and state SQL with synthetic prices, positions and orders."""
 
@@ -326,7 +329,7 @@ def handle_data(context, data):
 
     def __init__(self, monkeypatch, query, mode):
         self.patch, self.query, self.mode, self.epoch = monkeypatch, query, mode, 6
-        self.position, self.logs, self.stopped = None, [], []
+        self.position, self.logs, self.stopped, self.notices = None, [], [], []
         query("DELETE FROM strategy_runs")
 
     def hold(self, amount=0.02, avg_cost=45578.69925, side="short"):
@@ -340,10 +343,15 @@ def handle_data(context, data):
         self.patch.setattr(rt, "append_strategy_log", lambda _sid, level, text: self.logs.append((level, text)))
         self.patch.setattr("app.services.grid.runner.shutdown_grid_for_strategy", lambda _sid: None)
         self.patch.setattr("app.services.virtual_trading.cancel_virtual_limit_orders", lambda _sid: 0)
+        self.patch.setattr("app.services.strategy_lifecycle.notify_unknown_protection",
+                           lambda _sid, _strategy, run, legs: self.notices.append((run, list(legs))), raising=False)
         return rt.TradingExecutor(external_bar_triggers=False)
 
     def run(self, prices, *, enter=False, handoff=True):
-        """One runtime lifetime; a handoff leaves the run open, as a process restart does."""
+        """One runtime lifetime; a handoff leaves the run open, as a process restart does.
+
+        A callable among the prices happens just before the next cycle.
+        """
         from unittest.mock import Mock
 
         import pandas as pd
@@ -354,12 +362,17 @@ def handle_data(context, data):
         end = pd.Timestamp.now(tz="UTC").tz_localize(None).floor("15min") - pd.Timedelta("15min")
         frame = pd.DataFrame({"open": 45000.0, "high": 45010.0, "low": 44990.0, "close": 45000.0, "volume": 1.0},
                              index=pd.date_range(end=end, periods=50, freq="15min"))
-        member = {"key": self.KEY, "market": "Crypto", "symbol": "BTC/USDT", "market_type": "swap", "exchange_id": "binance"}
+        member = {"key": self.KEY, "market": "Crypto", "symbol": "BTC/USDT",
+                  "market_type": self.KEY.rsplit(":", 1)[-1], "exchange_id": "binance"}
         strategy = {"id": self.SID, "user_id": 1, "execution_mode": self.mode, "initial_capital": 1000,
                     "desired_runtime_epoch": self.epoch, "trading_config": {"params": {"enter": enter}}}
 
         def running(*_args):
             price[0] = next(ticks, None)
+            while callable(price[0]):
+                price[0]()
+                price[0] = next(ticks, None)
+            self.blocked = bool(getattr(executor, "_unknown_protection", {}).get(self.SID))
             return price[0] is not None
 
         def submit(**kwargs):
@@ -403,8 +416,8 @@ def handle_data(context, data):
         finally:
             executor.close()
 
-    def warnings(self):
-        return [text for level, text in self.logs if level == "warning"]
+    def warnings(self, *levels):
+        return [text for level, text in self.logs if level in (levels or ("warning",))]
 
 
 PROTECTION_TICKS = [50100.0, 50200.0, 51000.0]
@@ -449,12 +462,13 @@ def test_stop_survives_repeated_stop_and_start_and_a_gap_beyond_it(protected):
 @pytest.mark.parametrize("change", [
     {"amount": 0.01}, {"amount": 0.03, "avg_cost": 46000.0}, {"avg_cost": 48000.0}, {"side": "long"},
 ], ids=["reduced", "scaled-in", "reopened", "reversed"])
-def test_new_run_warns_instead_of_applying_an_old_stop_to_another_position(protected, change):
+def test_new_run_never_applies_an_old_stop_to_a_position_without_recorded_fills(protected, change):
     protected.stop()
     protected.epoch += 1
     protected.hold(**change)
-    assert protected.run(PROTECTION_TICKS) == []
-    assert len(protected.warnings()) == 1 and "position changed" in protected.warnings()[0]
+    assert protected.run([PROTECTION_TICKS[0], *PROTECTION_TICKS]) == []
+    assert len(protected.warnings("error")) == 1 and "could not be determined" in protected.warnings("error")[0]
+    assert protected.blocked and len(protected.notices) == 1
 
 
 def test_flat_strategy_starts_a_new_run_silently(protected):
@@ -543,3 +557,279 @@ def test_lease_loss_with_the_old_runtime_alive_keeps_run_and_stop(protected, mon
 
     assert [row["runtime_status"] for row in protected.runs()] == ["running"]
     assert protected.run(PROTECTION_TICKS) == PROTECTION_EXIT
+
+
+class LedgerRig(ProtectionRig):
+    """The runtime loop on positions written by the real fill accounting; the venue is never contacted."""
+
+    SOURCE = """
+def initialize(context):
+    g.symbol = "%s"
+    context.set_universe([g.symbol])
+    context.subscribe(frequency="15m")
+    context.set_metadata(direction_mode="one_way")
+
+def handle_data(context, data):
+    pass
+"""
+
+    def __init__(self, monkeypatch, query, mode, market, side):
+        from app.services.live_trading.leg_context import LegContext
+        from app.services.pending_orders import fill_records
+
+        self.KEY, self.market, self.side = f"Crypto:BTC/USDT@binance:{market}", market, side
+        self.SOURCE = self.SOURCE % self.KEY
+        super().__init__(monkeypatch, query, mode)
+        query("UPDATE qd_strategies_trading SET execution_mode = %s, initial_capital = 100000, market_type = %s",
+              (mode, market))
+        monkeypatch.setattr(fill_records, "resolve_leg_context", lambda **kw: LegContext(
+            market_type=market, credential_id=1, pending_order_id=kw["pending_order_id"]))
+        monkeypatch.setattr(fill_records, "invalidate_position_sync_snapshot_for_exchange", lambda **kw: None)
+        monkeypatch.setattr("app.services.live_trading.records._get_user_id_from_strategy", lambda *_a: 1)
+
+    @property
+    def position(self):
+        from app.services.strategy_runtime.live_portfolio import positions_by_symbol
+
+        executor = self.executor()
+        try:
+            member = {"key": self.KEY, "symbol": "BTC/USDT", "market_type": self.market}
+            return positions_by_symbol(executor, self.SID, [member], {"market_type": self.market})
+        finally:
+            executor.close()
+
+    @position.setter
+    def position(self, _value):
+        """The ledger owns positions here."""
+
+    @property
+    def run_id(self):
+        return self.runs()[-1]["id"]
+
+    def stop_price(self, distance):
+        return 100.0 - distance if self.side == "long" else 100.0 + distance
+
+    def order(self, quantity=1.0, *, action="open", distance=10.0, run=None, **values):
+        """An order accepted by the venue, stored the way the order gateway stores it."""
+        import json
+
+        protection = {"stop_loss_price": self.stop_price(distance)} if distance else {}
+        signal = f"{action}_{self.side}"
+        row = {"user_id": 1, "strategy_id": self.SID, "strategy_run_id": run or self.run_id, "symbol": "BTC/USDT",
+               "signal_type": signal, "market_type": self.market, "amount": quantity, "price": 100.0,
+               "execution_mode": self.mode}
+        payload = {**row, "protection": protection, "ref_price": 100.0, "order_type": "market",
+                   "sizing": {"commission_rate": 0.0, "slippage_rate": 0.0}, **values}
+        key = uuid4().hex
+        self.query(f"""INSERT INTO pending_orders ({", ".join(row)}, status, payload_json, idempotency_key)
+                       VALUES ({", ".join(["%s"] * len(row))}, 'sent', %s, %s)""",
+                   (*row.values(), json.dumps(payload), key))
+        return self.query("SELECT id FROM pending_orders WHERE idempotency_key = %s", (key,))[0]["id"]
+
+    def fill(self, order_id, total=1.0, average=100.0, *, action="open", run=None, status="filled", fees=None):
+        """A venue report carries the order's cumulative fill, so it can repeat or arrive late."""
+        if self.mode == "signal":
+            from app.services.virtual_trading import settle_virtual_pending_order
+
+            self.query("""UPDATE pending_orders SET payload_json = (payload_json::jsonb || jsonb_build_object(
+                          'ref_price', %s::float, '_virtual_fill_price', %s::float))::text WHERE id = %s""",
+                       (average, average, order_id))
+            assert settle_virtual_pending_order(order_id)["status"] == "filled"
+            return
+        from app.services.pending_orders.fill_records import persist_strategy_fill
+
+        order = self.query("SELECT strategy_run_id FROM pending_orders WHERE id = %s", (order_id,))[0]
+        persist_strategy_fill(
+            strategy_id=self.SID, symbol="BTC/USDT", signal_type=f"{action}_{self.side}", filled=total,
+            avg_price=average, cumulative_filled=total, cumulative_average_price=average, cumulative_fees=fees or {},
+            exchange_config={"exchange_id": "binance"}, market_type=self.market, order_id=order_id,
+            strategy_run_id=run or order["strategy_run_id"],
+        )
+        self.query("UPDATE pending_orders SET status = %s, filled = GREATEST(filled, %s) WHERE id = %s",
+                   (status, total, order_id))
+
+    def restart(self):
+        self.stop()
+        self.epoch += 1
+
+    def ticks(self, distance):
+        """A price just inside the stop, then one just beyond it."""
+        return [self.stop_price(distance - 0.1), self.stop_price(distance + 0.1)]
+
+    def exits_at(self, distance):
+        return [(self.stop_price(distance + 0.1), "stop_loss", 0.0)]
+
+
+LIVE_LEGS = [("live", "swap", "long"), ("live", "swap", "short"), ("live", "spot", "long")]
+ALL_LEGS = [*LIVE_LEGS, ("signal", "swap", "long"), ("signal", "swap", "short"), ("signal", "spot", "long")]
+
+
+def _ledger_rig(monkeypatch, runtime_db, leg):
+    rig = LedgerRig(monkeypatch, runtime_db[0], *leg)
+    assert rig.run([100.0]) == [] and _clean(rig), rig.logs
+    return rig
+
+
+@pytest.fixture(params=LIVE_LEGS, ids="-".join)
+def late(request, monkeypatch, runtime_db):
+    """A live strategy whose run is flat; its venue orders can fill at any time."""
+    return _ledger_rig(monkeypatch, runtime_db, request.param)
+
+
+@pytest.fixture(params=ALL_LEGS, ids="-".join)
+def ledger(request, monkeypatch, runtime_db):
+    return _ledger_rig(monkeypatch, runtime_db, request.param)
+
+
+def _clean(rig):
+    return not rig.warnings("warning", "error") and not rig.notices and not rig.blocked
+
+
+def test_order_filled_between_two_runs_gets_its_own_stop(late):
+    order = late.order()
+    late.restart()
+    late.fill(order)
+    assert late.run([100.0, *late.ticks(10)]) == late.exits_at(10)
+    assert _clean(late)
+
+
+def test_fill_not_seen_by_the_stopping_run_gets_its_own_stop(ledger):
+    ledger.fill(ledger.order())
+    ledger.restart()
+    assert ledger.run([100.0, *ledger.ticks(10)]) == ledger.exits_at(10)
+    assert _clean(ledger)
+
+
+def test_order_filled_after_the_new_run_started_flat_gets_its_own_stop(late):
+    order = late.order()
+    late.restart()
+    assert late.run([100.0, 100.0, lambda: late.fill(order), 100.0, *late.ticks(10)]) == late.exits_at(10)
+    assert _clean(late)
+
+
+def test_a_late_stop_survives_another_process_restart(late):
+    order = late.order()
+    late.restart()
+    assert late.run([100.0, lambda: late.fill(order), 100.0]) == []
+    assert late.run(late.ticks(10)) == late.exits_at(10)
+    assert _clean(late)
+
+
+def test_fill_reported_under_the_new_run_is_traced_to_its_order(late):
+    order = late.order()
+    late.restart()
+    assert late.run([100.0]) == []
+    assert late.run([lambda: late.fill(order, run=late.run_id), 100.0, *late.ticks(10)]) == late.exits_at(10)
+    assert _clean(late)
+
+
+def test_partial_repeated_and_out_of_order_reports_keep_one_stop(late):
+    order = late.order(3.0)
+    late.restart()
+    late.fill(order, 1.0, status="sent")
+
+    def second():
+        late.fill(order, 2.0, 100.5, status="sent")
+        late.fill(order, 1.0, status="sent")  # the first report again, after the second
+        late.fill(order, 2.0, 100.5, status="sent")
+
+    ticks = [100.0, second, 100.0, lambda: late.fill(order, 3.0, 100.25), 100.0]
+    assert late.run([*ticks, *late.ticks(10)]) == late.exits_at(10)
+    assert next(iter(late.position.values()))["amount"] == 3.0
+    assert _clean(late)
+
+
+def test_spot_fee_taken_from_the_coin_does_not_hide_the_stop(monkeypatch, runtime_db):
+    rig = _ledger_rig(monkeypatch, runtime_db, ("live", "spot", "long"))
+    first, second = rig.order(), rig.order(action="add", distance=None)
+    rig.restart()
+    rig.fill(first, fees={"BTC": 0.001})
+    rig.fill(second, action="add", fees={"BTC": 0.001})
+    assert rig.run([100.0, *rig.ticks(10)]) == rig.exits_at(10)
+    assert _clean(rig)
+
+
+def test_add_order_filled_across_a_restart_brings_its_own_stop(ledger):
+    first = ledger.order()
+    ledger.run([lambda: ledger.fill(first), 100.0, 100.0])
+    ledger.fill(ledger.order(action="add", distance=5.0), action="add")
+    ledger.restart()
+    assert ledger.run([100.0, *ledger.ticks(5)]) == ledger.exits_at(5)
+    assert _clean(ledger)
+
+
+def test_position_reduced_across_a_restart_keeps_its_stop(ledger):
+    first = ledger.order()
+    ledger.run([lambda: ledger.fill(first), 100.0, 100.0])
+    ledger.fill(ledger.order(0.4, action="reduce", distance=None), 0.4, action="reduce")
+    ledger.restart()
+    assert ledger.run([100.0, *ledger.ticks(10)]) == ledger.exits_at(10)
+    assert _clean(ledger)
+
+
+def test_reopened_position_gets_the_new_stop_not_the_old_one(ledger):
+    first = ledger.order()
+    ledger.run([lambda: ledger.fill(first), 100.0, 100.0])
+    ledger.fill(ledger.order(action="close", distance=None), action="close")
+    ledger.fill(ledger.order(2.0, distance=20.0), 2.0)
+    ledger.restart()
+    assert ledger.run([100.0, *ledger.ticks(10), *ledger.ticks(20)]) == ledger.exits_at(20)
+    assert _clean(ledger)
+
+
+def test_reopened_without_protection_does_not_inherit_the_old_stop(ledger):
+    first = ledger.order()
+    ledger.run([lambda: ledger.fill(first), 100.0, 100.0])
+    ledger.fill(ledger.order(action="close", distance=None), action="close")
+    ledger.fill(ledger.order(2.0, distance=None), 2.0)
+    ledger.restart()
+    assert ledger.run([100.0, *ledger.ticks(10)]) == []
+    assert _clean(ledger)
+
+
+def test_lost_order_pauses_entries_and_tells_the_owner_without_closing(late):
+    order = late.order()
+    late.restart()
+    late.fill(order)
+    late.query("DELETE FROM pending_orders")
+    assert late.run([100.0, 100.0, *late.ticks(10)]) == []
+    assert late.blocked and late.position
+    assert late.notices == [(late.run_id, [late.KEY])]
+    assert len(late.warnings("error")) == 1
+
+    # A process restart must not forget the pause.
+    assert late.run([100.0, 100.0]) == [] and late.blocked
+    late.query("DELETE FROM qd_strategy_positions")
+    late.run([100.0, 100.0])
+    assert not late.blocked
+
+
+def test_stop_on_the_wrong_side_of_a_late_fill_is_not_silently_ignored(late):
+    order = late.order()
+    late.restart()
+    late.fill(order, average=late.stop_price(12))
+    assert late.run([late.stop_price(12)] * 3) == []
+    assert late.blocked and len(late.notices) == 1
+
+    # Neither a smaller position, a process restart nor a new run makes the stop known.
+    reduce = late.order(0.4, action="reduce", distance=None)
+    assert late.run([late.stop_price(12), lambda: late.fill(reduce, 0.4, action="reduce")] + [late.stop_price(12)] * 2) == []
+    assert late.blocked
+    assert late.run([late.stop_price(12)] * 2) == [] and late.blocked
+    late.restart()
+    assert late.run([late.stop_price(12)] * 2) == [] and late.blocked
+
+
+def test_owner_is_told_once_per_run_through_the_configured_channels(monkeypatch, runtime_db):
+    from app.services import signal_notifier, strategy_lifecycle
+
+    sent = []
+    monkeypatch.setattr("app.services.portfolio_monitor_notifications.resolve_notification_delivery",
+                        lambda _uid, config: config)
+    monkeypatch.setattr(signal_notifier.SignalNotifier, "_deliver_channels",
+                        lambda _self, **values: sent.append(values) or {"browser": {"ok": True}})
+    strategy = {"user_id": 1, "strategy_name": "Demo", "notification_config": {"channels": ["email"]}}
+    for run, legs in ((4360, ["A"]), (4360, ["A"]), (4360, ["A", "B"]), (4361, ["A"])):
+        strategy_lifecycle.notify_unknown_protection(1324, strategy, run, dict.fromkeys(legs, "unknown"))
+    assert [item["payload"]["legs"] for item in sent] == [["A"], ["B"], ["A"]]
+    assert sent[0]["channels"] == ["browser", "email"]

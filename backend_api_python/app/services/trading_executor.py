@@ -46,11 +46,7 @@ from app.services.strategy_runtime.identity import (
 )
 from app.services.strategy_runtime.order_intents import OrderIntentService
 from app.services.strategy_runtime.scheduler import CooperativeRuntimeScheduler
-from app.services.strategy_runtime.protection_carryover import (
-    carry_over_protection,
-    held_positions,
-    load_previous_session,
-)
+from app.services.strategy_runtime.protection_carryover import PositionProtection
 from app.services.strategy_runtime.state import (
     RuntimeStateStore,
     RuntimeStateUnavailableError,
@@ -114,6 +110,7 @@ class TradingExecutor:
         self._runtime_fencing_tokens: dict[int, int] = {}
         self._runtime_handoff_ids: set[int] = set()
         self._bar_event_pending: dict[int, threading.Event] = {}
+        self._unknown_protection: dict[int, dict[str, str]] = {}
         self._routing_streams_by_strategy: dict[int, set[BarStreamKey]] = {}
         self._routing_stream_subscriptions: dict[BarStreamKey, Any] = {}
         self._routing_stream_ref_counts: dict[BarStreamKey, int] = {}
@@ -1052,8 +1049,12 @@ class TradingExecutor:
             )
             if run_id <= 0:
                 raise RuntimeStateUnavailableError()
-            new_run = not read_state_with_retry(
-                lambda: self._restore_session(session, state_store, strategy_id, run_id), stop_event,
+            position_protection = PositionProtection(
+                session, strategy_id, run_id,
+                read_state_with_retry(
+                    lambda: self._restore_session(session, state_store, strategy_id, run_id), stop_event,
+                ),
+                virtual=execution_mode == "signal",
             )
             saved_protection = None
             state_read_failed = False
@@ -1204,9 +1205,7 @@ class TradingExecutor:
                         candidates,
                         strategy=strategy,
                     )
-                    if new_run:
-                        self._adopt_previous_protection(session, strategy_id, run_id, positions)
-                        new_run = False
+                    self._check_position_protection(position_protection, strategy_id, strategy, run_id, positions)
                     quotes_started = time.monotonic()
                     snapshot = market_price_feed.snapshot(max_age_seconds=stream_max_age) if market_price_feed else None
                     fresh_prices = snapshot.prices if snapshot else load_rest_prices()
@@ -1718,8 +1717,9 @@ class TradingExecutor:
                         break
                     save_started = time.monotonic()
                     session_state = session.session_snapshot()
-                    protection = session_state.get("protection") or {}
-                    protection = (protection.get("specs"), protection.get("positions"))
+                    protection = session_state.setdefault("protection", {})
+                    protection["unresolved"] = dict(position_protection.unresolved)
+                    protection = (protection.get("specs"), protection.get("positions"), protection["unresolved"])
                     # A fill or new stop must be durable before any restart can read it.
                     if state_store.save(
                         session_state,
@@ -1899,6 +1899,7 @@ class TradingExecutor:
                         "Strategy sandbox cleanup failed: strategy=%s",
                         strategy_id,
                     )
+            self._unknown_protection.pop(strategy_id, None)
             for subscription in bar_subscriptions:
                 subscription.close()
             if event_subscription_repository is not None:
@@ -1938,39 +1939,45 @@ class TradingExecutor:
                     self._bar_event_pending.pop(strategy_id, None)
 
     @staticmethod
-    def _restore_session(session, state_store, strategy_id, run_id) -> bool:
-        """Restore this run's own saved state; return False when it has none yet."""
+    def _restore_session(session, state_store, strategy_id, run_id) -> dict[str, Any] | None:
+        """Restore this run's own saved state; return its protection, or None when it has none yet."""
         own_state = state_store.load()
         if own_state:
             session.restore_session_snapshot(own_state)
-            return True
+            return own_state.get("protection") or own_state
         legacy = RuntimeStateStore(
             strategy_id=strategy_id, strategy_run_id=run_id, state_key="protection",
         ).load()
         session.restore_protection_snapshot(legacy)
-        return bool(legacy)
+        return legacy or None
 
-    @staticmethod
-    def _adopt_previous_protection(session, strategy_id, run_id, positions) -> None:
-        """Take over protection for positions the previous run left open and unchanged."""
-        if not held_positions(positions):
-            return
-        previous_run, previous = load_previous_session(strategy_id, run_id)
-        carried, unprotected = carry_over_protection(previous, positions)
-        if carried["specs"]:
-            session.restore_protection_snapshot(carried)
+    def _check_position_protection(self, protection, strategy_id, strategy, run_id, positions) -> None:
+        """Give changed positions the protection of their own orders, or hold new entries and say why."""
+        waiting = bool(self._unknown_protection.get(strategy_id))
+        given, problems = protection.check(positions)
+        self._unknown_protection[strategy_id] = protection.unresolved
+        if given:
             append_strategy_log(
                 strategy_id, "info",
-                f"Position protection carried over from run {previous_run}: {', '.join(carried['specs'])}",
+                "Position protection restored from the previous run and the filled orders: " + ", ".join(given),
             )
-        if unprotected:
-            details = "; ".join(f"{key}: {reason}" for key, reason in list(unprotected.items())[:5])
+        if problems:
+            details = "; ".join(f"{key}: {problem}" for key, problem in problems.items())
             message = (
-                f"{len(unprotected)} open position(s) have no active stop or take-profit in the "
-                f"strategy runtime after this start. Review them manually. {details}"
+                "The correct stop could not be determined, so new entries are paused and nothing was closed "
+                f"automatically. Review these positions manually. {details}"
             )
-            logger.warning("Strategy %s: %s", strategy_id, message)
-            append_strategy_log(strategy_id, "warning", message)
+            logger.error("Strategy %s: %s", strategy_id, message)
+            append_strategy_log(strategy_id, "error", message)
+            from app.services.strategy_lifecycle import notify_unknown_protection
+
+            # Delivery may take seconds; the other stops must keep running.
+            threading.Thread(
+                target=notify_unknown_protection, args=(strategy_id, strategy, run_id, dict(problems)),
+                name=f"protection-notice-{strategy_id}", daemon=True,
+            ).start()
+        elif waiting and not protection.unresolved:
+            append_strategy_log(strategy_id, "info", "Position protection is known again; new entries resumed")
 
     def _execute_strategy_v2_intent(
         self,
@@ -2129,6 +2136,9 @@ class TradingExecutor:
         requested_execution_mode = str(
             values.get("execution_mode") or "signal"
         ).strip().lower()
+        if (self._unknown_protection.get(strategy_id)
+                and str(values.get("signal_type") or "").startswith(("open_", "add_"))):
+            return False
         # A fatal worker error stops the strategy through the database.  The
         # current runtime callback may still hold more intents, so enforce the
         # lifecycle state again at the queue boundary to prevent a burst of

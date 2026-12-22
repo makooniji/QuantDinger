@@ -172,6 +172,7 @@ def test_queue_guard_blocks_off_hours_before_budget_or_gateway(clock, action):
 
     clock[0] = at("2026-11-25T09:00:00Z")
     executor = object.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._load_strategy = Mock(return_value={"status": "running", "market_category": "USStock"})
     executor.order_gateway = Mock()
     assert executor._execute_signal(strategy_id=1, execution_mode="live", signal_type=action) is False

@@ -101,6 +101,7 @@ def _member() -> dict:
 
 def test_target_percent_opens_position_with_explicit_quantity():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: []
     captured = {}
 
@@ -137,6 +138,7 @@ def test_target_percent_opens_position_with_explicit_quantity():
 
 def test_equity_intent_matches_legacy_venue_suffixed_candidate_and_frame():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: []
     captured = {}
     executor._execute_signal = lambda **kwargs: captured.update(kwargs) or True
@@ -173,6 +175,7 @@ def test_equity_intent_matches_legacy_venue_suffixed_candidate_and_frame():
 
 def test_live_target_percent_compounds_with_strategy_equity():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: []
     captured = {}
 
@@ -257,6 +260,7 @@ def test_direction_constraints_convert_opposite_targets_to_flat():
 
 def test_target_zero_closes_existing_long_position():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: [{"side": "long", "size": 3.0}]
     captured = {}
 
@@ -289,6 +293,7 @@ def test_target_zero_closes_existing_long_position():
 
 def test_hedged_target_updates_only_the_requested_leg():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: [
         {"side": "long", "size": 2.0},
         {"side": "short", "size": 5.0},
@@ -325,6 +330,7 @@ def test_hedged_target_updates_only_the_requested_leg():
 
 def test_live_reversal_waits_for_close_fill_before_opening_opposite_side():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: [{"side": "long", "size": 3.0}]
     calls = []
     executor._execute_signal = lambda **kwargs: calls.append(kwargs) or True
@@ -355,6 +361,7 @@ def test_live_reversal_waits_for_close_fill_before_opening_opposite_side():
 
 def test_long_only_negative_target_closes_long_without_short_entry():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: [{"side": "long", "size": 3.0}]
     calls = []
     executor._execute_signal = lambda **kwargs: calls.append(kwargs) or True
@@ -385,6 +392,7 @@ def test_long_only_negative_target_closes_long_without_short_entry():
 
 def test_long_only_negative_target_is_noop_after_position_is_flat():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: []
     calls = []
     executor._execute_signal = lambda **kwargs: calls.append(kwargs) or True
@@ -413,6 +421,7 @@ def test_long_only_negative_target_is_noop_after_position_is_flat():
 
 def test_target_rebalance_skips_sub_dollar_dust_order():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._get_current_positions = lambda *_args: [{"side": "long", "size": 10.0}]
     calls = []
     executor._execute_signal = lambda **kwargs: calls.append(kwargs) or True
@@ -471,6 +480,7 @@ def test_alpaca_residual_close_is_filtered_before_queueing(
     size, target, kind, mode, market, member_exchange, exchange_config, expected_action,
 ):
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     positions = [{"side": "long", "size": size}] if size else []
     executor._get_current_positions = lambda *_args: positions
     calls = []
@@ -560,6 +570,7 @@ def test_live_order_carries_run_sizing_diagnostics(lease_owned):
 
 def test_live_order_is_not_submitted_when_position_leg_has_inflight_work():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._load_strategy = lambda _strategy_id: {
         "user_id": 12,
         "direction_mode": "both",
@@ -596,6 +607,7 @@ def test_live_order_is_not_submitted_when_position_leg_has_inflight_work():
 
 def test_stopped_live_strategy_does_not_queue_remaining_callback_orders():
     executor = TradingExecutor.__new__(TradingExecutor)
+    executor._unknown_protection = {}
     executor._load_strategy = lambda _strategy_id: {
         "user_id": 12,
         "status": "stopped",

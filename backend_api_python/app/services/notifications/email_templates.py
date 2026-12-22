@@ -136,6 +136,9 @@ def render_strategy_event_email(payload, language="en-US"):
             labels["stop_title"], rows, language=language,
             subtitle=labels["batch_note"] if batch else "", note=labels["stop_note"],
         )
+    if payload["event"] == "qd.strategy.unknown_protection":
+        lines = [line for line in payload["message"].splitlines() if line]
+        return _shell(payload["title"], "".join(map(_paragraph, lines)), language)
 
     rebalance = strategy_messages(language)["rebalance"]
     rows += [(labels["batch"], payload["group_id"][:12]), (labels["total"], len(payload["orders"]))]
