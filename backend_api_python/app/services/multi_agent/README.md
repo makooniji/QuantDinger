@@ -99,4 +99,17 @@ answered. A failed send is shown, not tried again.
 | Event | When |
 | --- | --- |
 | Entry signal | Each new opening of a running simulated strategy, once |
+| Trend | The direction a strategy computes has turned; at most once an hour per strategy |
+| Close or stop | Each simulated exit |
+| Strategy error | The same error of a strategy at most once in 6 hours |
+| Outage | No price for 3 minutes or no heartbeat for 5, in one notice for all strategies; one more when all are back |
+| Desk | The rating changed or the paper account traded; a repeated rating stays silent |
+| Daily report | 08:00 Beijing time, also without trades: positions, profit, missing conditions, desk and lab |
 | Lab | The night's batch failed for good, or an idea passed the final test |
+
+A strategy with its own notification channels already tells you about its fills. For an exit, this job reads which channels
+worked and only uses the others. An opening gives two messages: the strategy's fill, and the entry signal that asks for your
+decision. Error, trend, outage and daily checks are plain code without Claude calls.
+
+The HUD home page speaks new notices in voice mode, except the daily report. The trade page shows the channels that are on,
+the latest notices with each channel's result, and why there is no entry signal now. Tokens and chat ids never reach the vault.

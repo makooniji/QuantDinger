@@ -60,7 +60,7 @@ index 0000000..702438b
 +}
 diff --git a/jarvis-v2/app/api/trade/route.ts b/jarvis-v2/app/api/trade/route.ts
 new file mode 100644
-index 0000000..d3bc25a
+index 0000000..930279f
 --- /dev/null
 +++ b/jarvis-v2/app/api/trade/route.ts
 @@ -0,0 +1,20 @@
@@ -76,10 +76,10 @@ index 0000000..d3bc25a
 +  try {
 +    const { vault } = await bridge("/status");
 +    setVaultRoot(vault);
-+    const { metrics, desk, lab, signals, watch } = await readCachedVaultState();
++    const { metrics, desk, lab, signals, watch, notices } = await readCachedVaultState();
 +    const file = path.join(vault, "system", "metrics", "strategy-results.json");
 +    const strategies = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
-+    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, watch, strategies }, { headers: { "Cache-Control": "no-store" } });
++    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, watch, notices, strategies }, { headers: { "Cache-Control": "no-store" } });
 +  } catch {
 +    return Response.json({ error: "Trade data unavailable" }, { status: 503 });
 +  }
@@ -147,10 +147,10 @@ index 0000000..e922788
 +export default function Page() { return <TradeBrain />; }
 diff --git a/jarvis-v2/app/trade/trade.css b/jarvis-v2/app/trade/trade.css
 new file mode 100644
-index 0000000..61944c7
+index 0000000..5e51073
 --- /dev/null
 +++ b/jarvis-v2/app/trade/trade.css
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,161 @@
 +/* The trade page. Gains and losses always carry a sign as well as a colour. */
 +.tb {--card:#0d1015d9;--edge:#ffffff14;--text:#eef1f6;--dim:#9aa3b2;--up:#3cc4ba;--down:#f08a74;--mono:ui-monospace,"SF Mono",Menlo,monospace;
 +  position:fixed;inset:0;overflow-y:auto;color:var(--text);font:13px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;
@@ -232,6 +232,12 @@ index 0000000..61944c7
 +.tb-needs small {display:block;font-size:11px;font-variant-numeric:tabular-nums;}
 +.tb .tb-trigger {display:grid;gap:4px;color:var(--text);}
 +
++.tb-notices ul {display:grid;gap:2px;margin:10px 0;list-style:none;}
++.tb-notices li {display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-top:1px solid var(--edge);font-size:12px;}
++.tb-notices time {color:var(--dim);font-variant-numeric:tabular-nums;}
++.tb-notices li button {font-weight:500;overflow-wrap:anywhere;}
++.tb-notices li span:not(.tb-down) {color:var(--dim);}
++
 +.tb-steps {display:grid;grid-template-columns:repeat(5,1fr);}
 +.tb-steps div {display:grid;}
 +.tb-steps span {font-size:12px;color:var(--dim);}
@@ -303,6 +309,7 @@ index 0000000..61944c7
 +  .tb-brain {margin-top:8px;}
 +  .tb-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
 +  .tb-card {overflow-x:auto;}
++  .tb-notices li {grid-template-columns:minmax(0,1fr);}
 +}
 +@media(prefers-reduced-motion:reduce){.tb-pulse {display:none;}}
 diff --git a/jarvis-v2/components/EntryWatch.tsx b/jarvis-v2/components/EntryWatch.tsx
@@ -380,20 +387,21 @@ index 0000000..ecd6c7b
 +  );
 +}
 diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
-index 998ff4b..921e8df 100644
+index 998ff4b..2186ac0 100644
 --- a/jarvis-v2/components/HUD.tsx
 +++ b/jarvis-v2/components/HUD.tsx
-@@ -4,7 +4,8 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
+@@ -4,7 +4,9 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
  import {SKILLS} from '../../obsidian-v2/shared/contract.mjs';
  import { memo, useCallback, useEffect, useRef, useState } from "react";
  import dynamic from "next/dynamic";
 -import type { VaultState, Metric } from "@/lib/vault";
 +import type { VaultState, Metric, DeskState, LabState } from "@/lib/vault";
 +import { labFailure, useLabDecision } from "@/lib/labDecision";
++import { claimSpeech, releaseSpeech } from "@/lib/spoken";
  import { voice, voicePrefs } from "@/lib/voiceClient";
  import {initialLive,type LiveSnapshot} from '../../obsidian-v2/shared/live-session';
  import {liveLabel,liveToggleLabel} from '../../obsidian-v2/shared/live-controls';
-@@ -69,11 +70,11 @@ function findMetric(metrics: Metric[], source: string, metric: string): Metric |
+@@ -69,11 +71,11 @@ function findMetric(metrics: Metric[], source: string, metric: string): Metric |
  }
  
  // relative age of an ISO timestamp; stale = older than two missed 6h pulls
@@ -407,7 +415,7 @@ index 998ff4b..921e8df 100644
    const m = Math.floor(ms / 60000);
    if (m < 1) return { label: "now", stale };
    if (m < 60) return { label: `${m}m`, stale };
-@@ -206,13 +207,21 @@ function runAnnouncement(skill: string, status: string, summary: string, label?:
+@@ -206,13 +208,21 @@ function runAnnouncement(skill: string, status: string, summary: string, label?:
  // panels (memoized — only re-render when their slice of state changes)
  // ---------------------------------------------------------------------------
  
@@ -433,7 +441,7 @@ index 998ff4b..921e8df 100644
    return (
      <span className="label">
        <i className={`status-dot ${m.status !== "ok" ? m.status : ""}`} />
-@@ -239,15 +248,15 @@ const Vitals = memo(function Vitals({ state, hot, provider }: { state: VaultStat
+@@ -239,15 +249,15 @@ const Vitals = memo(function Vitals({ state, hot, provider }: { state: VaultStat
          if (!m) return null;
          const dw = m.deltaWeek;
          const deltaCls = !dw ? "zero" : dw < 0 ? "neg" : "";
@@ -452,7 +460,7 @@ index 998ff4b..921e8df 100644
              </span>
              <div className="spark-row">
                <Sparkline animated points={m.history.map((h) => h.value)} />
-@@ -484,6 +493,90 @@ const Priorities = memo(function Priorities({
+@@ -484,6 +494,90 @@ const Priorities = memo(function Priorities({
    );
  });
  
@@ -543,7 +551,7 @@ index 998ff4b..921e8df 100644
  // recent deliverables — every run that produced a document, newest first.
  // The reveal chip is one-shot; this is the persistent trail.
  const Documents = memo(function Documents({
-@@ -848,6 +941,10 @@ export default function HUD() {
+@@ -848,6 +942,10 @@ export default function HUD() {
      },
      [pushLine]
    );
@@ -554,27 +562,34 @@ index 998ff4b..921e8df 100644
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.liveReport)?current.filter(card=>!card.liveReport):current)},[liveCall.state]);
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.target.startsWith('live:'))?current.filter(card=>!card.target.startsWith('live:')):current)},[liveCall.state]);
  
-@@ -1106,6 +1203,19 @@ export default function HUD() {
+@@ -1106,6 +1204,26 @@ export default function HUD() {
      });
    }, [state,voiceSettings.prefs.voiceMode]);
  
 +  // Read each entry signal aloud once while it waits; the decision happens on the trade page.
-+  const spokenSignalsRef = useRef<Set<number>>(new Set());
 +  useEffect(() => {
 +    if (!state?.signals || !localTaskSpeech(voiceSettings.prefs.voiceMode)) return;
 +    for (const s of state.signals.pending) {
-+      if (spokenSignalsRef.current.has(s.id) || s.expires_at * 1000 < Date.now()) continue;
-+      spokenSignalsRef.current.add(s.id);
++      if (s.expires_at * 1000 < Date.now() || !claimSpeech(`signal:${s.id}`)) continue;
 +      const verdict = s.analysis?.verdict === "enter" ? "交易大脑建议入场" : s.analysis?.verdict === "wait" ? "交易大脑建议观望" : "交易大脑未能分析";
 +      void voice.announce(`signal:${s.id}`, `${s.strategy_name}出现${s.side === "long" ? "开多" : "开空"}信号，价格${Math.round(s.price)}。${verdict}。请在十五分钟内到交易大脑审批。`)
-+        .catch(() => spokenSignalsRef.current.delete(s.id));
++        .catch(() => releaseSpeech(`signal:${s.id}`));
++    }
++  }, [state, voiceSettings.prefs.voiceMode]);
++
++  // The other notices: exits, trend changes, errors, outages. An old one stays on the trade page and is not read out late.
++  useEffect(() => {
++    if (!state?.notices || !localTaskSpeech(voiceSettings.prefs.voiceMode)) return;
++    for (const n of [...state.notices.recent].reverse()) {
++      if (!n.speech || Date.now() / 1000 - n.created_at > 600 || !claimSpeech(`notice:${n.id}`)) continue;
++      void voice.announce(`notice:${n.id}`, n.speech).catch(() => releaseSpeech(`notice:${n.id}`));
 +    }
 +  }, [state, voiceSettings.prefs.voiceMode]);
 +
    const onQueued = useCallback(
      (skill: string, ok: boolean, id?:string) => {
        pushLine(ok ? "sys" : "err", ok ? `workflow queued → ${skill}` : `could not queue → ${skill}`);
-@@ -1143,7 +1253,7 @@ export default function HUD() {
+@@ -1143,7 +1261,7 @@ export default function HUD() {
          <button aria-pressed={provider === "claude"} disabled={selecting} onClick={() => void chooseProvider("claude").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 2l8 20M2 8l20 8M2 16l20-8M8 22l8-20" /></svg>Claude Code</button>
          <button aria-pressed={provider === "codex"} disabled={selecting} onClick={() => void chooseProvider("codex").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18" /></svg>Codex</button>
        </nav>
@@ -583,7 +598,7 @@ index 998ff4b..921e8df 100644
        {selectionError && <div role="alert" className="selection-error">{selectionError}</div>}
  
        <div className="scrim scrim-l" aria-hidden="true" />
-@@ -1156,6 +1266,7 @@ export default function HUD() {
+@@ -1156,6 +1274,7 @@ export default function HUD() {
  
          <div className="hud-left">
            {state && <Vitals state={state} hot={hotPanels.includes("vitals")} provider={provider} />}
@@ -591,7 +606,7 @@ index 998ff4b..921e8df 100644
            {state && (
              <Priorities
                state={state}
-@@ -1264,6 +1375,7 @@ export default function HUD() {
+@@ -1264,6 +1383,7 @@ export default function HUD() {
              onQueued={onQueued}
            />
            <AudioIO mode={mode} voiceMode={voiceMode} call={liveCall} message={voiceMessage} provider={provider} tasks={work.tasks} target={work.target} selectionError={work.selectionError} onTarget={async id=>{setVoiceMessage('');await work.selectVoice(id);voice.syncLiveContext()}} onOpen={()=>work.setOpen(true)} />
@@ -599,6 +614,49 @@ index 998ff4b..921e8df 100644
            {state && <details className="dashboard-details"><summary>Schedule <span>{state.daily?.date||'Today'}</span></summary><Schedule state={state} hot={hotPanels.includes("schedule")} /></details>}
            {state && <Wire state={state} onOpen={openReport} />}
          </div>
+diff --git a/jarvis-v2/components/NoticeStatus.tsx b/jarvis-v2/components/NoticeStatus.tsx
+new file mode 100644
+index 0000000..4b588cc
+--- /dev/null
++++ b/jarvis-v2/components/NoticeStatus.tsx
+@@ -0,0 +1,37 @@
++"use client";
++
++import type { Notice, NoticesState } from "@/lib/vault";
++
++const CHANNELS: Record<string, string> = { browser: "浏览器铃铛", telegram: "Telegram" };
++const clock = (at: number) => new Date(at * 1000).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
++
++const failed = (n: Notice) => !n.results || Object.values(n.results).some((r) => !r.ok);
++const outcome = (n: Notice) => (n.results
++  ? Object.entries(n.results).map(([name, r]) => `${CHANNELS[name] ?? name} ${r.ok ? (r.by ? "已由策略发送" : "已送达") : `失败：${r.error || "原因不明"}`}`).join("，")
++  : "没有发出：服务在发送前中断");
++
++/** Which channels are on and how the latest notices went. QuantDinger never puts the token or chat id in this data. */
++export default function NoticeStatus({ notices, onRead }: { notices: NoticesState; onRead: (title: string, content: string) => void }) {
++  const last = notices.recent[0];
++  return (
++    <section className="tb-card tb-notices">
++      <header><h2>通知状态</h2><span>已启用：{notices.channels.map((c) => CHANNELS[c] ?? c).join("、")}</span></header>
++      {!notices.channels.includes("telegram") && <p>Telegram 没有开启，可以在 QuantDinger 的个人资料里打开。</p>}
++      {last ? (
++        <>
++          <p>最近一次：{clock(last.created_at)}，<b className={failed(last) ? "tb-down" : "tb-up"}>{outcome(last)}</b></p>
++          <ul>
++            {notices.recent.slice(0, 6).map((n) => (
++              <li key={n.id}>
++                <time>{clock(n.created_at)}</time>
++                <button className="tb-link" onClick={() => onRead(n.title, n.text)}>{n.title}</button>
++                <span className={failed(n) ? "tb-down" : ""}>{outcome(n)}</span>
++              </li>
++            ))}
++          </ul>
++        </>
++      ) : <p>还没有发过通知。每天早上 8 点会有一条日报。</p>}
++      <p>语音只在 Jarvis 主页打开、并且开着语音模式时播报。</p>
++    </section>
++  );
++}
 diff --git a/jarvis-v2/components/ParticleSphere.tsx b/jarvis-v2/components/ParticleSphere.tsx
 new file mode 100644
 index 0000000..df8bd41
@@ -654,16 +712,17 @@ index 0000000..df8bd41
 +}
 diff --git a/jarvis-v2/components/TradeBrain.tsx b/jarvis-v2/components/TradeBrain.tsx
 new file mode 100644
-index 0000000..4958d44
+index 0000000..9335eae
 --- /dev/null
 +++ b/jarvis-v2/components/TradeBrain.tsx
-@@ -0,0 +1,424 @@
+@@ -0,0 +1,427 @@
 +"use client";
 +
 +import { useEffect, useMemo, useState, type PointerEvent } from "react";
-+import type { DeskState, LabState, Metric, SignalsState, WatchState } from "@/lib/vault";
++import type { DeskState, LabState, Metric, NoticesState, SignalsState, WatchState } from "@/lib/vault";
 +import { labFailure, useLabDecision } from "@/lib/labDecision";
 +import EntryWatch from "./EntryWatch";
++import NoticeStatus from "./NoticeStatus";
 +import ParticleSphere from "./ParticleSphere";
 +import ReportOverlay from "./ReportOverlay";
 +
@@ -677,7 +736,7 @@ index 0000000..4958d44
 +  id: number; name: string; timeframe: string; market: string; leverage: number; error: string | null; result: Result | null;
 +  paper: { since: string; pnl: number; fills: number };
 +}
-+interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; watch: WatchState | null; strategies: Strategy[] }
++interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; watch: WatchState | null; notices: NoticesState | null; strategies: Strategy[] }
 +type Read = (title: string, content: string) => void;
 +
 +const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -760,7 +819,7 @@ index 0000000..4958d44
 +  );
 +}
 +
-+function Waiting({ lab, signals, onRead }: { lab: LabState; signals: SignalsState | null; onRead: Read }) {
++function Waiting({ lab, signals, quiet, onRead }: { lab: LabState; signals: SignalsState | null; quiet?: string; onRead: Read }) {
 +  const { sent, decide } = useLabDecision({ sending: "正在提交…", approved: "正在启动模拟盘…", rejected: "已否决", failed: "没有保存成功，请再试" });
 +  const listening = Date.now() / 1000 - lab.alive < 1200;
 +  return (
@@ -786,6 +845,7 @@ index 0000000..4958d44
 +        );
 +      })}
 +      {!lab.waiting.length && !signals?.pending.length && <p>现在没有要你决定的事。策略出现入场信号，或实验室有策略通过全部测试时，会出现在这里。</p>}
++      {!signals?.pending.length && quiet && <p>暂无信号：{quiet}</p>}
 +      {!listening && <p className="tb-down">多 Agent 服务没有响应，按钮暂时不可用。</p>}
 +      {lab.latest.length > 0 && (
 +        <button className="tb-foot" onClick={() => onRead("最近一批想法", lab.report)}>最近一批想法（{lab.latest.length}）<span aria-hidden="true">›</span></button>
@@ -1031,7 +1091,7 @@ index 0000000..4958d44
 +  }, []);
 +  const read: Read = (path, content) => setReport({ path, content });
 +
-+  const { lab = null, desk = null, signals = null, watch = null, strategies = [] } = data ?? {};
++  const { lab = null, desk = null, signals = null, watch = null, notices = null, strategies = [] } = data ?? {};
 +  const now = Date.now() / 1000;
 +  const testing = !!lab && (lab.status === "testing" || lab.status === "proposing") && now - lab.updated < 1200;
 +  const debating = desk?.status === "running" && now - desk.updated < 600;
@@ -1069,10 +1129,11 @@ index 0000000..4958d44
 +                  </div>
 +                  <Brain lab={lab} busy={testing || debating} />
 +                </div>
-+                <Waiting lab={lab} signals={signals} onRead={read} />
++                <Waiting lab={lab} signals={signals} quiet={notices?.quiet} onRead={read} />
 +              </div>
 +            )}
 +            {data && !lab && <p className="tb-empty">策略实验室还没有数据。请确认 agents-worker 已启动。</p>}
++            {notices && <NoticeStatus notices={notices} onRead={read} />}
 +            {lab && <Funnel lab={lab} />}
 +            {desk && <Desk desk={desk} running={debating} onRead={read} />}
 +          </>
@@ -1108,11 +1169,46 @@ index 0000000..822bee6
 +  };
 +  return { sent, decide };
 +}
+diff --git a/jarvis-v2/lib/spoken.ts b/jarvis-v2/lib/spoken.ts
+new file mode 100644
+index 0000000..e11692a
+--- /dev/null
++++ b/jarvis-v2/lib/spoken.ts
+@@ -0,0 +1,29 @@
++const KEY = "qd-spoken";
++const here = new Set<string>(); // still right when the browser refuses storage
++
++function stored(): string[] {
++  try {
++    const value = JSON.parse(localStorage.getItem(KEY) ?? "[]");
++    return Array.isArray(value) ? value : [];
++  } catch {
++    return [];
++  }
++}
++function store(ids: string[]) {
++  try { localStorage.setItem(KEY, JSON.stringify(ids.slice(-200))); } catch { /* the set above still counts */ }
++}
++
++/** True the first time an event is to be read aloud, also after the page was reloaded or in a second tab. */
++export function claimSpeech(id: string): boolean {
++  const ids = stored();
++  if (here.has(id) || ids.includes(id)) return false;
++  here.add(id);
++  store([...ids, id]);
++  return true;
++}
++
++/** Speaking failed: the event may be tried again. */
++export function releaseSpeech(id: string) {
++  here.delete(id);
++  store(stored().filter((item) => item !== id));
++}
 diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
-index 45a8dea..be273f2 100644
+index 45a8dea..59a9bcd 100644
 --- a/jarvis-v2/lib/vault.ts
 +++ b/jarvis-v2/lib/vault.ts
-@@ -83,7 +83,68 @@ export interface DailyNote {
+@@ -83,7 +83,76 @@ export interface DailyNote {
    focus: string;
  }
  
@@ -1173,7 +1269,15 @@ index 45a8dea..be273f2 100644
 +}
 +export interface WatchState { updated: number; strategies: WatchedStrategy[] }
 +
++/** Notices already sent, written by app/services/multi_agent/notices.py through hud.py. */
++export interface Notice {
++  id: number; kind: string; title: string; text: string; speech: string | null; created_at: number;
++  results: Record<string, { ok: boolean; error?: string; by?: string }> | null; // null: the worker stopped before sending
++}
++export interface NoticesState { updated: number; channels: string[]; recent: Notice[]; quiet: string }
++
  export interface VaultState {
++  notices?: NoticesState | null;
 +  watch?: WatchState | null;
 +  desk?: DeskState | null;
 +  lab?: LabState | null;
@@ -1181,7 +1285,7 @@ index 45a8dea..be273f2 100644
    generated_at: string;
    vault_root: string;
    metrics: Metric[];
-@@ -184,6 +245,65 @@ export function readRunnerStatus(): RunnerStatus | null {
+@@ -184,6 +253,70 @@ export function readRunnerStatus(): RunnerStatus | null {
    };
  }
  
@@ -1244,10 +1348,15 @@ index 45a8dea..be273f2 100644
 +  return j && Array.isArray(j.strategies) ? j : null;
 +}
 +
++export function readNotices(): NoticesState | null {
++  const j = safeJson<NoticesState>(path.join(VAULT_ROOT, "system", "metrics", "trade-notices.json"));
++  return j && Array.isArray(j.recent) && Array.isArray(j.channels) ? j : null;
++}
++
  // --- latest-video.json --------------------------------------------------------
  export function readLatestVideo(): LatestVideo | null {
    const j = safeJson<Record<string, unknown>>(
-@@ -696,6 +816,10 @@ export function readVaultState(includeRuntime=true): VaultState {
+@@ -696,6 +829,11 @@ export function readVaultState(includeRuntime=true): VaultState {
      generated_at: new Date().toISOString(),
      vault_root: VAULT_ROOT,
      metrics: readMetrics(),
@@ -1255,6 +1364,31 @@ index 45a8dea..be273f2 100644
 +    lab: readLab(),
 +    signals: readSignals(),
 +    watch: readWatch(),
++    notices: readNotices(),
      runner: includeRuntime?readRunnerStatus():null as any,
      latestVideo: readLatestVideo(),
      daily: readDailyNote(),
+diff --git a/jarvis-v2/tests/spoken.test.ts b/jarvis-v2/tests/spoken.test.ts
+new file mode 100644
+index 0000000..6b636a8
+--- /dev/null
++++ b/jarvis-v2/tests/spoken.test.ts
+@@ -0,0 +1,18 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { claimSpeech, releaseSpeech } from "../lib/spoken";
++
++test("an event is read aloud once, also after a reload, and again only when speaking failed", () => {
++  const data = new Map<string, string>();
++  (globalThis as any).localStorage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v) };
++  assert.equal(claimSpeech("notice:1"), true);
++  assert.equal(claimSpeech("notice:1"), false);
++  assert.deepEqual(JSON.parse(data.get("qd-spoken")!), ["notice:1"]);
++  releaseSpeech("notice:1");
++  assert.equal(claimSpeech("notice:1"), true);
++  data.set("qd-spoken", JSON.stringify(["notice:2"])); // said by another tab
++  assert.equal(claimSpeech("notice:2"), false);
++  (globalThis as any).localStorage = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
++  assert.equal(claimSpeech("notice:3"), true);
++  assert.equal(claimSpeech("notice:3"), false);
++});

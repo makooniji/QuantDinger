@@ -512,6 +512,9 @@ class MultiAgentPostgres(unittest.TestCase):
     def told(self, kind):
         return [n for n in notices.view(1)["recent"] if n["kind"] == kind]
 
+    def sweep(self, check, now=None):
+        check(1, now or int(time.time()))
+
     def test_the_watch_runs_once_per_candle_and_shows_reasons(self):
         self.add_strategy()
         good = {"bar": int(time.time()) // 900 * 900, "price": 100.0, "direction": "short", "reason": "", "reversal": 2, "conditions": {}, "triggers": []}
@@ -530,6 +533,105 @@ class MultiAgentPostgres(unittest.TestCase):
             assert study.call_count == 2, "a failure is tried again"
         shown = watch.view(1)[0]
         assert "RuntimeError" in shown["reason"] and "price" not in shown, "no old or invented numbers beside a reason"
+
+    def test_a_trend_change_is_told_once_and_not_while_it_flickers(self):
+        self.add_strategy()
+        turn = lambda direction, bar: common.run("""INSERT INTO qd_agent_watch (strategy_id, user_id, key, data, updated_at) VALUES (7, 1, '', %s, 1)
+            ON CONFLICT (strategy_id) DO UPDATE SET data = EXCLUDED.data""", lab.json.dumps({"direction": direction, "bar": bar, "price": 100.0}))
+        now = int(time.time())
+        turn("short", 1)
+        self.sweep(notices.tell_trend, now)
+        assert not self.told("trend"), "the first reading is only remembered"
+        turn("long", 2)
+        self.sweep(notices.tell_trend, now)
+        self.sweep(notices.tell_trend, now)
+        turn("short", 3)
+        self.sweep(notices.tell_trend, now + 60)
+        turn("long", 4)
+        self.sweep(notices.tell_trend, now + 120)
+        assert [n["title"] for n in self.told("trend")] == ["S7：趋势转为多头"]
+        turn("short", 5)
+        self.sweep(notices.tell_trend, now + notices.TREND_QUIET)
+        assert len(self.told("trend")) == 2 and self.told("trend")[0]["speech"] == "S7：趋势转为空头"
+
+    def test_an_exit_is_told_once_on_the_channels_the_strategy_missed(self):
+        from app.services.signal_notifier import SignalNotifier
+
+        self.add_strategy()
+        common.run("UPDATE qd_users SET notification_settings = %s WHERE id = 1", '{"default_channels": ["telegram"], "telegram_chat_id": "1", "telegram_bot_token": "x"}')
+        order = common.insert("INSERT INTO pending_orders (dispatch_note) VALUES ('')")
+        common.run("""INSERT INTO qd_strategy_virtual_trades (user_id, strategy_id, symbol, type, side, price, amount, profit, close_reason, pending_order_id)
+                      VALUES (1, 7, 'BTC/USDT', 'close_short', 'short', 110, 1, -10, 'stop_loss', %s)""", order)
+        with patch.object(SignalNotifier, "_notify_telegram", return_value=(True, "")) as telegram:
+            self.sweep(notices.tell_closes)
+            assert not self.told("close"), "the trading worker is still sending"
+            common.run("UPDATE pending_orders SET dispatch_note = 'virtual_filled=1;notified_ok=browser;fail=telegram'")
+            for _ in range(2):
+                self.sweep(notices.tell_closes)
+            assert telegram.call_count == 1, "telegram failed for the strategy, so it is sent here"
+        exit_ = self.told("close")[0]
+        assert exit_["title"] == "S7：止损平仓（空单）" and "-10.00" in exit_["text"] and exit_["results"]["browser"]["by"] == "strategy"
+        assert common.rows("SELECT COUNT(*) AS n FROM qd_strategy_notifications")[0]["n"] == 0
+
+    def test_errors_and_outages_do_not_flood(self):
+        self.add_strategy()
+        common.run("INSERT INTO qd_agent_watch (strategy_id, user_id, key, data, updated_at) VALUES (7, 1, '', '{}', 1)")
+        log = lambda level, message, ago=0: common.run(
+            "INSERT INTO qd_strategy_logs (strategy_id, level, message, timestamp) VALUES (7, %s, %s, NOW() - %s * INTERVAL '1 second')", level, message, ago)
+        log("error", "timeout after 10 seconds")
+        log("error", "timeout after 12 seconds")
+        log("error", "strategyRuntime.stopTimeout")
+        for _ in range(2):
+            self.sweep(notices.tell_errors)
+        assert [n["text"] for n in self.told("error")] == ["停止超时", "timeout after 10 seconds"]
+
+        now, stale = int(time.time()), "Live price is stale; new entries and runtime exits are paused until recovery"
+        log("warning", stale, ago=400)
+        self.sweep(notices.tell_outage, now)
+        assert not self.told("outage"), "after a gap in our own checks the next one decides"
+        for later in (60, 120):
+            self.sweep(notices.tell_outage, now + later)
+        assert len(self.told("outage")) == 1 and "S7：" in self.told("outage")[0]["text"]
+        log("info", "Live price feed recovered")
+        for later in (180, 240):
+            self.sweep(notices.tell_outage, now + later)
+        assert len(self.told("recovered")) == 1
+        log("warning", stale, ago=20)
+        self.sweep(notices.tell_outage, now + 300)
+        assert len(self.told("outage")) == 1, "a short gap is not an outage"
+        common.run("INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json) VALUES (1, 7, 'health', %s)",
+                   lab.json.dumps({"last_heartbeat_at": now - 600}))
+        self.sweep(notices.tell_outage, now + 360)
+        assert "没有响应" in self.told("outage")[0]["text"]
+
+    def test_the_desk_speaks_up_only_for_a_new_rating_or_a_trade(self):
+        now = int(time.time())
+        done = lambda rating, side=None: common.insert("""INSERT INTO qd_agent_desk_rounds (user_id, bar, started_at, finished_at, status, price, rating, weight, side)
+            VALUES (1, 0, 0, %s, 'done', 100, %s, 0.2, %s)""", now, rating, side)
+        for rating, side in (("Hold", None), ("Hold", None), ("Buy", "buy"), ("Buy", None), ("Buy", "buy")):
+            done(rating, side)
+            for _ in range(2):
+                self.sweep(notices.tell_desk)
+        assert [n["title"] for n in self.told("desk")] == ["交易台：评级 Buy，模拟买入", "交易台：评级 Hold → Buy，模拟买入"]
+        common.run("INSERT INTO qd_agent_desk_trades (user_id, ts, side, price, btc, fee, reason) VALUES (1, %s, 'sell', 95, 0.1, 0, 'stop loss')", now)
+        self.sweep(notices.tell_desk)
+        assert self.told("desk")[0]["title"] == "交易台：止损，模拟卖出"
+
+    def test_the_morning_report_goes_out_daily_even_when_nothing_happened(self):
+        eight = int(datetime(2026, 12, 23, 8, tzinfo=notices.BEIJING).timestamp())
+        self.sweep(notices.tell_daily, eight - 60)
+        assert not self.told("daily")
+        for later in (0, 60, 3600):
+            self.sweep(notices.tell_daily, eight + later)
+        assert len(self.told("daily")) == 1 and "0 个模拟策略" in self.told("daily")[0]["text"] and "昨晚没有运行" in self.told("daily")[0]["text"]
+        self.add_strategy()
+        wait = {"bar": 1, "price": 100.0, "direction": "short", "reason": "", "note": "", "reversal": 2, "triggers": [], "conditions": {
+            "long": [{"text": "快均线高于慢均线", "ok": False, "now": "差 1%"}], "short": [{"text": "x", "ok": False, "now": ""}, {"text": "y", "ok": False, "now": ""}]}}
+        common.run("INSERT INTO qd_agent_watch (strategy_id, user_id, key, data, updated_at) VALUES (7, 1, '', %s, 1)", lab.json.dumps(wait))
+        common.run("INSERT INTO qd_strategy_lab_batches (user_id, night, started_at, finished_at, status, error) VALUES (1, '2026-12-24', 1, 1, 'error', 'usage limit')")
+        self.sweep(notices.tell_daily, eight + notices.DAY)
+        text = self.told("daily")[0]["text"]
+        assert "S7：空仓" in text and "做多还差：快均线高于慢均线（差 1%）" in text and "昨晚失败：Claude 订阅额度用完" in text
 
     def test_one_broken_check_does_not_silence_the_others(self):
         with patch.object(notices, "SWEEPS", (lambda uid, now: 1 / 0, notices.tell_lab)), patch.object(notices.lab, "explain", lambda b: "x"):
