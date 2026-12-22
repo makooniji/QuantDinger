@@ -4,12 +4,33 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any, Dict
+from typing import Any, Callable, Dict, TypeVar
 
 from app.utils.db import get_db_connection
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+STATE_UNAVAILABLE = "strategyRuntime.stateUnavailable"
+_T = TypeVar("_T")
+
+
+class RuntimeStateUnavailableError(RuntimeError):
+    """Persisted runtime state could not be read; this is not an empty state."""
+
+    def __init__(self) -> None:
+        super().__init__(STATE_UNAVAILABLE)
+
+
+def read_state_with_retry(read: Callable[[], _T], stop_event, delays=(1.0, 2.0, 4.0)) -> _T:
+    """Ride out a short database outage, then let the runtime owner start again later."""
+    for delay in delays:
+        try:
+            return read()
+        except RuntimeStateUnavailableError:
+            if stop_event.wait(delay):
+                raise
+    return read()
 
 
 class RuntimeStateStore:
@@ -24,6 +45,7 @@ class RuntimeStateStore:
         self._pending: Dict[str, Any] | None = None
 
     def load(self) -> Dict[str, Any]:
+        """Return the saved state, or an empty dict only when none was saved."""
         if self.strategy_id <= 0:
             return {}
         try:
@@ -46,7 +68,11 @@ class RuntimeStateStore:
                 parsed = json.loads(raw)
                 return parsed if isinstance(parsed, dict) else {}
         except Exception as exc:
-            logger.debug("runtime state load skipped: %s", exc)
+            logger.warning(
+                "Runtime state read failed: strategy=%s run=%s key=%s",
+                self.strategy_id, self.strategy_run_id, self.state_key, exc_info=True,
+            )
+            raise RuntimeStateUnavailableError() from exc
         return {}
 
     def save(

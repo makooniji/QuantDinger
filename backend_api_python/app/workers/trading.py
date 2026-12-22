@@ -10,6 +10,7 @@ import uuid
 
 from app.services.strategy_command_repository import StrategyCommand, StrategyCommandRepository
 from app.services.strategy_runtime.cooldown import exchange_cooldown_seconds
+from app.services.strategy_runtime.state import STATE_UNAVAILABLE
 from app.utils.logger import get_logger
 from app.utils.strategy_runtime_logs import append_strategy_log
 from app.workers.lease_heartbeat import LeaseHeartbeat
@@ -395,7 +396,8 @@ class TradingWorker:
                 return {"strategy_id": strategy_id, "runtime_owner": self.worker_id, "status": "starting", "startup_retry_at": retry_at}
             if not exchange_cooldown_seconds(hint):
                 append_strategy_log(strategy_id, "error", "strategyRuntime.startFailed")
-            stopped = self.executor.stop_strategy(strategy_id, persist_status=False, cancel_orders=False)
+            same_run = {"preserve_run": True} if hint == STATE_UNAVAILABLE else {}
+            stopped = self.executor.stop_strategy(strategy_id, persist_status=False, cancel_orders=False, **same_run)
             if stopped:
                 self._lease_heartbeat.forget_strategy(strategy_id)
                 self.repository.release_strategy_lease(strategy_id=strategy_id, owner_id=self.worker_id)

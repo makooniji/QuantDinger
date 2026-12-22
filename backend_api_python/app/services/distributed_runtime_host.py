@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from app.services.strategy_command_repository import StrategyCommandRepository
 from app.services.strategy_v2.sandbox import live_sandbox_timeout_seconds
 from app.services.strategy_runtime.cooldown import exchange_cooldown_seconds
+from app.services.strategy_runtime.state import STATE_UNAVAILABLE
 from app.services.trading_executor import TradingExecutor
 from app.utils.logger import get_logger
 from app.utils.strategy_runtime_logs import append_strategy_log
@@ -79,7 +80,9 @@ class DistributedRuntimeHost:
         if self.executor.is_running(strategy_id) and (
             self._owned_epochs.get(strategy_id) != epoch or not self._runtime_valid(strategy_id)
         ):
-            if not self.executor.stop_strategy(strategy_id, persist_status=False):
+            # A lost lease is a handoff of the same generation, not a business stop.
+            same_run = {"preserve_run": True} if self._owned_epochs.get(strategy_id) == epoch else {}
+            if not self.executor.stop_strategy(strategy_id, persist_status=False, **same_run):
                 return False
             self._release_runtime(strategy_id)
         started = False
@@ -120,7 +123,8 @@ class DistributedRuntimeHost:
                     epoch,
                     str(hint or "strategyRuntime.startFailed"),
                 )
-                if self.executor.stop_strategy(strategy_id, persist_status=False, cancel_orders=False):
+                same_run = {"preserve_run": True} if hint == STATE_UNAVAILABLE else {}
+                if self.executor.stop_strategy(strategy_id, persist_status=False, cancel_orders=False, **same_run):
                     self._release_runtime(strategy_id)
                 return False
         with self._lock:
