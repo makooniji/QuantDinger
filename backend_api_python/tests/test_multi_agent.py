@@ -5,6 +5,7 @@ import ast
 import os
 import subprocess
 import sys
+import time
 import unittest
 from contextlib import contextmanager
 from datetime import datetime
@@ -15,7 +16,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.multi_agent import common, desk, hud, lab, signals
+from app.services.multi_agent import common, desk, hud, lab, notices, signals, watch
 
 CODE = "def want_long(bars, P, holding):\n    return bars['close'].iloc[-1] > bars['close'].mean() * P['k']"
 IDEA = {"name": 'a"""b', "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "code": CODE,
@@ -102,7 +103,7 @@ def test_model_process_gets_no_platform_secrets(monkeypatch):
 def test_ticks_run_only_on_the_optional_agents_queue():
     from app.celery_app import celery_app
 
-    for name in ("agent_desk_tick", "agent_lab_tick", "agent_signal_tick", "agent_hud_tick", "agent_hud_backtests"):
+    for name in ("agent_desk_tick", "agent_lab_tick", "agent_signal_tick", "agent_notice_tick", "agent_hud_tick", "agent_hud_backtests"):
         assert celery_app.conf.task_routes[f"quantdinger.tasks.{name}"]["queue"] == "agents"
 
     script = "from app.celery_app import celery_app as c; print('agent-desk' in c.conf.beat_schedule, 'agent-hud' in c.conf.beat_schedule)"
@@ -128,6 +129,102 @@ def test_hud_views():
     assert lab_view["waiting"][0]["sharpe"] == 1.2 and lab_view["failed"] == 2
     assert lab_view["funnel"] == {"ideas": 4, "tested": 3, "screened": 1, "passed": 1, "paper": 0}
     assert len(hud.notes(data)) == 2
+
+
+LIMIT = "RuntimeError: Claude gave no usable answer: You've hit your 5-hour limit · resets 8pm (UTC)"
+
+
+@pytest.fixture
+def beijing(monkeypatch):
+    monkeypatch.setenv("TZ", "Asia/Shanghai")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+def test_a_usage_limit_is_retried_when_it_resets_but_only_tonight(beijing):
+    two = int(datetime(2026, 12, 22, 2, 0, 22).timestamp())
+    assert lab.retry_time(LIMIT, 1, two) == int(datetime(2026, 12, 22, 4, 2).timestamp())
+    assert lab.retry_time(LIMIT.replace("8pm", "10pm"), 1, two) is None, "06:00 is after the window"
+    assert lab.retry_time(LIMIT.replace("8pm", "Dec 25, 8pm"), 1, two) == two + lab.RETRY_AFTER, "unknown reset: a plain wait"
+    assert lab.retry_time(LIMIT, lab.MAX_TRIES, two) is None and lab.retry_time("ValueError: bad json", 1, two) is None
+    assert lab.reset_time("resets 12:30am (UTC)", two) == int(datetime(2026, 12, 22, 8, 30).timestamp())
+    assert lab.reset_time("resets 8pm (Nowhere/Land)", two) is None
+    batch = {"error": LIMIT, "finished_at": two, "started_at": two}
+    assert lab.explain(batch) == "Claude 订阅额度用完，04:00 恢复"
+    assert lab.explain({**batch, "error": "the worker stopped"}) == "生成想法时后台服务中断"
+
+
+LIBRARY = Path(__file__).parents[2] / "library/strategies"
+
+
+def candles(moves, seconds, now, price=45000.0):
+    """Closed candles up to `now` whose closes follow the given moves and end at `price`."""
+    import numpy as np
+    import pandas as pd
+
+    close = np.exp(np.cumsum(moves))
+    close = close / close[-1] * price
+    start = np.concatenate([close[:1], close[:-1]])
+    end = now // seconds * seconds - seconds
+    index = pd.to_datetime([end - (len(close) - 1 - i) * seconds for i in range(len(close))], unit="s")
+    return pd.DataFrame({"open": start, "high": np.maximum(start, close), "low": np.minimum(start, close), "close": close, "volume": 1.0}, index=index)
+
+
+def test_the_watch_copy_only_adds_log_lines_to_the_strategy():
+    code = (LIBRARY / "btc_15m_trend_reversal_long_short.py").read_text()
+    copy, chains = watch.instrument(code)
+    tree = ast.parse(copy)
+    handler = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "handle_data")
+    logged = [n for n in handler.body if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and n.value.func.id == "watch_log"]
+    handler.body = [n for n in handler.body if n not in logged]
+    original = next(n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "handle_data")
+    assert ast.dump(handler) == ast.dump(original) and len(logged) == 12
+    assert [c[1][0] for c in chains["bull"]] == ["高于", "高于", "不低于"] and [c[1][0] for c in chains["bear"]] == ["低于", "低于", "不高于"]
+    with pytest.raises(watch.Unclear):
+        watch.instrument("def initialize(context):\n    pass")
+    stateful = "def initialize(context):\n    g.a = 1\ndef handle_data(context, data):\n    g.a = 2"
+    assert watch.keeps_private_state(stateful, {}) and not watch.keeps_private_state(stateful, {"PERSIST_RUNTIME_STATE": True})
+    assert not watch.keeps_private_state(code, {})
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the strategy sandbox needs Linux memory limits")
+def test_the_watch_agrees_with_the_strategy(monkeypatch):
+    import numpy as np
+
+    now = int(time.time())
+    code = (LIBRARY / "trend_reversal_toolkit_long.py").read_text()
+    # A long decline that has just started to turn: flat, bearish, and a strong next candle would trigger the entry.
+    frame = candles(np.concatenate([np.full(1000, -0.0003), np.tile([0.003, -0.003], 50)]), 4 * 3600, now)
+    monkeypatch.setattr(watch, "load_frames", lambda uid, program, at: {"4h": {"Crypto:BTC/USDT@binance:spot": frame}})
+    strategy = {"code": code, "state": None, "position": None, "capital": 1000.0, "params": {}}
+    r = watch.study(1, strategy, now)
+    close = frame["close"].tail(800)
+    fast, slow = (float(close.ewm(span=n, adjust=False).mean().iloc[-1]) for n in (21, 55))
+    assert {x["name"]: x["price"] for x in r["refs"]}["慢均线"] == round(slow, 1) and r["direction"] == ("long" if fast > slow else "short")
+    assert r["bar"] <= now and r["conditions"]["long"] and not r["note"] and set(r["conditions"]) == {"long"}
+    up = next(t for t in r["triggers"] if t["action"] == "long")
+
+    def signal(price):
+        import pandas as pd
+
+        c = pd.concat([frame["close"], pd.Series([price])]).tail(800)
+        f, s, t = (c.ewm(span=n, adjust=False).mean() for n in (21, 55, 200))
+        gain, loss = (m.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean() for m in (c.diff(), -c.diff()))
+        bull = (f > s) & (c > s) & (100 * gain / (gain + loss) >= 55)
+        return bool(bull.iloc[-1] and not bull.iloc[-2] and price > t.iloc[-1])
+
+    assert signal(up["price"] * 1.0002) and not signal(up["price"] * 0.9998), "the trigger is where the strategy itself turns"
+    frame.index = frame.index - (frame.index[-1] - frame.index[-4])
+    with pytest.raises(watch.Stale):
+        watch.study(1, strategy, now)
+
+
+def test_telegram_errors_never_show_the_token_or_chat():
+    for error in ("missing_telegram_bot_token (x)", "missing_telegram_chat_id", 'http_400:{"migrate_to_chat_id":-100123}', "http_502:x", "delivery_failed"):
+        shown = notices.failure(error)
+        assert shown and "100123" not in shown and "{" not in shown
 
 
 def test_hud_metrics_keep_other_rows():
@@ -184,19 +281,29 @@ class MultiAgentPostgres(unittest.TestCase):
         patcher = patch.object(common, "get_db_connection", connect)
         patcher.start()
         self.addCleanup(patcher.stop)
-        migration = (Path(__file__).parents[1] / "migrations/20261217_multi_agent.sql").read_text()
+        migrations = [(Path(__file__).parents[1] / f"migrations/{name}.sql").read_text() for name in ("20261217_multi_agent", "20261223_agent_notices")]
         with common.cursor() as cur:
             cur.execute("CREATE TABLE qd_users (id INTEGER PRIMARY KEY, notification_settings TEXT)")
-            # Just the columns the signal book and the weekly note read from the trading tables.
+            # Just the columns that the signals, the entry watch, the notices and the weekly note read from the trading tables.
             cur.execute("""CREATE TABLE qd_strategies_trading (id INTEGER PRIMARY KEY, user_id INTEGER, strategy_name TEXT, status TEXT,
-                           execution_mode TEXT, created_at TIMESTAMP DEFAULT NOW())""")
+                           execution_mode TEXT, created_at TIMESTAMP DEFAULT NOW(), timeframe TEXT DEFAULT '15m', market_type TEXT DEFAULT 'swap',
+                           initial_capital NUMERIC DEFAULT 1000, source_version_id INTEGER DEFAULT 1, trading_config JSONB DEFAULT '{}')""")
+            cur.execute("CREATE TABLE qd_script_source_versions (id INTEGER PRIMARY KEY, code TEXT)")
+            cur.execute("INSERT INTO qd_script_source_versions VALUES (1, 'code') RETURNING id")
+            cur.execute("CREATE TABLE qd_strategy_virtual_accounts (strategy_id INTEGER PRIMARY KEY, initial_cash NUMERIC, cash_balance NUMERIC)")
+            cur.execute("""CREATE TABLE qd_strategy_virtual_positions (id SERIAL PRIMARY KEY, strategy_id INTEGER, side TEXT, size NUMERIC,
+                           entry_price NUMERIC, unrealized_pnl NUMERIC)""")
+            cur.execute("CREATE TABLE strategy_runtime_state (id SERIAL PRIMARY KEY, strategy_run_id INTEGER, strategy_id INTEGER, state_key TEXT, state_json JSONB)")
+            cur.execute("CREATE TABLE qd_strategy_logs (id SERIAL PRIMARY KEY, strategy_id INTEGER, level TEXT, message TEXT, timestamp TIMESTAMP DEFAULT NOW())")
+            cur.execute("CREATE TABLE pending_orders (id SERIAL PRIMARY KEY, dispatch_note TEXT)")
             cur.execute("""CREATE TABLE qd_strategy_virtual_trades (id SERIAL PRIMARY KEY, user_id INTEGER, strategy_id INTEGER, symbol TEXT,
-                           type TEXT, side TEXT, price NUMERIC, amount NUMERIC, profit NUMERIC DEFAULT 0, created_at TIMESTAMP DEFAULT NOW())""")
+                           type TEXT, side TEXT, price NUMERIC, amount NUMERIC, profit NUMERIC DEFAULT 0, close_reason TEXT DEFAULT '',
+                           pending_order_id INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT NOW())""")
             cur.execute("""CREATE TABLE qd_strategy_notifications (id SERIAL PRIMARY KEY, user_id INTEGER, strategy_id INTEGER, symbol TEXT,
                            signal_type TEXT, channels TEXT, title TEXT, message TEXT, payload_json TEXT, created_at TIMESTAMP)""")
             cur.execute("INSERT INTO qd_users VALUES (1), (2) RETURNING id")
-            cur.execute(migration)
-            cur.execute(migration)
+            for migration in migrations * 2:
+                cur.execute(migration)
         common.heartbeat(1, desk.CASH)
 
     def add_idea(self, uid=1, **fields):
@@ -323,8 +430,210 @@ class MultiAgentPostgres(unittest.TestCase):
         with patch.object(lab, "claude_ready", lambda: True), patch.object(lab, "research", lambda: []), patch.object(lab, "datetime", night):
             with patch.object(lab, "claude", side_effect=RuntimeError("limit")), self.assertRaises(RuntimeError):
                 lab.tick(1)
-            assert lab.tick(1) == "idle"
+            assert lab.tick(1) == "idle", "only a usage limit is retried"
             common.run("DELETE FROM qd_strategy_lab_batches")
             with patch.object(lab, "claude", return_value=({"ideas": [IDEA] * 6}, 0.5)):
                 assert lab.tick(1) == "proposed"
         assert lab.funnel(1)["ideas"] == 6
+
+    def test_a_usage_limit_is_waited_out_and_only_the_final_failure_is_told(self):
+        clock = [datetime(2026, 12, 22, 2)]
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return clock[0]
+
+        def at(hour, minute=0):
+            clock[0] = datetime(2026, 12, 22, hour, minute)
+
+        told = lambda: [n["title"] for n in self.told("lab")]
+        # Any zone works: the reset is given in the zone this test runs in.
+        zone = os.environ.get("TZ") or "UTC"
+        limit = RuntimeError(f"Claude gave no usable answer: You've hit your 5-hour limit · resets 4am ({zone})")
+        with patch.dict(os.environ, {"TZ": zone}), patch.object(lab, "datetime", Clock), patch.object(lab.time, "time", lambda: clock[0].timestamp()), \
+                patch.object(lab, "claude_ready", lambda: True), patch.object(lab, "research", lambda: []):
+            time.tzset()
+            with patch.object(lab, "claude", side_effect=limit) as claude:
+                assert lab.tick(1) == "waiting"
+                batch = common.rows("SELECT * FROM qd_strategy_lab_batches")[0]
+                assert datetime.fromtimestamp(batch["retry_at"]) == datetime(2026, 12, 22, 4, 2)
+                at(3)
+                assert lab.tick(1) == "idle" and claude.call_count == 1, "it waits for the reset"
+                notices.tick(1)
+                assert not told(), "a failure that will be retried is not told"
+            at(4, 2)
+            with patch.object(lab, "claude", return_value=({"ideas": [IDEA]}, 0.5)):
+                assert lab.tick(1) == "proposed"
+            assert len(common.rows("SELECT id FROM qd_strategy_lab_batches")) == 1, "the retry reuses the night's batch"
+
+            common.run("DELETE FROM qd_strategy_lab_batches")
+            at(5, 50)
+            unknown = RuntimeError("usage limit reached")
+            with patch.object(lab, "claude", side_effect=unknown), self.assertRaises(RuntimeError):
+                lab.tick(1)  # the next try would be after 06:00
+            for _ in range(2):
+                notices.tick(1)
+            assert told() == ["策略实验室 12-22 没有跑成"]
+
+            common.run("DELETE FROM qd_strategy_lab_batches")
+            at(2)
+            with patch.object(lab, "claude", side_effect=unknown) as claude:
+                for _ in range(lab.MAX_TRIES - 1):
+                    assert lab.tick(1) == "waiting"
+                    clock[0] = datetime.fromtimestamp(clock[0].timestamp() + lab.RETRY_AFTER)
+                with self.assertRaises(RuntimeError):
+                    lab.tick(1)
+                assert lab.tick(1) == "idle" and claude.call_count == lab.MAX_TRIES, "bounded"
+
+            common.run("UPDATE qd_strategy_lab_batches SET retry_at = 1")
+            at(6)
+            assert lab.tick(1) == "idle" and common.rows("SELECT retry_at FROM qd_strategy_lab_batches")[0]["retry_at"] is None, "a missed retry is final"
+
+    def test_a_notice_goes_out_once_and_keeps_what_each_channel_said(self):
+        from app.services.signal_notifier import SignalNotifier
+
+        common.run("UPDATE qd_users SET notification_settings = %s WHERE id = 1",
+                   '{"default_channels": ["browser", "telegram"], "telegram_chat_id": "-42", "telegram_bot_token": "secret"}')
+        with patch.object(SignalNotifier, "_notify_telegram", return_value=(False, "http_403:-42")) as telegram:
+            assert notices.tell(1, "x:1", "lab", "t", "body") and not notices.tell(1, "x:1", "lab", "t", "body")
+            assert telegram.call_count == 1 and telegram.call_args.kwargs["text"] == "t\nbody"
+            notices.tell(1, "x:2", "close", "t", "body", sent=("telegram",))
+            assert telegram.call_count == 1, "a channel that already carried the event is left alone"
+        shown = notices.view(1)
+        assert shown["channels"] == ["browser", "telegram"]
+        assert shown["recent"][1]["results"] == {"browser": {"ok": True}, "telegram": {"ok": False, "error": "机器人被移出聊天或被屏蔽"}}
+        assert "secret" not in str(shown) and "-42" not in str(shown)
+        assert notices.tell(2, "x:1", "lab", "t", "body") and notices.view(2)["channels"] == ["browser"], "each user has an own list"
+
+    def add_strategy(self, sid=7, uid=1, name="S7 (paper)", **fields):
+        common.run("INSERT INTO qd_strategies_trading (id, user_id, strategy_name, status, execution_mode) VALUES (%s, %s, %s, 'running', 'signal')", sid, uid, name)
+
+    def told(self, kind):
+        return [n for n in notices.view(1)["recent"] if n["kind"] == kind]
+
+    def sweep(self, check, now=None):
+        check(1, now or int(time.time()))
+
+    def test_the_watch_runs_once_per_candle_and_shows_reasons(self):
+        self.add_strategy()
+        good = {"bar": int(time.time()) // 900 * 900, "price": 100.0, "direction": "short", "reason": "", "reversal": 2, "conditions": {}, "triggers": []}
+        with patch.object(watch, "study", return_value=good) as study:
+            assert watch.tick(1) == "studied 1" and watch.tick(1) == "studied 0"
+            common.run("INSERT INTO qd_strategy_virtual_positions (strategy_id, side, size, entry_price, unrealized_pnl) VALUES (7, 'short', 0.5, 100, 2)")
+            common.run("""INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json)
+                          VALUES (1, 7, 'strategy_v2_session', '{"protection": {"specs": {"x": {"stop_loss_price": 0, "stop_loss_pct": 0.1}}}}')""")
+            assert watch.tick(1) == "studied 1" and study.call_count == 2, "a new position is looked at again"
+        shown = watch.view(1)[0]
+        assert abs(shown["position"]["stop"] - 110) < 1e-9 and shown["pnl"] == 2 and watch.view(2) == []
+        common.run("UPDATE qd_agent_watch SET key = ''")
+        with patch.object(watch, "study", side_effect=RuntimeError("no route")) as study:
+            watch.tick(1)
+            watch.tick(1)
+            assert study.call_count == 2, "a failure is tried again"
+        shown = watch.view(1)[0]
+        assert "RuntimeError" in shown["reason"] and "price" not in shown, "no old or invented numbers beside a reason"
+
+    def test_a_trend_change_is_told_once_and_not_while_it_flickers(self):
+        self.add_strategy()
+        turn = lambda direction, bar: common.run("""INSERT INTO qd_agent_watch (strategy_id, user_id, key, data, updated_at) VALUES (7, 1, '', %s, 1)
+            ON CONFLICT (strategy_id) DO UPDATE SET data = EXCLUDED.data""", lab.json.dumps({"direction": direction, "bar": bar, "price": 100.0}))
+        now = int(time.time())
+        turn("short", 1)
+        self.sweep(notices.tell_trend, now)
+        assert not self.told("trend"), "the first reading is only remembered"
+        turn("long", 2)
+        self.sweep(notices.tell_trend, now)
+        self.sweep(notices.tell_trend, now)
+        turn("short", 3)
+        self.sweep(notices.tell_trend, now + 60)
+        turn("long", 4)
+        self.sweep(notices.tell_trend, now + 120)
+        assert [n["title"] for n in self.told("trend")] == ["S7：趋势转为多头"]
+        turn("short", 5)
+        self.sweep(notices.tell_trend, now + notices.TREND_QUIET)
+        assert len(self.told("trend")) == 2 and self.told("trend")[0]["speech"] == "S7：趋势转为空头"
+
+    def test_an_exit_is_told_once_on_the_channels_the_strategy_missed(self):
+        from app.services.signal_notifier import SignalNotifier
+
+        self.add_strategy()
+        common.run("UPDATE qd_users SET notification_settings = %s WHERE id = 1", '{"default_channels": ["telegram"], "telegram_chat_id": "1", "telegram_bot_token": "x"}')
+        order = common.insert("INSERT INTO pending_orders (dispatch_note) VALUES ('')")
+        common.run("""INSERT INTO qd_strategy_virtual_trades (user_id, strategy_id, symbol, type, side, price, amount, profit, close_reason, pending_order_id)
+                      VALUES (1, 7, 'BTC/USDT', 'close_short', 'short', 110, 1, -10, 'stop_loss', %s)""", order)
+        with patch.object(SignalNotifier, "_notify_telegram", return_value=(True, "")) as telegram:
+            self.sweep(notices.tell_closes)
+            assert not self.told("close"), "the trading worker is still sending"
+            common.run("UPDATE pending_orders SET dispatch_note = 'virtual_filled=1;notified_ok=browser;fail=telegram'")
+            for _ in range(2):
+                self.sweep(notices.tell_closes)
+            assert telegram.call_count == 1, "telegram failed for the strategy, so it is sent here"
+        exit_ = self.told("close")[0]
+        assert exit_["title"] == "S7：止损平仓（空单）" and "-10.00" in exit_["text"] and exit_["results"]["browser"]["by"] == "strategy"
+        assert common.rows("SELECT COUNT(*) AS n FROM qd_strategy_notifications")[0]["n"] == 0
+
+    def test_errors_and_outages_do_not_flood(self):
+        self.add_strategy()
+        common.run("INSERT INTO qd_agent_watch (strategy_id, user_id, key, data, updated_at) VALUES (7, 1, '', '{}', 1)")
+        log = lambda level, message, ago=0: common.run(
+            "INSERT INTO qd_strategy_logs (strategy_id, level, message, timestamp) VALUES (7, %s, %s, NOW() - %s * INTERVAL '1 second')", level, message, ago)
+        log("error", "timeout after 10 seconds")
+        log("error", "timeout after 12 seconds")
+        log("error", "strategyRuntime.stopTimeout")
+        for _ in range(2):
+            self.sweep(notices.tell_errors)
+        assert [n["text"] for n in self.told("error")] == ["停止超时", "timeout after 10 seconds"]
+
+        now, stale = int(time.time()), "Live price is stale; new entries and runtime exits are paused until recovery"
+        log("warning", stale, ago=400)
+        self.sweep(notices.tell_outage, now)
+        assert not self.told("outage"), "after a gap in our own checks the next one decides"
+        for later in (60, 120):
+            self.sweep(notices.tell_outage, now + later)
+        assert len(self.told("outage")) == 1 and "S7：" in self.told("outage")[0]["text"]
+        log("info", "Live price feed recovered")
+        for later in (180, 240):
+            self.sweep(notices.tell_outage, now + later)
+        assert len(self.told("recovered")) == 1
+        log("warning", stale, ago=20)
+        self.sweep(notices.tell_outage, now + 300)
+        assert len(self.told("outage")) == 1, "a short gap is not an outage"
+        common.run("INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json) VALUES (1, 7, 'health', %s)",
+                   lab.json.dumps({"last_heartbeat_at": now - 600}))
+        self.sweep(notices.tell_outage, now + 360)
+        assert "没有响应" in self.told("outage")[0]["text"]
+
+    def test_the_desk_speaks_up_only_for_a_new_rating_or_a_trade(self):
+        now = int(time.time())
+        done = lambda rating, side=None: common.insert("""INSERT INTO qd_agent_desk_rounds (user_id, bar, started_at, finished_at, status, price, rating, weight, side)
+            VALUES (1, 0, 0, %s, 'done', 100, %s, 0.2, %s)""", now, rating, side)
+        for rating, side in (("Hold", None), ("Hold", None), ("Buy", "buy"), ("Buy", None), ("Buy", "buy")):
+            done(rating, side)
+            for _ in range(2):
+                self.sweep(notices.tell_desk)
+        assert [n["title"] for n in self.told("desk")] == ["交易台：评级 Buy，模拟买入", "交易台：评级 Hold → Buy，模拟买入"]
+        common.run("INSERT INTO qd_agent_desk_trades (user_id, ts, side, price, btc, fee, reason) VALUES (1, %s, 'sell', 95, 0.1, 0, 'stop loss')", now)
+        self.sweep(notices.tell_desk)
+        assert self.told("desk")[0]["title"] == "交易台：止损，模拟卖出"
+
+    def test_the_morning_report_goes_out_daily_even_when_nothing_happened(self):
+        eight = int(datetime(2026, 12, 23, 8, tzinfo=notices.BEIJING).timestamp())
+        self.sweep(notices.tell_daily, eight - 60)
+        assert not self.told("daily")
+        for later in (0, 60, 3600):
+            self.sweep(notices.tell_daily, eight + later)
+        assert len(self.told("daily")) == 1 and "0 个模拟策略" in self.told("daily")[0]["text"] and "昨晚没有运行" in self.told("daily")[0]["text"]
+        self.add_strategy()
+        wait = {"bar": 1, "price": 100.0, "direction": "short", "reason": "", "note": "", "reversal": 2, "triggers": [], "conditions": {
+            "long": [{"text": "快均线高于慢均线", "ok": False, "now": "差 1%"}], "short": [{"text": "x", "ok": False, "now": ""}, {"text": "y", "ok": False, "now": ""}]}}
+        common.run("INSERT INTO qd_agent_watch (strategy_id, user_id, key, data, updated_at) VALUES (7, 1, '', %s, 1)", lab.json.dumps(wait))
+        common.run("INSERT INTO qd_strategy_lab_batches (user_id, night, started_at, finished_at, status, error) VALUES (1, '2026-12-24', 1, 1, 'error', 'usage limit')")
+        self.sweep(notices.tell_daily, eight + notices.DAY)
+        text = self.told("daily")[0]["text"]
+        assert "S7：空仓" in text and "做多还差：快均线高于慢均线（差 1%）" in text and "昨晚失败：Claude 订阅额度用完" in text
+
+    def test_one_broken_check_does_not_silence_the_others(self):
+        with patch.object(notices, "SWEEPS", (lambda uid, now: 1 / 0, notices.tell_lab)), patch.object(notices.lab, "explain", lambda b: "x"):
+            common.run("INSERT INTO qd_strategy_lab_batches (user_id, night, started_at, finished_at, status) VALUES (1, '2026-12-24', 1, %s, 'error')", int(time.time()))
+            assert notices.tick(1).startswith("failed") and self.told("lab")

@@ -34,11 +34,29 @@ connect_quantdinger() {
 need_install() { [ -n "$VAULT" ] || { echo "Run: $0 install <absolute vault path>" >&2; exit 1; }; }
 
 
+# An install made with an earlier version of a patch has that version taken out first. If the new one
+# then does not fit, the earlier one is put back.
 apply_patches() {
-  local patch
+  local patch name old rev
+  old="$(mktemp)"
   for patch in "$here"/*.patch; do
-    git -C "$AOS_DIR" apply --reverse --check "$patch" 2>/dev/null || git -C "$AOS_DIR" apply "$patch"
+    name="integrations/jarvis/$(basename "$patch")"
+    git -C "$AOS_DIR" apply --reverse --check "$patch" 2>/dev/null && continue
+    if git -C "$AOS_DIR" apply "$patch" 2>/dev/null; then continue; fi
+    for rev in $(git -C "$repo" log --format=%H -- "$name"); do
+      git -C "$repo" show "$rev:$name" > "$old" 2>/dev/null || continue
+      if git -C "$AOS_DIR" apply --reverse --check "$old" 2>/dev/null; then
+        git -C "$AOS_DIR" apply --reverse "$old"
+        git -C "$AOS_DIR" apply "$patch" && continue 2
+        git -C "$AOS_DIR" apply "$old"  # put the working version back
+        break
+      fi
+    done
+    rm -f "$old"
+    echo "$name does not fit $AOS_DIR. Nothing was changed there by it. See 'Upgrade' in $here/README.md." >&2
+    return 1
   done
+  rm -f "$old"
 }
 
 add_buttons() {

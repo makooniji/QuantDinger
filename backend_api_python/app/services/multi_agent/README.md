@@ -18,7 +18,8 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 | Task | Schedule | Work |
 | --- | --- | --- |
 | `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
-| `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00 |
+| `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00; see [Usage limits](#usage-limits) |
+| `quantdinger.tasks.agent_notice_tick` | 1 minute | Refreshes the [entry watch](#entry-watch), then tells the owner once about each new event; see [Notices](#notices) |
 | `quantdinger.tasks.agent_signal_tick` | 1 minute | Offers each new opening fill of a running simulated strategy for a decision, with Claude's view; see [Entry signals](#entry-signals) |
 | `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD; writes a weekly note under `QuantDinger/周报/` |
 | `quantdinger.tasks.agent_hud_backtests` | 10 minutes | Only with `JARVIS_VAULT`: backtests each running simulated strategy once a day for the HUD's trade page, saving nothing in QuantDinger |
@@ -56,6 +57,12 @@ desk on its forward record against holding BTC.
 Nothing starts by itself. Approving an idea starts it in simulated `signal` mode with 1,000 USDT; there is no way to start
 live trading from here. Most batches should produce nothing. Only the paper record after approval is a truly unseen test.
 
+### Usage limits
+
+When Claude answers with a usage limit, the batch waits for the reset time in the message, or 30 minutes if there is none, and
+tries again. It stops after four tries, or when the next try would be after 06:00; then the next night starts fresh. Other
+errors are not retried. The HUD shows the reason, the time and the next try.
+
 ## Entry signals
 
 1. **Find.** Each new opening fill of a running simulated strategy becomes a signal. Fills older than 30 minutes are skipped.
@@ -69,3 +76,40 @@ live trading from here. Most batches should produce nothing. Only the paper reco
 
 The strategies keep trading their own simulation regardless of the decision. The book shows what following your
 approvals earns. Nothing here places a live order; going live is a separate, manual step per strategy.
+
+## Entry watch
+
+The HUD's trade page shows, for each running simulated strategy: flat or held, the trend direction, which entry conditions are
+met, and the price at which the next candle's close would trigger a trade. Trend reversal strategies come first.
+
+`watch.py` runs the strategy's own code in the usual sandbox, on closed candles only, once per candle. It works on a copy
+with added log lines for the conditions, and finds the trigger by judging made-up next candles up to 10% away. It uses no
+Claude calls, stores no orders and leaves the running strategy alone. If the conditions disagree with the strategy's own
+decision they are hidden, and if nothing can be worked out the page says why. Not covered: strategies with several symbols or
+schedules, and strategies whose private state is not saved.
+
+A trigger is where one candle would have to close, not a forecast. Live stops act on ticks, not on candle closes.
+
+## Notices
+
+Every notice goes to the web app's bell and, if the profile's default channels include Telegram, to Telegram. Each event has
+one row in `qd_agent_notices`, written before sending, so a restart never repeats it. The row keeps what each channel
+answered. A failed send is shown, not tried again.
+
+| Event | When |
+| --- | --- |
+| Entry signal | Each new opening of a running simulated strategy, once |
+| Trend | The direction a strategy computes has turned; at most once an hour per strategy |
+| Close or stop | Each simulated exit |
+| Strategy error | The same error of a strategy at most once in 6 hours |
+| Outage | No price for 3 minutes or no heartbeat for 5, in one notice for all strategies; one more when all are back |
+| Desk | The rating changed or the paper account traded; a repeated rating stays silent |
+| Daily report | 08:00 Beijing time, also without trades: positions, profit, missing conditions, desk and lab |
+| Lab | The night's batch failed for good, or an idea passed the final test |
+
+A strategy with its own notification channels already tells you about its fills. For an exit, this job reads which channels
+worked and only uses the others. An opening gives two messages: the strategy's fill, and the entry signal that asks for your
+decision. Error, trend, outage and daily checks are plain code without Claude calls.
+
+The HUD home page speaks new notices in voice mode, except the daily report. The trade page shows the channels that are on,
+the latest notices with each channel's result, and why there is no entry signal now. Tokens and chat ids never reach the vault.

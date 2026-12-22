@@ -8,12 +8,14 @@ from __future__ import annotations
 import ast
 import json
 import math
+import re
 import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 from statistics import NormalDist
+from zoneinfo import ZoneInfo
 
 from celery.exceptions import SoftTimeLimitExceeded
 
@@ -26,6 +28,8 @@ MODEL = "opus"
 BATCH = 6
 NIGHT_HOURS = range(2, 6)   # local time; one batch per night
 MAX_ATTEMPTS = 3             # an idea that keeps killing the worker is dropped
+MAX_TRIES = 4                # calls to Claude per night when its usage limit is in the way
+RETRY_AFTER = 30 * 60        # when the limit does not say when it resets
 CAPITAL = 1000.0
 COMMISSION, SLIPPAGE = 0.001, 0.0005
 
@@ -299,9 +303,52 @@ def test_idea(uid, idea_id, idea, today):
     update(idea_id, stage="final_failed" if reason else "waiting", final=final, reason=reason)
 
 
-def propose(uid, size=BATCH, night=None):
-    """Ask Claude for a batch. The batch row comes first, so a failure is not retried all night."""
-    batch = insert("INSERT INTO qd_strategy_lab_batches (user_id, night, started_at) VALUES (%s, %s, %s)", uid, night, int(time.time()))
+QUOTA = re.compile(r"hit your .*limit|usage limit|rate limit|limit reached|overloaded|\b(429|529)\b", re.I)
+RESETS = re.compile(r"resets (?:at )?(\d{1,2})(?::(\d\d))?\s*([ap])m\s*\(([^)]+)\)", re.I)
+
+
+def reset_time(error, now):
+    """When Claude says its limit resets, as epoch seconds, or None."""
+    found = RESETS.search(error)
+    if not found:
+        return None
+    hour, minute, half, zone = found.groups()
+    try:
+        at = datetime.fromtimestamp(now, ZoneInfo(zone)).replace(
+            hour=int(hour) % 12 + (12 if half.lower() == "p" else 0), minute=int(minute or 0), second=0, microsecond=0)
+    except (ValueError, KeyError):  # an unknown zone or an impossible time
+        return None
+    return int((at if at.timestamp() > now else at + timedelta(days=1)).timestamp())
+
+
+def retry_time(error, tries, now):
+    """When to call Claude again tonight, or None: only a usage limit is worth waiting for, and only inside the window."""
+    if not QUOTA.search(error) or tries >= MAX_TRIES:
+        return None
+    reset = reset_time(error, now)
+    at = reset + 120 if reset else now + RETRY_AFTER
+    local = datetime.fromtimestamp(at)
+    return at if local.date() == datetime.fromtimestamp(now).date() and local.hour in NIGHT_HOURS else None
+
+
+def explain(batch):
+    """Why a batch failed, for a person."""
+    error, at = batch["error"] or "", batch["finished_at"] or batch["started_at"]
+    if QUOTA.search(error):
+        reset = reset_time(error, at)
+        return "Claude 订阅额度用完" + (f"，{datetime.fromtimestamp(reset):%H:%M} 恢复" if reset else "")
+    if error == "the worker stopped":
+        return "生成想法时后台服务中断"
+    return "Claude 没有给出可用的想法：" + error.removeprefix("RuntimeError: ").removeprefix("Claude gave no usable answer: ")[:120]
+
+
+def propose(uid, size=BATCH, night=None, batch=None):
+    """Ask Claude for a batch, or again for a batch that waited for the usage limit. The row is written first, so a crash is not repeated all night."""
+    now = int(time.time())
+    if batch:
+        run("UPDATE qd_strategy_lab_batches SET status = 'proposing', retry_at = NULL, error = NULL, finished_at = NULL, tries = tries + 1 WHERE id = %s", batch)
+    else:
+        batch = insert("INSERT INTO qd_strategy_lab_batches (user_id, night, started_at) VALUES (%s, %s, %s)", uid, night, now)
     try:
         answer, cost = claude(SYSTEM, {"ideas": {"type": "array", "minItems": size, "maxItems": size, "items": IDEA}},
                               {"ideas_wanted": size, "past_ideas": past_ideas(uid), "research": research()}, MODEL, 900)
@@ -310,9 +357,16 @@ def propose(uid, size=BATCH, night=None):
                 cur.execute("INSERT INTO qd_strategy_lab_ideas (user_id, batch_id, idea) VALUES (%s, %s, %s)", (uid, batch, json.dumps(idea, ensure_ascii=False)))
             cur.execute("UPDATE qd_strategy_lab_batches SET status = 'testing', cost = %s WHERE id = %s", (cost, batch))
     except Exception as error:
-        run("UPDATE qd_strategy_lab_batches SET status = 'error', finished_at = %s, error = %s WHERE id = %s", int(time.time()), f"{type(error).__name__}: {error}"[:300], batch)
-        raise
+        text, now = f"{type(error).__name__}: {error}"[:300], int(time.time())
+        tries = rows("SELECT tries FROM qd_strategy_lab_batches WHERE id = %s", batch)[0]["tries"]
+        retry = retry_time(text, tries, now) if night else None
+        run("UPDATE qd_strategy_lab_batches SET status = 'error', finished_at = %s, error = %s, retry_at = %s WHERE id = %s", now, text, retry, batch)
+        if not retry:
+            raise
+        logger.warning("Strategy lab: batch %s waits for Claude's usage limit, try %s of %s failed", batch, tries, MAX_TRIES)
+        return False
     logger.info("Strategy lab: batch %s has %s ideas", batch, len(answer["ideas"][:size]))
+    return True
 
 
 def tick(uid):
@@ -320,7 +374,8 @@ def tick(uid):
     with single("lab", uid) as held:
         if not held:
             return "busy"
-        run("UPDATE qd_strategy_lab_batches SET status = 'error', error = 'the worker stopped' WHERE user_id = %s AND status = 'proposing'", uid)
+        run("UPDATE qd_strategy_lab_batches SET status = 'error', error = 'the worker stopped', finished_at = %s WHERE user_id = %s AND status = 'proposing'",
+            int(time.time()), uid)
         todo = rows("SELECT id, idea, attempts FROM qd_strategy_lab_ideas WHERE user_id = %s AND stage IN ('new', 'screened') ORDER BY id LIMIT 1", uid)
         if todo:
             idea_id, attempts = todo[0]["id"], todo[0]["attempts"]
@@ -332,10 +387,15 @@ def tick(uid):
             return "tested"
         run("UPDATE qd_strategy_lab_batches SET status = 'done', finished_at = %s WHERE user_id = %s AND status = 'testing'", int(time.time()), uid)
         now = datetime.now()
-        if claude_ready() and now.hour in NIGHT_HOURS and not rows("SELECT 1 AS found FROM qd_strategy_lab_batches WHERE user_id = %s AND night = %s", uid, now.date()):
-            propose(uid, night=now.date())
-            return "proposed"
-        return "idle"
+        tonight = now.date() if now.hour in NIGHT_HOURS else None
+        # A retry that missed its window will never run, so its failure is final.
+        run("UPDATE qd_strategy_lab_batches SET retry_at = NULL WHERE user_id = %s AND retry_at IS NOT NULL AND night IS DISTINCT FROM %s", uid, tonight)
+        if not claude_ready() or not tonight:
+            return "idle"
+        batch = rows("SELECT id, retry_at FROM qd_strategy_lab_batches WHERE user_id = %s AND night = %s", uid, tonight)
+        if batch and not (batch[0]["retry_at"] and batch[0]["retry_at"] <= time.time()):
+            return "idle"
+        return "proposed" if propose(uid, night=tonight, batch=batch[0]["id"] if batch else None) else "waiting"
 
 
 # --- decisions ---------------------------------------------------------------------------------------

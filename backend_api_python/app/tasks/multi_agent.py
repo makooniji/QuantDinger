@@ -47,3 +47,16 @@ def agent_signal_tick() -> str:
     from app.services.multi_agent import common, signals
 
     return signals.tick(common.user_id())
+
+
+@celery_app.task(name="quantdinger.tasks.agent_notice_tick", soft_time_limit=600, time_limit=660)
+def agent_notice_tick() -> str:
+    """Refresh the entry watch, then tell the person once about each new event."""
+    from app.services.multi_agent import common, notices, watch
+
+    uid = common.user_id()
+    try:
+        watch.tick(uid)
+    finally:  # a watch that fails must not silence the notices
+        result = notices.tick(uid)
+    return result

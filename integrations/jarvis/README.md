@@ -16,7 +16,8 @@ Needs Node.js 22+, a signed-in `claude` CLI, and the QuantDinger stack with the
 project `.env` and turns on start at login (`node aos.mjs autostart off` in the Agentic OS folder turns it off again); then
 run `docker compose up -d agents-worker celery-beat` so the worker mounts the vault. The HUD opens at
 <http://127.0.0.1:3217>, and its trade page at <http://127.0.0.1:3217/trade>: where strategy ideas come from, the lab's funnel,
-ideas and entry signals that wait for your decision, and a daily backtest of every running simulated strategy. The HUD reads each new entry signal aloud; see [Entry signals](../../backend_api_python/app/services/multi_agent/README.md#entry-signals). In Obsidian, enable **Agentic OS V2** under Community plugins once.
+ideas and entry signals that wait for your decision, what each running strategy still
+waits for before it enters, the state of your notices, and a daily backtest of every running simulated strategy. In voice mode the HUD home page reads new entry signals and [notices](../../backend_api_python/app/services/multi_agent/README.md#notices) aloud. In Obsidian, enable **Agentic OS V2** under Community plugins once.
 
 | File | Purpose |
 | --- | --- |
@@ -32,5 +33,20 @@ like any typed request. Press Control-Option-J to talk and allow the microphone 
 `speechLanguage` in the vault's `system/v2/profile.json` (`en`, `es`, `fr`, `it`, `pt`, `zh`) and run `voice` again.
 
 After editing one of the skills, run `install` again: the HUD refuses a skill whose file changed.
+
+## Upgrade
+
+After pulling a new QuantDinger version, run `install` with the same vault path. It takes the installed version of each patch
+out of `AOS_DIR` (default `~/agentic-os`), using this repository's history, applies the new one, and rebuilds the HUD. Vault
+notes and the chosen buttons stay.
+
+If it says that a patch does not fit, that folder has other edits and the patch was left as it was. Then:
+
+1. Save the edits: `git -C ~/agentic-os diff > ~/agentic-os-edits.patch`, and list new files with `git -C ~/agentic-os status --short`.
+2. Stop the HUD with `jarvis.sh stop` and move the folder: `mv ~/agentic-os ~/agentic-os.old`.
+3. Run `install` again for a clean copy, and `voice` if you use it. Apply your own edits by hand.
+4. To go back, stop the HUD, swap the folders and run `jarvis.sh start`. Delete the old folder once the new HUD works.
+
+A shallow clone lacks the history: run `git fetch --unshallow` first.
 
 Agentic OS is pinned to one commit, because the patch must match it. Its own `update` command refuses a patched checkout.
