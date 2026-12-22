@@ -5,6 +5,7 @@ import ast
 import os
 import subprocess
 import sys
+import time
 import unittest
 from contextlib import contextmanager
 from datetime import datetime
@@ -15,7 +16,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.multi_agent import common, desk, hud, lab, signals
+from app.services.multi_agent import common, desk, hud, lab, notices, signals
 
 CODE = "def want_long(bars, P, holding):\n    return bars['close'].iloc[-1] > bars['close'].mean() * P['k']"
 IDEA = {"name": 'a"""b', "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "code": CODE,
@@ -102,7 +103,7 @@ def test_model_process_gets_no_platform_secrets(monkeypatch):
 def test_ticks_run_only_on_the_optional_agents_queue():
     from app.celery_app import celery_app
 
-    for name in ("agent_desk_tick", "agent_lab_tick", "agent_signal_tick", "agent_hud_tick", "agent_hud_backtests"):
+    for name in ("agent_desk_tick", "agent_lab_tick", "agent_signal_tick", "agent_notice_tick", "agent_hud_tick", "agent_hud_backtests"):
         assert celery_app.conf.task_routes[f"quantdinger.tasks.{name}"]["queue"] == "agents"
 
     script = "from app.celery_app import celery_app as c; print('agent-desk' in c.conf.beat_schedule, 'agent-hud' in c.conf.beat_schedule)"
@@ -128,6 +129,37 @@ def test_hud_views():
     assert lab_view["waiting"][0]["sharpe"] == 1.2 and lab_view["failed"] == 2
     assert lab_view["funnel"] == {"ideas": 4, "tested": 3, "screened": 1, "passed": 1, "paper": 0}
     assert len(hud.notes(data)) == 2
+
+
+LIMIT = "RuntimeError: Claude gave no usable answer: You've hit your 5-hour limit · resets 8pm (UTC)"
+
+
+@pytest.fixture
+def beijing(monkeypatch):
+    monkeypatch.setenv("TZ", "Asia/Shanghai")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+def test_a_usage_limit_is_retried_when_it_resets_but_only_tonight(beijing):
+    two = int(datetime(2026, 12, 22, 2, 0, 22).timestamp())
+    assert lab.retry_time(LIMIT, 1, two) == int(datetime(2026, 12, 22, 4, 2).timestamp())
+    assert lab.retry_time(LIMIT.replace("8pm", "10pm"), 1, two) is None, "06:00 is after the window"
+    assert lab.retry_time(LIMIT.replace("8pm", "Dec 25, 8pm"), 1, two) == two + lab.RETRY_AFTER, "unknown reset: a plain wait"
+    assert lab.retry_time(LIMIT, lab.MAX_TRIES, two) is None and lab.retry_time("ValueError: bad json", 1, two) is None
+    assert lab.reset_time("resets 12:30am (UTC)", two) == int(datetime(2026, 12, 22, 8, 30).timestamp())
+    assert lab.reset_time("resets 8pm (Nowhere/Land)", two) is None
+    batch = {"error": LIMIT, "finished_at": two, "started_at": two}
+    assert lab.explain(batch) == "Claude 订阅额度用完，04:00 恢复"
+    assert lab.explain({**batch, "error": "the worker stopped"}) == "生成想法时后台服务中断"
+
+
+def test_telegram_errors_never_show_the_token_or_chat():
+    for error in ("missing_telegram_bot_token (x)", "missing_telegram_chat_id", 'http_400:{"migrate_to_chat_id":-100123}', "http_502:x", "delivery_failed"):
+        shown = notices.failure(error)
+        assert shown and "100123" not in shown and "{" not in shown
 
 
 def test_hud_metrics_keep_other_rows():
@@ -184,19 +216,29 @@ class MultiAgentPostgres(unittest.TestCase):
         patcher = patch.object(common, "get_db_connection", connect)
         patcher.start()
         self.addCleanup(patcher.stop)
-        migration = (Path(__file__).parents[1] / "migrations/20261217_multi_agent.sql").read_text()
+        migrations = [(Path(__file__).parents[1] / f"migrations/{name}.sql").read_text() for name in ("20261217_multi_agent", "20261223_agent_notices")]
         with common.cursor() as cur:
             cur.execute("CREATE TABLE qd_users (id INTEGER PRIMARY KEY, notification_settings TEXT)")
-            # Just the columns the signal book and the weekly note read from the trading tables.
+            # Just the columns that the signals, the entry watch, the notices and the weekly note read from the trading tables.
             cur.execute("""CREATE TABLE qd_strategies_trading (id INTEGER PRIMARY KEY, user_id INTEGER, strategy_name TEXT, status TEXT,
-                           execution_mode TEXT, created_at TIMESTAMP DEFAULT NOW())""")
+                           execution_mode TEXT, created_at TIMESTAMP DEFAULT NOW(), timeframe TEXT DEFAULT '15m', market_type TEXT DEFAULT 'swap',
+                           initial_capital NUMERIC DEFAULT 1000, source_version_id INTEGER DEFAULT 1, trading_config JSONB DEFAULT '{}')""")
+            cur.execute("CREATE TABLE qd_script_source_versions (id INTEGER PRIMARY KEY, code TEXT)")
+            cur.execute("INSERT INTO qd_script_source_versions VALUES (1, 'code') RETURNING id")
+            cur.execute("CREATE TABLE qd_strategy_virtual_accounts (strategy_id INTEGER PRIMARY KEY, initial_cash NUMERIC, cash_balance NUMERIC)")
+            cur.execute("""CREATE TABLE qd_strategy_virtual_positions (id SERIAL PRIMARY KEY, strategy_id INTEGER, side TEXT, size NUMERIC,
+                           entry_price NUMERIC, unrealized_pnl NUMERIC)""")
+            cur.execute("CREATE TABLE strategy_runtime_state (id SERIAL PRIMARY KEY, strategy_run_id INTEGER, strategy_id INTEGER, state_key TEXT, state_json JSONB)")
+            cur.execute("CREATE TABLE qd_strategy_logs (id SERIAL PRIMARY KEY, strategy_id INTEGER, level TEXT, message TEXT, timestamp TIMESTAMP DEFAULT NOW())")
+            cur.execute("CREATE TABLE pending_orders (id SERIAL PRIMARY KEY, dispatch_note TEXT)")
             cur.execute("""CREATE TABLE qd_strategy_virtual_trades (id SERIAL PRIMARY KEY, user_id INTEGER, strategy_id INTEGER, symbol TEXT,
-                           type TEXT, side TEXT, price NUMERIC, amount NUMERIC, profit NUMERIC DEFAULT 0, created_at TIMESTAMP DEFAULT NOW())""")
+                           type TEXT, side TEXT, price NUMERIC, amount NUMERIC, profit NUMERIC DEFAULT 0, close_reason TEXT DEFAULT '',
+                           pending_order_id INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT NOW())""")
             cur.execute("""CREATE TABLE qd_strategy_notifications (id SERIAL PRIMARY KEY, user_id INTEGER, strategy_id INTEGER, symbol TEXT,
                            signal_type TEXT, channels TEXT, title TEXT, message TEXT, payload_json TEXT, created_at TIMESTAMP)""")
             cur.execute("INSERT INTO qd_users VALUES (1), (2) RETURNING id")
-            cur.execute(migration)
-            cur.execute(migration)
+            for migration in migrations * 2:
+                cur.execute(migration)
         common.heartbeat(1, desk.CASH)
 
     def add_idea(self, uid=1, **fields):
@@ -323,8 +365,86 @@ class MultiAgentPostgres(unittest.TestCase):
         with patch.object(lab, "claude_ready", lambda: True), patch.object(lab, "research", lambda: []), patch.object(lab, "datetime", night):
             with patch.object(lab, "claude", side_effect=RuntimeError("limit")), self.assertRaises(RuntimeError):
                 lab.tick(1)
-            assert lab.tick(1) == "idle"
+            assert lab.tick(1) == "idle", "only a usage limit is retried"
             common.run("DELETE FROM qd_strategy_lab_batches")
             with patch.object(lab, "claude", return_value=({"ideas": [IDEA] * 6}, 0.5)):
                 assert lab.tick(1) == "proposed"
         assert lab.funnel(1)["ideas"] == 6
+
+    def test_a_usage_limit_is_waited_out_and_only_the_final_failure_is_told(self):
+        clock = [datetime(2026, 12, 22, 2)]
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return clock[0]
+
+        def at(hour, minute=0):
+            clock[0] = datetime(2026, 12, 22, hour, minute)
+
+        told = lambda: [n["title"] for n in self.told("lab")]
+        # Any zone works: the reset is given in the zone this test runs in.
+        zone = os.environ.get("TZ") or "UTC"
+        limit = RuntimeError(f"Claude gave no usable answer: You've hit your 5-hour limit · resets 4am ({zone})")
+        with patch.dict(os.environ, {"TZ": zone}), patch.object(lab, "datetime", Clock), patch.object(lab.time, "time", lambda: clock[0].timestamp()), \
+                patch.object(lab, "claude_ready", lambda: True), patch.object(lab, "research", lambda: []):
+            time.tzset()
+            with patch.object(lab, "claude", side_effect=limit) as claude:
+                assert lab.tick(1) == "waiting"
+                batch = common.rows("SELECT * FROM qd_strategy_lab_batches")[0]
+                assert datetime.fromtimestamp(batch["retry_at"]) == datetime(2026, 12, 22, 4, 2)
+                at(3)
+                assert lab.tick(1) == "idle" and claude.call_count == 1, "it waits for the reset"
+                notices.tick(1)
+                assert not told(), "a failure that will be retried is not told"
+            at(4, 2)
+            with patch.object(lab, "claude", return_value=({"ideas": [IDEA]}, 0.5)):
+                assert lab.tick(1) == "proposed"
+            assert len(common.rows("SELECT id FROM qd_strategy_lab_batches")) == 1, "the retry reuses the night's batch"
+
+            common.run("DELETE FROM qd_strategy_lab_batches")
+            at(5, 50)
+            unknown = RuntimeError("usage limit reached")
+            with patch.object(lab, "claude", side_effect=unknown), self.assertRaises(RuntimeError):
+                lab.tick(1)  # the next try would be after 06:00
+            for _ in range(2):
+                notices.tick(1)
+            assert told() == ["策略实验室 12-22 没有跑成"]
+
+            common.run("DELETE FROM qd_strategy_lab_batches")
+            at(2)
+            with patch.object(lab, "claude", side_effect=unknown) as claude:
+                for _ in range(lab.MAX_TRIES - 1):
+                    assert lab.tick(1) == "waiting"
+                    clock[0] = datetime.fromtimestamp(clock[0].timestamp() + lab.RETRY_AFTER)
+                with self.assertRaises(RuntimeError):
+                    lab.tick(1)
+                assert lab.tick(1) == "idle" and claude.call_count == lab.MAX_TRIES, "bounded"
+
+            common.run("UPDATE qd_strategy_lab_batches SET retry_at = 1")
+            at(6)
+            assert lab.tick(1) == "idle" and common.rows("SELECT retry_at FROM qd_strategy_lab_batches")[0]["retry_at"] is None, "a missed retry is final"
+
+    def test_a_notice_goes_out_once_and_keeps_what_each_channel_said(self):
+        from app.services.signal_notifier import SignalNotifier
+
+        common.run("UPDATE qd_users SET notification_settings = %s WHERE id = 1",
+                   '{"default_channels": ["browser", "telegram"], "telegram_chat_id": "-42", "telegram_bot_token": "secret"}')
+        with patch.object(SignalNotifier, "_notify_telegram", return_value=(False, "http_403:-42")) as telegram:
+            assert notices.tell(1, "x:1", "lab", "t", "body") and not notices.tell(1, "x:1", "lab", "t", "body")
+            assert telegram.call_count == 1 and telegram.call_args.kwargs["text"] == "t\nbody"
+            notices.tell(1, "x:2", "close", "t", "body", sent=("telegram",))
+            assert telegram.call_count == 1, "a channel that already carried the event is left alone"
+        shown = notices.view(1)
+        assert shown["channels"] == ["browser", "telegram"]
+        assert shown["recent"][1]["results"] == {"browser": {"ok": True}, "telegram": {"ok": False, "error": "机器人被移出聊天或被屏蔽"}}
+        assert "secret" not in str(shown) and "-42" not in str(shown)
+        assert notices.tell(2, "x:1", "lab", "t", "body") and notices.view(2)["channels"] == ["browser"], "each user has an own list"
+
+    def told(self, kind):
+        return [n for n in notices.view(1)["recent"] if n["kind"] == kind]
+
+    def test_one_broken_check_does_not_silence_the_others(self):
+        with patch.object(notices, "SWEEPS", (lambda uid, now: 1 / 0, notices.tell_lab)), patch.object(notices.lab, "explain", lambda b: "x"):
+            common.run("INSERT INTO qd_strategy_lab_batches (user_id, night, started_at, finished_at, status) VALUES (1, '2026-12-24', 1, %s, 'error')", int(time.time()))
+            assert notices.tick(1).startswith("failed") and self.told("lab")

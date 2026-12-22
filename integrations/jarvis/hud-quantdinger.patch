@@ -147,10 +147,10 @@ index 0000000..e922788
 +export default function Page() { return <TradeBrain />; }
 diff --git a/jarvis-v2/app/trade/trade.css b/jarvis-v2/app/trade/trade.css
 new file mode 100644
-index 0000000..159f844
+index 0000000..6bb4e74
 --- /dev/null
 +++ b/jarvis-v2/app/trade/trade.css
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,137 @@
 +/* The trade page. Gains and losses always carry a sign as well as a colour. */
 +.tb {--card:#0d1015d9;--edge:#ffffff14;--text:#eef1f6;--dim:#9aa3b2;--up:#3cc4ba;--down:#f08a74;--mono:ui-monospace,"SF Mono",Menlo,monospace;
 +  position:fixed;inset:0;overflow-y:auto;color:var(--text);font:13px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;
@@ -220,6 +220,7 @@ index 0000000..159f844
 +.tb-steps span {font-size:12px;color:var(--dim);}
 +.tb-steps b {font:500 28px/1.3 var(--mono);}
 +.tb-steps small {margin-left:8px;font-size:12px;color:var(--dim);}
++.tb .tb-alert {margin-bottom:12px;color:var(--down);}
 +.tb-stream {display:block;width:100%;height:56px;margin-top:8px;}
 +.tb-agents {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
 +.tb-agents button {display:grid;align-content:start;gap:4px;padding:12px 14px;border-radius:12px;background:#141922;text-align:left;}
@@ -288,7 +289,7 @@ index 0000000..159f844
 +}
 +@media(prefers-reduced-motion:reduce){.tb-pulse {display:none;}}
 diff --git a/jarvis-v2/components/HUD.tsx b/jarvis-v2/components/HUD.tsx
-index 998ff4b..7ccf944 100644
+index 998ff4b..921e8df 100644
 --- a/jarvis-v2/components/HUD.tsx
 +++ b/jarvis-v2/components/HUD.tsx
 @@ -4,7 +4,8 @@ import {dashboardStore,publishProvider} from '@/lib/dashboard-store';
@@ -297,7 +298,7 @@ index 998ff4b..7ccf944 100644
  import dynamic from "next/dynamic";
 -import type { VaultState, Metric } from "@/lib/vault";
 +import type { VaultState, Metric, DeskState, LabState } from "@/lib/vault";
-+import { useLabDecision } from "@/lib/labDecision";
++import { labFailure, useLabDecision } from "@/lib/labDecision";
  import { voice, voicePrefs } from "@/lib/voiceClient";
  import {initialLive,type LiveSnapshot} from '../../obsidian-v2/shared/live-session';
  import {liveLabel,liveToggleLabel} from '../../obsidian-v2/shared/live-controls';
@@ -360,7 +361,7 @@ index 998ff4b..7ccf944 100644
              </span>
              <div className="spark-row">
                <Sparkline animated points={m.history.map((h) => h.value)} />
-@@ -484,6 +493,89 @@ const Priorities = memo(function Priorities({
+@@ -484,6 +493,90 @@ const Priorities = memo(function Priorities({
    );
  });
  
@@ -412,7 +413,7 @@ index 998ff4b..7ccf944 100644
 +  const listening = now - lab.alive < 120 || busy;
 +  return (
 +    <section className="block boot-stagger" style={{ animationDelay: "0.34s" }}>
-+      <SectionTitle title="Strategy Lab" tick={busy ? (lab.status === "testing" ? `TESTING · ${lab.now}` : "THINKING") : lab.status === "error" ? "LAST RUN FAILED" : "BTC · PAPER"} />
++      <SectionTitle title="Strategy Lab" tick={busy ? (lab.status === "testing" ? `TESTING · ${lab.now}` : "THINKING") : lab.status === "retrying" ? "WAITING TO RETRY" : lab.status === "error" ? "LAST RUN FAILED" : "BTC · PAPER"} />
 +      <div className="lab-funnel">
 +        {LAB_STEPS.map(([key, label]) => (
 +          <div key={key}>
@@ -422,6 +423,7 @@ index 998ff4b..7ccf944 100644
 +          </div>
 +        ))}
 +      </div>
++      {lab.error && <p className="lab-failed" role="status">{labFailure(lab)}</p>}
 +      <div className="lab-waiting">{lab.waiting.length ? "Waiting for you" : "Nothing waits for your decision"}</div>
 +      {lab.waiting.map((w) => (
 +        <div className="lab-card" key={w.id}>
@@ -450,7 +452,7 @@ index 998ff4b..7ccf944 100644
  // recent deliverables — every run that produced a document, newest first.
  // The reveal chip is one-shot; this is the persistent trail.
  const Documents = memo(function Documents({
-@@ -848,6 +940,10 @@ export default function HUD() {
+@@ -848,6 +941,10 @@ export default function HUD() {
      },
      [pushLine]
    );
@@ -461,7 +463,7 @@ index 998ff4b..7ccf944 100644
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.liveReport)?current.filter(card=>!card.liveReport):current)},[liveCall.state]);
    useEffect(()=>{if(liveCall.state==='idle')setCallouts(current=>current.some(card=>card.target.startsWith('live:'))?current.filter(card=>!card.target.startsWith('live:')):current)},[liveCall.state]);
  
-@@ -1106,6 +1202,19 @@ export default function HUD() {
+@@ -1106,6 +1203,19 @@ export default function HUD() {
      });
    }, [state,voiceSettings.prefs.voiceMode]);
  
@@ -481,7 +483,7 @@ index 998ff4b..7ccf944 100644
    const onQueued = useCallback(
      (skill: string, ok: boolean, id?:string) => {
        pushLine(ok ? "sys" : "err", ok ? `workflow queued → ${skill}` : `could not queue → ${skill}`);
-@@ -1143,7 +1252,7 @@ export default function HUD() {
+@@ -1143,7 +1253,7 @@ export default function HUD() {
          <button aria-pressed={provider === "claude"} disabled={selecting} onClick={() => void chooseProvider("claude").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 2l8 20M2 8l20 8M2 16l20-8M8 22l8-20" /></svg>Claude Code</button>
          <button aria-pressed={provider === "codex"} disabled={selecting} onClick={() => void chooseProvider("codex").catch(()=>{})}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18" /></svg>Codex</button>
        </nav>
@@ -490,7 +492,7 @@ index 998ff4b..7ccf944 100644
        {selectionError && <div role="alert" className="selection-error">{selectionError}</div>}
  
        <div className="scrim scrim-l" aria-hidden="true" />
-@@ -1156,6 +1265,7 @@ export default function HUD() {
+@@ -1156,6 +1266,7 @@ export default function HUD() {
  
          <div className="hud-left">
            {state && <Vitals state={state} hot={hotPanels.includes("vitals")} provider={provider} />}
@@ -498,7 +500,7 @@ index 998ff4b..7ccf944 100644
            {state && (
              <Priorities
                state={state}
-@@ -1264,6 +1374,7 @@ export default function HUD() {
+@@ -1264,6 +1375,7 @@ export default function HUD() {
              onQueued={onQueued}
            />
            <AudioIO mode={mode} voiceMode={voiceMode} call={liveCall} message={voiceMessage} provider={provider} tasks={work.tasks} target={work.target} selectionError={work.selectionError} onTarget={async id=>{setVoiceMessage('');await work.selectVoice(id);voice.syncLiveContext()}} onOpen={()=>work.setOpen(true)} />
@@ -561,15 +563,15 @@ index 0000000..df8bd41
 +}
 diff --git a/jarvis-v2/components/TradeBrain.tsx b/jarvis-v2/components/TradeBrain.tsx
 new file mode 100644
-index 0000000..88f2ec3
+index 0000000..5ecfb95
 --- /dev/null
 +++ b/jarvis-v2/components/TradeBrain.tsx
-@@ -0,0 +1,421 @@
+@@ -0,0 +1,422 @@
 +"use client";
 +
 +import { useEffect, useMemo, useState, type PointerEvent } from "react";
 +import type { DeskState, LabState, Metric, SignalsState } from "@/lib/vault";
-+import { useLabDecision } from "@/lib/labDecision";
++import { labFailure, useLabDecision } from "@/lib/labDecision";
 +import ParticleSphere from "./ParticleSphere";
 +import ReportOverlay from "./ReportOverlay";
 +
@@ -711,6 +713,7 @@ index 0000000..88f2ec3
 +  return (
 +    <section className="tb-card">
 +      <header><h2>从想法到模拟盘</h2><span>累计，百分比是占上一步的比例</span></header>
++      {lab.error && <p className="tb-alert" role="status">{labFailure(lab)}</p>}
 +      <div className="tb-steps">
 +        {steps.map(([label, n], i) => (
 +          <div key={label}>
@@ -988,11 +991,18 @@ index 0000000..88f2ec3
 +}
 diff --git a/jarvis-v2/lib/labDecision.ts b/jarvis-v2/lib/labDecision.ts
 new file mode 100644
-index 0000000..df38fab
+index 0000000..822bee6
 --- /dev/null
 +++ b/jarvis-v2/lib/labDecision.ts
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,20 @@
 +import { useState } from "react";
++import type { LabState } from "./vault";
++
++const clock = (at: number) => new Date(at * 1000).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
++
++/** The lab's last failure and what happens next, for both pages. */
++export const labFailure = (lab: LabState) =>
++  `${lab.failed_at ? clock(lab.failed_at) : "上次"} 没有跑成：${lab.error}。${lab.retry_at ? `${clock(lab.retry_at)} 再试（已试 ${lab.tries} 次）` : `共试 ${lab.tries} 次，下一批在 02:00 开始`}。`;
 +
 +/** Sends a person's decision on a strategy idea (or, with url "/api/signal", an entry signal); `sent` holds the reply per id. */
 +export function useLabDecision(text: { sending: string; approved: string; rejected: string; failed: string }, url = "/api/lab") {
@@ -1006,10 +1016,10 @@ index 0000000..df38fab
 +  return { sent, decide };
 +}
 diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
-index 45a8dea..a6811e1 100644
+index 45a8dea..83bc7fb 100644
 --- a/jarvis-v2/lib/vault.ts
 +++ b/jarvis-v2/lib/vault.ts
-@@ -83,7 +83,51 @@ export interface DailyNote {
+@@ -83,7 +83,55 @@ export interface DailyNote {
    focus: string;
  }
  
@@ -1029,7 +1039,11 @@ index 45a8dea..a6811e1 100644
 +
 +/** QuantDinger's strategy lab, written by app/services/multi_agent/lab.py. */
 +export interface LabState {
-+  status: string; // proposing | testing | idle | error
++  status: string; // proposing | testing | idle | retrying | error
++  error: string; // why the last batch failed, in words
++  failed_at: number;
++  retry_at: number; // 0 when it will not be tried again tonight
++  tries: number;
 +  now: string;
 +  alive: number;
 +  updated: number;
@@ -1061,7 +1075,7 @@ index 45a8dea..a6811e1 100644
    generated_at: string;
    vault_root: string;
    metrics: Metric[];
-@@ -184,6 +228,56 @@ export function readRunnerStatus(): RunnerStatus | null {
+@@ -184,6 +232,60 @@ export function readRunnerStatus(): RunnerStatus | null {
    };
  }
  
@@ -1095,6 +1109,10 @@ index 45a8dea..a6811e1 100644
 +  const s = (value: unknown) => String(value ?? "");
 +  return {
 +    status: s(j.status),
++    error: s(j.error),
++    failed_at: n(j.failed_at),
++    retry_at: n(j.retry_at),
++    tries: n(j.tries),
 +    now: s(j.now),
 +    alive: n(j.alive),
 +    updated: n(j.updated),
@@ -1118,7 +1136,7 @@ index 45a8dea..a6811e1 100644
  // --- latest-video.json --------------------------------------------------------
  export function readLatestVideo(): LatestVideo | null {
    const j = safeJson<Record<string, unknown>>(
-@@ -696,6 +790,9 @@ export function readVaultState(includeRuntime=true): VaultState {
+@@ -696,6 +798,9 @@ export function readVaultState(includeRuntime=true): VaultState {
      generated_at: new Date().toISOString(),
      vault_root: VAULT_ROOT,
      metrics: readMetrics(),

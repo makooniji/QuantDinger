@@ -18,7 +18,8 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 | Task | Schedule | Work |
 | --- | --- | --- |
 | `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
-| `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00 |
+| `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00; see [Usage limits](#usage-limits) |
+| `quantdinger.tasks.agent_notice_tick` | 1 minute | Tells the owner once about each new event; see [Notices](#notices) |
 | `quantdinger.tasks.agent_signal_tick` | 1 minute | Offers each new opening fill of a running simulated strategy for a decision, with Claude's view; see [Entry signals](#entry-signals) |
 | `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD; writes a weekly note under `QuantDinger/周报/` |
 | `quantdinger.tasks.agent_hud_backtests` | 10 minutes | Only with `JARVIS_VAULT`: backtests each running simulated strategy once a day for the HUD's trade page, saving nothing in QuantDinger |
@@ -56,6 +57,12 @@ desk on its forward record against holding BTC.
 Nothing starts by itself. Approving an idea starts it in simulated `signal` mode with 1,000 USDT; there is no way to start
 live trading from here. Most batches should produce nothing. Only the paper record after approval is a truly unseen test.
 
+### Usage limits
+
+When Claude answers with a usage limit, the batch waits for the reset time in the message, or 30 minutes if there is none, and
+tries again. It stops after four tries, or when the next try would be after 06:00; then the next night starts fresh. Other
+errors are not retried. The HUD shows the reason, the time and the next try.
+
 ## Entry signals
 
 1. **Find.** Each new opening fill of a running simulated strategy becomes a signal. Fills older than 30 minutes are skipped.
@@ -69,3 +76,14 @@ live trading from here. Most batches should produce nothing. Only the paper reco
 
 The strategies keep trading their own simulation regardless of the decision. The book shows what following your
 approvals earns. Nothing here places a live order; going live is a separate, manual step per strategy.
+
+## Notices
+
+Every notice goes to the web app's bell and, if the profile's default channels include Telegram, to Telegram. Each event has
+one row in `qd_agent_notices`, written before sending, so a restart never repeats it. The row keeps what each channel
+answered. A failed send is shown, not tried again.
+
+| Event | When |
+| --- | --- |
+| Entry signal | Each new opening of a running simulated strategy, once |
+| Lab | The night's batch failed for good, or an idea passed the final test |

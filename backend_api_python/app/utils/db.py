@@ -506,6 +506,10 @@ def _apply_init_sql(logger, *, strict: bool = False):
                 conn, logger, name="multi-agent-20261217",
                 path=Path(__file__).resolve().parent.parent.parent / "migrations" / "20261217_multi_agent.sql",
             )
+            _apply_migration_component(
+                conn, logger, name="agent-notices-20261223",
+                path=Path(__file__).resolve().parent.parent.parent / "migrations" / "20261223_agent_notices.sql",
+            )
         logger.info("Database bootstrap components are current")
         _migration_progress("all components complete")
     except Exception as exc:

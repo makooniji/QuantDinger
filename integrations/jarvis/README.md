@@ -33,4 +33,19 @@ like any typed request. Press Control-Option-J to talk and allow the microphone 
 
 After editing one of the skills, run `install` again: the HUD refuses a skill whose file changed.
 
+## Upgrade
+
+After pulling a new QuantDinger version, run `install` with the same vault path. It takes the installed version of each patch
+out of `AOS_DIR` (default `~/agentic-os`), using this repository's history, applies the new one, and rebuilds the HUD. Vault
+notes and the chosen buttons stay.
+
+If it says that a patch does not fit, that folder has other edits and the patch was left as it was. Then:
+
+1. Save the edits: `git -C ~/agentic-os diff > ~/agentic-os-edits.patch`, and list new files with `git -C ~/agentic-os status --short`.
+2. Stop the HUD with `jarvis.sh stop` and move the folder: `mv ~/agentic-os ~/agentic-os.old`.
+3. Run `install` again for a clean copy, and `voice` if you use it. Apply your own edits by hand.
+4. To go back, stop the HUD, swap the folders and run `jarvis.sh start`. Delete the old folder once the new HUD works.
+
+A shallow clone lacks the history: run `git fetch --unshallow` first.
+
 Agentic OS is pinned to one commit, because the patch must match it. Its own `update` command refuses a patched checkout.

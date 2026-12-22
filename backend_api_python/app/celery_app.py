@@ -75,6 +75,7 @@ celery_app.conf.update(
         "quantdinger.tasks.agent_desk_tick": {"queue": "agents"},
         "quantdinger.tasks.agent_lab_tick": {"queue": "agents"},
         "quantdinger.tasks.agent_signal_tick": {"queue": "agents"},
+        "quantdinger.tasks.agent_notice_tick": {"queue": "agents"},
         "quantdinger.tasks.agent_hud_tick": {"queue": "agents"},
         "quantdinger.tasks.agent_hud_backtests": {"queue": "agents"},
     },
@@ -116,6 +117,7 @@ if os.getenv("MULTI_AGENT_ENABLED", "false").strip().lower() in {"1", "true", "y
         "agent-desk": {"task": "quantdinger.tasks.agent_desk_tick", "schedule": 300.0, "options": {"expires": 290}},
         "agent-lab": {"task": "quantdinger.tasks.agent_lab_tick", "schedule": 60.0, "options": {"expires": 55}},
         "agent-signals": {"task": "quantdinger.tasks.agent_signal_tick", "schedule": 60.0, "options": {"expires": 55}},
+        "agent-notices": {"task": "quantdinger.tasks.agent_notice_tick", "schedule": 60.0, "options": {"expires": 55}},
     })
     # The Jarvis HUD feed writes into a vault mounted from the host (integrations/jarvis).
     if os.getenv("JARVIS_VAULT", "").strip():

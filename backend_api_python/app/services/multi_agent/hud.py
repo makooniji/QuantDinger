@@ -110,7 +110,10 @@ def lab_view(data):
     latest = [row for row in data["ideas"] if row["batch_id"] == last.get("id")]
     testing = next((row for row in latest if row["stage"] in ("new", "screened")), None)
     waiting = [row for row in data["ideas"] if row["stage"] in ("waiting", "launch_failed") and row["final"]][-5:]
-    return {"status": "testing" if testing else {"proposing": "proposing", "error": "error"}.get(last.get("status"), "idle"),
+    failed = last.get("status") == "error"
+    return {"status": "testing" if testing else "retrying" if failed and last["retry_at"] else {"proposing": "proposing", "error": "error"}.get(last.get("status"), "idle"),
+            "error": lab.explain(last) if failed else "", "failed_at": last["finished_at"] or 0 if failed else 0,
+            "retry_at": last["retry_at"] or 0 if failed else 0, "tries": last["tries"] if failed else 0,
             "now": testing["idea"]["name"] if testing else "", "alive": data["account"]["worker_seen_at"], "updated": data["account"]["worker_seen_at"],
             "funnel": funnel(data), "sources": data["sources"], "failed": sum(data["counts"].get(stage, 0) for stage in ("broken", "tested", "final_failed")),
             "waiting": [{"id": r["id"], "name": r["idea"]["name"], "stage": r["stage"], "reason": r["reason"] or "", "sharpe": r["final"]["sharpe"],

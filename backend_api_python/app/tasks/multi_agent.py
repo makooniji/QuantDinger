@@ -47,3 +47,11 @@ def agent_signal_tick() -> str:
     from app.services.multi_agent import common, signals
 
     return signals.tick(common.user_id())
+
+
+@celery_app.task(name="quantdinger.tasks.agent_notice_tick", soft_time_limit=600, time_limit=660)
+def agent_notice_tick() -> str:
+    """Tell the person once about each new event."""
+    from app.services.multi_agent import common, notices
+
+    return notices.tick(common.user_id())

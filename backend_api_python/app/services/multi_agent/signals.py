@@ -12,6 +12,7 @@ import time
 
 from app.services.multi_agent import desk
 from app.services.multi_agent.common import claude, claude_ready, cursor, rows, run, single
+from app.services.multi_agent.notices import tell
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -73,35 +74,11 @@ def analyze(uid, signal):
         return {"verdict": "unknown", "reason": f"分析失败：{str(error)[:80]}"}
 
 
-def message(signal):
-    a = signal["analysis"]
-    return (f"交易大脑：{signal['strategy_name']} {SIDES[signal['side']]} {signal['symbol']} @ {signal['price']:,.1f}\n"
-            f"{VERDICTS[a['verdict']]}：{a['reason']}\n15 分钟内到 Jarvis 交易大脑审批（模拟盘）：{JARVIS_URL}")
-
-
 def notify(uid, signal):
-    """The in-app bell, and Telegram when the profile has it. Delivery problems are logged, not raised."""
-    from app.services.signal_notifier import SignalNotifier
-
-    text = message(signal)
-    title = f"交易大脑：{signal['strategy_name']} {SIDES[signal['side']]}"
-    try:
-        run("""INSERT INTO qd_strategy_notifications (user_id, strategy_id, symbol, signal_type, channels, title, message, payload_json, created_at)
-               VALUES (%s, %s, %s, %s, 'browser', %s, %s, %s, NOW())""", uid, signal["strategy_id"], signal["symbol"],
-            f"open_{signal['side']}", title, text, json.dumps({"agent_signal": signal["id"]}))
-    except Exception as error:
-        logger.warning("Trade signal %s: in-app notice failed: %s", signal["id"], error)
-    found = rows("SELECT notification_settings FROM qd_users WHERE id = %s", uid)
-    raw = found[0]["notification_settings"] if found else None
-    try:
-        settings = raw if isinstance(raw, dict) else json.loads(raw or "{}")
-    except ValueError:
-        settings = {}
-    if "telegram" in (settings.get("default_channels") or []):
-        ok, error = SignalNotifier()._notify_telegram(chat_id=str(settings.get("telegram_chat_id") or "").strip(), text=text,
-                                                      token_override=str(settings.get("telegram_bot_token") or "").strip())
-        if not ok:
-            logger.warning("Trade signal %s: Telegram failed: %s", signal["id"], error)
+    a, side = signal["analysis"], SIDES[signal["side"]]
+    tell(uid, f"signal:{signal['id']}", "entry", f"交易大脑：{signal['strategy_name']} {side}",
+         f"{signal['symbol']} @ {signal['price']:,.1f}\n{VERDICTS[a['verdict']]}：{a['reason']}\n15 分钟内到 Jarvis 交易大脑审批（模拟盘）：{JARVIS_URL}",
+         strategy_id=signal["strategy_id"], symbol=signal["symbol"], signal_type=f"open_{signal['side']}", payload={"agent_signal": signal["id"]})
 
 
 def settle(uid):
