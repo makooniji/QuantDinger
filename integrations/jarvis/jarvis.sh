@@ -24,12 +24,21 @@ stop_old_feeder() { if feeder_running; then kill "$(cat "$pidfile")"; fi; rm -f 
 connect_quantdinger() {
   local env="$repo/.env"
   [ -f "$env" ] || { echo "No $env: set up QuantDinger first." >&2; exit 1; }
-  if grep -q '^JARVIS_VAULT=' "$env"; then
-    sed -i.bak "s|^JARVIS_VAULT=.*|JARVIS_VAULT=$VAULT|" "$env" && rm -f "$env.bak"
-  else
-    printf '\nJARVIS_VAULT=%s\n' "$VAULT" >> "$env"
+  local new
+  new="$(mktemp)"  # readable by its owner only, like .env itself
+  VAULT="$VAULT" awk '/^JARVIS_VAULT=/ { print "JARVIS_VAULT=" ENVIRON["VAULT"]; found = 1; next } { print }
+    END { if (!found) print "\nJARVIS_VAULT=" ENVIRON["VAULT"] }' "$env" > "$new"
+  # Written in place: running containers mount this very file, and a replaced one leaves them with a dead mount.
+  if ! cmp -s "$new" "$env"; then
+    cat "$new" > "$env" || { echo "Could not write $env. Its full new content is in $new." >&2; exit 1; }
   fi
+  rm -f "$new"
   echo "Now run in $repo: docker compose up -d agents-worker celery-beat"
+}
+hud_running() {
+  aos status 2>/dev/null | python3 -c 'import json, sys
+services = (json.load(sys.stdin).get("supervisor") or {}).get("services") or []
+sys.exit(not any(s["id"] == "jarvis" and s["phase"] == "online" for s in services))' 2>/dev/null
 }
 need_install() { [ -n "$VAULT" ] || { echo "Run: $0 install <absolute vault path>" >&2; exit 1; }; }
 
@@ -87,6 +96,8 @@ case "${1:-}" in
       git clone "$upstream" "$AOS_DIR"
       git -C "$AOS_DIR" checkout --quiet "$commit"
     fi
+    was_running=no
+    if hud_running; then was_running=yes; fi
     apply_patches
     # Without --voice, setup keeps whatever was chosen before (off on a new install).
     aos setup --vault "$vault" --provider claude --autostart yes --rebuild
@@ -95,6 +106,11 @@ case "${1:-}" in
     add_buttons
     stop_old_feeder
     connect_quantdinger
+    # Setup builds the new version but leaves a running HUD on the old one.
+    if [ "$was_running" = yes ]; then
+      aos stop || { echo "The new version is built, but the old HUD still runs. Finish its open tasks, then run: $0 stop && $0 start" >&2; exit 1; }
+      aos start
+    fi
     echo "HUD: http://127.0.0.1:3217  Trade page: http://127.0.0.1:3217/trade"
     ;;
   voice)
