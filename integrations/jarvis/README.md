@@ -37,8 +37,10 @@ After editing one of the skills, run `install` again: the HUD refuses a skill wh
 ## Upgrade
 
 After pulling a new QuantDinger version, run `install` with the same vault path. It takes the installed version of each patch
-out of `AOS_DIR` (default `~/agentic-os`), using this repository's history, applies the new one, and rebuilds the HUD. Vault
-notes and the chosen buttons stay.
+out of `AOS_DIR` (default `~/agentic-os`), using this repository's history, applies the new one, and rebuilds the HUD. A HUD
+that was running is restarted; if it has an open task, `install` says so and leaves it running on the old version. Vault notes
+and the chosen buttons stay. The project `.env` is only written when `JARVIS_VAULT` changes, and in place, so running containers
+keep their mount of it.
 
 If it says that a patch does not fit, that folder has other edits and the patch was left as it was. Then:
 
