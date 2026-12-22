@@ -17,7 +17,7 @@ project `.env` and turns on start at login (`node aos.mjs autostart off` in the 
 run `docker compose up -d agents-worker celery-beat` so the worker mounts the vault. The HUD opens at
 <http://127.0.0.1:3217>, and its trade page at <http://127.0.0.1:3217/trade>: where strategy ideas come from, the lab's funnel,
 ideas and entry signals that wait for your decision, what each running strategy still
-waits for before it enters, the state of your notices, and a daily backtest of every running simulated strategy. In voice mode the HUD home page reads new entry signals and [notices](../../backend_api_python/app/services/multi_agent/README.md#notices) aloud. In Obsidian, enable **Agentic OS V2** under Community plugins once.
+waits for before it enters, [BTC risk readings](../../backend_api_python/app/services/multi_agent/README.md#market-readings) with their time, the state of your notices, and a daily backtest of every running simulated strategy. In voice mode the HUD home page reads new entry signals and [notices](../../backend_api_python/app/services/multi_agent/README.md#notices) aloud. In Obsidian, enable **Agentic OS V2** under Community plugins once.
 
 | File | Purpose |
 | --- | --- |

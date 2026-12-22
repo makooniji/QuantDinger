@@ -48,6 +48,7 @@ def fetch_vix() -> Dict[str, Any]:
         "value": 18, "change": 0, "level": "low",
         "interpretation": "低波动 - 市场稳定",
         "interpretation_en": "Low - Market Stable",
+        "source": "N/A",
     }
 
     current = 0.0
@@ -117,10 +118,12 @@ def fetch_dollar_index() -> Dict[str, Any]:
         "value": 104, "change": 0, "level": "moderate_strong",
         "interpretation": "美元偏强 - 关注资金流向",
         "interpretation_en": "Moderately Strong - Watch capital flows",
+        "source": "N/A",
     }
 
     current = 0.0
     change = 0.0
+    source = "yfinance"
 
     try:
         import yfinance as yf
@@ -153,6 +156,7 @@ def fetch_dollar_index() -> Dict[str, Any]:
                 usd_cny = float(fx_df.iloc[-1]["中行汇买价"]) / 100
                 current = usd_cny * 14.5
                 change = 0
+                source = "estimate"
                 logger.info("DXY estimated from akshare: %.2f", current)
             else:
                 raise ValueError("Akshare DXY empty")
@@ -176,7 +180,7 @@ def fetch_dollar_index() -> Dict[str, Any]:
 
     logger.info("DXY fetched: %.2f (%s)", current, level)
     return {
-        "value": round(current, 2), "change": round(change, 2),
+        "source": source, "value": round(current, 2), "change": round(change, 2),
         "level": level, "interpretation": cn, "interpretation_en": en,
     }
 
