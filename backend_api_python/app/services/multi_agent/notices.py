@@ -10,9 +10,8 @@ import re
 import time
 import zlib
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
-from app.services.multi_agent import desk, lab, watch
+from app.services.multi_agent import desk, lab, market, watch
 from app.services.multi_agent.common import cursor, rows, run, single
 from app.utils.logger import get_logger
 from app.utils.trade_close_reason import label_for_reason
@@ -23,10 +22,12 @@ DAY = 86400
 FRESH = 1800             # older events are history, for example after the worker was off
 OUTAGE = 180             # seconds without a price before it counts; shorter gaps heal by themselves
 DEAD = 300               # seconds without a heartbeat of the strategy's process
+KEEP = 30 * DAY          # the same news headline is not told again in this time
 ERROR_QUIET = 6 * 3600   # the same error of the same strategy is told once in this time
 TREND_QUIET = 3600       # two trend changes of one strategy are at least this far apart
+MAJOR_PER_DAY = 5        # major news and market extremes together, per Beijing day
 DAILY_HOUR = 8           # Beijing time
-BEIJING = ZoneInfo("Asia/Shanghai")
+BEIJING = market.BEIJING
 
 SIDES = {"long": "多头", "short": "空头"}
 REASONS = {"stop_loss": "止损", "take_profit": "止盈", "trailing_stop": "移动止损", "bull_trend_shift": "趋势转多", "bear_trend_shift": "趋势转空",
@@ -170,10 +171,14 @@ def tell_closes(uid, now):
              sent=sent[1].split(",") if sent else ())
 
 
+def told_since(uid, prefix, since):
+    return bool(rows("SELECT 1 AS found FROM qd_agent_notices WHERE user_id = %s AND starts_with(key, %s) AND created_at > %s LIMIT 1", uid, prefix, since))
+
+
 def tell_errors(uid, now):
     for e in rows(ERRORS_SQL, uid):
         same = f"error:{e['strategy_id']}:{zlib.crc32(re.sub(r'[0-9]+', '', e['message']).encode()):x}:"
-        if rows("SELECT 1 AS found FROM qd_agent_notices WHERE user_id = %s AND starts_with(key, %s) AND created_at > %s LIMIT 1", uid, same, now - ERROR_QUIET):
+        if told_since(uid, same, now - ERROR_QUIET):
             continue
         title = f"{short(e['name'])}：策略报错"
         tell(uid, f"{same}{e['id']}", "error", title, ERRORS.get(e["message"], e["message"][:300]), speech=title, strategy_id=e["strategy_id"])
@@ -213,6 +218,21 @@ def tell_desk(uid, now):
     for t in rows("SELECT * FROM qd_agent_desk_trades WHERE user_id = %s AND ts > %s AND reason IN ('stop loss', 'max drawdown')", uid, now - FRESH):
         why = "止损" if t["reason"] == "stop loss" else "回撤到上限，停止交易"
         tell(uid, f"desk-exit:{t['id']}", "desk", f"交易台：{why}，模拟卖出", f"卖出 {t['btc']:.5f} BTC @ {t['price']:,.1f}。", speech=f"交易台{why}，已模拟卖出。")
+
+
+def tell_major(uid, now):
+    """Market extremes by fixed rules, and the major news the desk's analyst picked in a call it makes anyway. Warnings only."""
+    events = [(f"news:{zlib.crc32(desk.title_key(e['title']).encode()):x}", "news", f"重大消息：{e['why']}", f"{e['title']}（{e['source']}，{e['hours_ago']:.0f} 小时前）", KEEP)
+              for r in rows("SELECT said FROM qd_agent_desk_rounds WHERE user_id = %s AND started_at > %s ORDER BY id", uid, now - 2 * FRESH)
+              for e in ((r["said"] or {}).get("news") or {}).get("events", [])]
+    events += [(event, "market", title, text, days * DAY) for event, days, title, text in market.warnings(now)]
+    midnight = datetime.fromtimestamp(now, BEIJING).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    left = MAJOR_PER_DAY - rows("SELECT COUNT(*) AS n FROM qd_agent_notices WHERE user_id = %s AND kind IN ('news', 'market') AND created_at >= %s", uid, midnight)[0]["n"]
+    for event, kind, title, text, same in events:
+        if left <= 0:
+            return
+        if not told_since(uid, f"{event}:", now - same):
+            left -= tell(uid, f"{event}:{now}", kind, title, f"{text}\n只是风险提示，不会触发交易。", speech=title, symbol="BTC/USDT")
 
 
 def missing(s):
@@ -264,7 +284,7 @@ def tell_daily(uid, now):
         tell(uid, key, "daily", f"交易大脑日报 {local:%m-%d}", daily(uid, now))
 
 
-SWEEPS = (tell_lab, tell_trend, tell_closes, tell_errors, tell_outage, tell_desk, tell_daily)
+SWEEPS = (tell_lab, tell_trend, tell_closes, tell_errors, tell_outage, tell_desk, tell_major, tell_daily)
 
 
 def tick(uid):

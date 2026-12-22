@@ -8,7 +8,7 @@ import sys
 import time
 import unittest
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -16,7 +16,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.multi_agent import common, desk, hud, lab, notices, signals, watch
+from app.services.multi_agent import common, desk, hud, lab, market, notices, signals, watch
 
 CODE = "def want_long(bars, P, holding):\n    return bars['close'].iloc[-1] > bars['close'].mean() * P['k']"
 IDEA = {"name": 'a"""b', "hypothesis": "h", "source": "own", "timeframe": "4h", "stop_loss_pct": 0.1, "code": CODE,
@@ -40,10 +40,15 @@ def test_debate_order_and_blind_openings():
 
     def fake(role, material):
         seen[role] = material
-        return {"headline": "h", "report": role, "max_weight": 0.3, "rating": "Buy"}, 0.01
+        return {"headline": "h", "report": role, "max_weight": 0.3, "rating": "Buy", "events": [{"id": 7, "why": "w"}, {"id": 99, "why": "made up"}]}, 0.01
 
-    rating, cap, cost = desk.debate({"technical": {}, "sentiment": {}}, [], {}, [], ask=fake,
-                                    progress=lambda active, done: steps.append((active, len(done))))
+    news = {"items": [{"id": 7, "hours_ago": 1.0, "source": "A", "title": "T"}], "unavailable_sources": ["B"]}
+    done = {}
+    rating, cap, cost = desk.debate({"technical": {}, "sentiment": {}, "readings": {"etf": "R"}}, news, {}, [], ask=fake,
+                                    progress=lambda active, said: (steps.append((active, len(said))), done.update(said)))
+    assert done["news"]["events"] == [{"title": "T", "source": "A", "hours_ago": 1.0, "why": "w"}], "only items that are in the feeds"
+    assert done["news"]["failed_feeds"] == ["B"]
+    assert [role for role, material in seen.items() if "market_readings" in material] == ["news", "risk"], "nobody who argues for a trade gets the numbers"
     assert (rating, cap) == ("Buy", 0.3) and abs(cost - 0.08) < 1e-9
     assert steps[0] == (["technical", "news"], 0) and steps[-1] == ([], len(desk.ROLE_ORDER))
     assert tuple(desk.ROLES) == desk.ROLE_ORDER == tuple(seen)
@@ -60,6 +65,87 @@ def test_news_and_indicators():
     bars = [{"time": i * 60, "high": i + 2, "low": i, "close": i + 1, "volume": 1} for i in range(60)]
     summary = desk.summarize(bars, 60, 59 * 60 + 5)
     assert summary["last_close"] == 59 and summary["rsi14"] == 100 and summary["atr14"] == 2, "the open bar is left out"
+
+
+def test_a_dead_feed_and_a_placeholder_count_as_missing():
+    for dead in ("<html></html>", "<rss><channel><item><title>Old</title><pubDate>Mon, 01 Jan 2001 00:00:00 GMT</pubDate></item></channel></rss>"):
+        with pytest.raises(RuntimeError):
+            desk.parse_feed("A", dead.encode(), 1797508800)
+    from app.data_providers import sentiment
+
+    with patch.object(sentiment, "fetch_fear_greed_index", lambda: {"value": 50, "source": "N/A"}), patch.object(sentiment, "fetch_vix", lambda: {"value": 15}), \
+            patch.object(sentiment, "fetch_dollar_index", lambda: {"value": 104, "source": "estimate"}):
+        assert desk.sentiment() == {"fear_greed": None, "vix": {"value": 15}, "dollar_index": None}
+
+
+ETF_PAGE = """<table><tr><th></th><th>IBIT</th><th>GBTC</th><th>Total</th></tr>
+<tr><td><span>18 Dec 2026</span></td><td>18.6</td><td><span class="redFont">(6.0)</span></td><td>12.6</td></tr>
+<tr><td>21 Dec 2026</td><td>(1,102.0)</td><td>0.4</td><td>(1,101.6)</td></tr>
+<tr><td>22 Dec 2026</td><td>-</td><td>-</td><td>0.0</td></tr><tr><td>Total</td><td>59,455</td><td>(28,509)</td><td>30,946</td></tr></table>"""
+ETF_DAY = int(datetime(2026, 12, 21, 20, tzinfo=timezone.utc).timestamp())
+
+
+def futures_rows(end, **last):
+    row = {"last_funding_rate": "0.0001", "open_interest": 1000, "open_interest_usd": 4e9, "lsr_account": 1.4, "long_liq_usd": 10, "short_liq_usd": 1}
+    return [{**row, "time": end - i * 3600} for i in range(24, 0, -1)] + [{**row, **last, "time": end}]
+
+
+def test_market_readings_are_real_or_absent():
+    etf = market.parse_etf(ETF_PAGE)
+    assert (etf["day"], etf["net_flow_musd"], etf["as_of"], etf["not_yet_published"]) == ("2026-12-21", -1101.6, ETF_DAY, "2026-12-22"), "an unpublished day is not a zero flow"
+    assert etf["last_days_musd"] == {"2026-12-18": 12.6, "2026-12-21": -1101.6} and etf["sum_last_days_musd"] == -1089.0
+    for broken in ("<html>blocked</html>", ETF_PAGE.replace("(1,101.6)", "12.0")):
+        with pytest.raises(RuntimeError):
+            market.parse_etf(broken)
+    f = market.parse_futures(futures_rows(360000, open_interest=1100, last_funding_rate="-0.0006"))
+    assert (f["as_of"], f["open_interest_change_24h_pct"], f["funding_rate_pct_8h"], f["liquidated_longs_24h_usd"]) == (360000, 10.0, -0.06, 240)
+    with pytest.raises(KeyError):
+        market.parse_futures(futures_rows(360000)[:3] + futures_rows(360000)[4:])
+
+
+@pytest.fixture
+def cache(monkeypatch):
+    from app.utils.cache import MemoryCache
+
+    memory = MemoryCache()
+    fake = SimpleNamespace(get=lambda key: lab.json.loads(memory.get(key) or "null"), set=lambda key, value, ttl: memory.setex(key, ttl, lab.json.dumps(value)))
+    monkeypatch.setattr(market, "CacheManager", lambda: fake)
+    return fake
+
+
+def test_an_old_or_failed_reading_says_so(cache, monkeypatch):
+    clock, calls = [ETF_DAY + 3600], []
+
+    def source():
+        calls.append(1)
+        if len(calls) > 1:
+            raise RuntimeError("blocked")
+        return market.parse_etf(ETF_PAGE)
+
+    monkeypatch.setattr(market.time, "time", lambda: clock[0])
+    monkeypatch.setitem(market.SOURCES, "etf", (source, *market.SOURCES["etf"][1:]))
+    monkeypatch.setitem(market.SOURCES, "futures", (lambda: 1 / 0, *market.SOURCES["futures"][1:]))
+    status = lambda: {name: r["status"] for name, r in market.readings(clock[0]).items()}
+    assert status() == {"etf": "missing", "futures": "missing"}
+    market.refresh()
+    market.refresh()
+    assert len(calls) == 1 and status() == {"etf": "ok", "futures": "missing"}, "a source is not read more often than it needs"
+    assert market.for_agents(clock[0])["etf"]["hours_ago"] == 1 and len(market.warnings(clock[0])) == 1
+    clock[0] += 7 * 3600
+    market.refresh()
+    kept = market.readings(clock[0])["etf"]
+    assert len(calls) == 2 and kept["status"] == "stale" and kept["net_flow_musd"] == -1101.6 and kept["read_at"] == ETF_DAY + 3600
+    assert not market.warnings(clock[0]), "nothing is announced from an old reading"
+
+
+def test_only_extremes_are_worth_a_warning(cache):
+    now = 360000
+    save = lambda **last: cache.set("agent-desk:futures", {"data": market.parse_futures(futures_rows(now, **last)), "read_at": now}, 60)
+    save()
+    assert market.warnings(now) == []
+    save(last_funding_rate="0.0006", open_interest=850, long_liq_usd=4e7)
+    assert [w[0] for w in market.warnings(now)] == ["funding:long", "interest:down", "liquidated:longs"]
+    assert market.warnings(now + 3 * 3600) == []
 
 
 def test_verdicts():
@@ -616,6 +702,38 @@ class MultiAgentPostgres(unittest.TestCase):
         common.run("INSERT INTO qd_agent_desk_trades (user_id, ts, side, price, btc, fee, reason) VALUES (1, %s, 'sell', 95, 0.1, 0, 'stop loss')", now)
         self.sweep(notices.tell_desk)
         assert self.told("desk")[0]["title"] == "交易台：止损，模拟卖出"
+
+    def test_major_news_and_extremes_are_told_once_and_capped(self):
+        from app.services.signal_notifier import SignalNotifier
+
+        common.run("UPDATE qd_users SET notification_settings = %s WHERE id = 1",
+                   '{"default_channels": ["telegram"], "telegram_chat_id": "-42", "telegram_bot_token": "secret"}')
+        noon = int(datetime(2026, 12, 23, 12, tzinfo=notices.BEIJING).timestamp())
+
+        def round_with(*titles, at):
+            said = {"news": {"headline": "h", "report": "r", "failed_feeds": ["CoinDesk"],
+                             "events": [{"title": t, "source": "A", "hours_ago": 2.0, "why": f"因为{t}"} for t in titles]}}
+            common.run("INSERT INTO qd_agent_desk_rounds (user_id, bar, started_at, said) VALUES (1, 0, %s, %s)", at, lab.json.dumps(said))
+
+        clock = [noon]
+        extreme = [("funding:long", 7, "资金费率过高", "x")]
+        with patch.object(notices.time, "time", lambda: clock[0]), patch.object(market, "warnings", lambda now: extreme), \
+                patch.object(SignalNotifier, "_notify_telegram", return_value=(True, "")) as telegram:
+            round_with("Fed cuts - CNBC", at=noon - 60)
+            self.sweep(notices.tell_major, noon)
+            round_with("Fed cuts!", at=noon - 30)
+            self.sweep(notices.tell_major, noon + 60)
+            assert telegram.call_count == 2, "the news and the extreme, once each"
+            assert self.told("news")[0]["title"] == "重大消息：因为Fed cuts - CNBC" and "不会触发交易" in self.told("news")[0]["text"]
+            assert desk.told_news(1, noon) == ["Fed cuts - CNBC（A，2 小时前）"] and desk.told_news(2, noon) == []
+            round_with("a", "b", "c", "d", at=noon)
+            self.sweep(notices.tell_major, noon + 120)
+            assert len(self.told("news")) == 4 and telegram.call_count == notices.MAJOR_PER_DAY, "the daily limit"
+            clock[0] = noon + 8 * notices.DAY
+            self.sweep(notices.tell_major, clock[0])
+            assert len(self.told("market")) == 2 and len(self.told("news")) == 4, "a new extreme a week later; old rounds are history"
+        assert market.view(1, noon)["feeds"]["failed"] == ["CoinDesk"] and market.view(2, noon)["feeds"] is None
+        assert not common.rows("SELECT 1 AS x FROM qd_agent_desk_trades") and not common.rows("SELECT 1 AS x FROM qd_agent_signals"), "a warning trades nothing"
 
     def test_the_morning_report_goes_out_daily_even_when_nothing_happened(self):
         eight = int(datetime(2026, 12, 23, 8, tzinfo=notices.BEIJING).timestamp())

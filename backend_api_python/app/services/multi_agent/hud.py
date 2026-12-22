@@ -13,7 +13,7 @@ from pathlib import Path
 
 from celery.exceptions import SoftTimeLimitExceeded
 
-from app.services.multi_agent import lab, notices, signals, watch
+from app.services.multi_agent import lab, market, notices, signals, watch
 from app.services.multi_agent.common import rows, single
 from app.utils.logger import get_logger
 
@@ -202,6 +202,7 @@ def mirror(uid):
     write(metrics / "trade-signals.json", json.dumps({"updated": int(time.time()), **signals.view(uid)}, ensure_ascii=False))
     write(metrics / "trade-notices.json", json.dumps({"updated": int(time.time()), **notices.view(uid)}, ensure_ascii=False))
     write(metrics / "entry-watch.json", json.dumps({"updated": int(time.time()), "strategies": watch.view(uid)}, ensure_ascii=False))
+    write(metrics / "market-readings.json", json.dumps({"updated": int(time.time()), **market.view(uid, int(time.time()))}, ensure_ascii=False))
     today = datetime.now().date()
     week = f"周报/{today - timedelta(days=today.weekday() + 7):%G-W%V}.md"
     pending = notes(data)

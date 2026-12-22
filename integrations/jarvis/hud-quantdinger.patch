@@ -60,7 +60,7 @@ index 0000000..702438b
 +}
 diff --git a/jarvis-v2/app/api/trade/route.ts b/jarvis-v2/app/api/trade/route.ts
 new file mode 100644
-index 0000000..930279f
+index 0000000..78b5dec
 --- /dev/null
 +++ b/jarvis-v2/app/api/trade/route.ts
 @@ -0,0 +1,20 @@
@@ -76,10 +76,10 @@ index 0000000..930279f
 +  try {
 +    const { vault } = await bridge("/status");
 +    setVaultRoot(vault);
-+    const { metrics, desk, lab, signals, watch, notices } = await readCachedVaultState();
++    const { metrics, desk, lab, signals, watch, notices, market } = await readCachedVaultState();
 +    const file = path.join(vault, "system", "metrics", "strategy-results.json");
 +    const strategies = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
-+    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, watch, notices, strategies }, { headers: { "Cache-Control": "no-store" } });
++    return Response.json({ metrics: metrics.filter((m) => m.source === "quantdinger"), desk, lab, signals, watch, notices, market, strategies }, { headers: { "Cache-Control": "no-store" } });
 +  } catch {
 +    return Response.json({ error: "Trade data unavailable" }, { status: 503 });
 +  }
@@ -147,10 +147,10 @@ index 0000000..e922788
 +export default function Page() { return <TradeBrain />; }
 diff --git a/jarvis-v2/app/trade/trade.css b/jarvis-v2/app/trade/trade.css
 new file mode 100644
-index 0000000..5e51073
+index 0000000..c0a6f69
 --- /dev/null
 +++ b/jarvis-v2/app/trade/trade.css
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,165 @@
 +/* The trade page. Gains and losses always carry a sign as well as a colour. */
 +.tb {--card:#0d1015d9;--edge:#ffffff14;--text:#eef1f6;--dim:#9aa3b2;--up:#3cc4ba;--down:#f08a74;--mono:ui-monospace,"SF Mono",Menlo,monospace;
 +  position:fixed;inset:0;overflow-y:auto;color:var(--text);font:13px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;
@@ -231,6 +231,10 @@ index 0000000..5e51073
 +.tb-needs li.is-ok span,.tb-needs small {color:var(--dim);}
 +.tb-needs small {display:block;font-size:11px;font-variant-numeric:tabular-nums;}
 +.tb .tb-trigger {display:grid;gap:4px;color:var(--text);}
++
++.tb .tb-readings {grid-template-columns:repeat(2,minmax(0,1fr));margin:0;}
++.tb .tb-readings dd {font-size:20px;}
++.tb .tb-feeds {margin:12px 0 0;}
 +
 +.tb-notices ul {display:grid;gap:2px;margin:10px 0;list-style:none;}
 +.tb-notices li {display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-top:1px solid var(--edge);font-size:12px;}
@@ -614,6 +618,66 @@ index 998ff4b..2186ac0 100644
            {state && <details className="dashboard-details"><summary>Schedule <span>{state.daily?.date||'Today'}</span></summary><Schedule state={state} hot={hotPanels.includes("schedule")} /></details>}
            {state && <Wire state={state} onOpen={openReport} />}
          </div>
+diff --git a/jarvis-v2/components/MarketReadings.tsx b/jarvis-v2/components/MarketReadings.tsx
+new file mode 100644
+index 0000000..826dde2
+--- /dev/null
++++ b/jarvis-v2/components/MarketReadings.tsx
+@@ -0,0 +1,54 @@
++"use client";
++
++import type { MarketState } from "@/lib/vault";
++
++const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
++const signed = (n: number, digits = 1) => `${n > 0 ? "+" : ""}${num(n, digits)}`;
++const tone = (n: number) => (n > 0 ? "tb-up" : n < 0 ? "tb-down" : "");
++const clock = (at: number) => new Date(at * 1000).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
++
++function State({ status, readAt }: { status: string; readAt?: number }) {
++  if (status === "ok") return null;
++  return <p className="tb-alert" role="status">{status === "stale" ? `已过期，最近一次读到是 ${clock(readAt!)}。下面是旧数据。` : "读不到数据。"}</p>;
++}
++
++/** Risk context for the desk's news analyst and risk officer. It never opens a position. */
++export default function MarketReadings({ market }: { market: MarketState }) {
++  const { etf, futures } = market.readings, feeds = market.feeds;
++  const late = Date.now() / 1000 - market.updated > 300;
++  return (
++    <section className="tb-card">
++      <header><h2>BTC 市场风险数据</h2><span>只作风险提示，不触发交易</span></header>
++      {late && <p className="tb-alert" role="status">数据从 {clock(market.updated)} 起没有更新，下面的内容可能已经过时。</p>}
++      <div className="tb-watches">
++        <article className="tb-watch">
++          <header><h3>现货 ETF 净流入</h3><span>来源 Farside{etf.read_at ? `，${clock(etf.read_at)} 读取` : ""}</span></header>
++          <State status={etf.status} readAt={etf.read_at} />
++          {etf.day && (
++            <>
++              <dl className="tb-stats tb-readings">
++                <div><dt>{etf.day.slice(5)} 全天</dt><dd className={tone(etf.net_flow_musd!)}>{signed(etf.net_flow_musd! / 100, 2)}</dd><small>亿美元</small></div>
++                <div><dt>最近 {Object.keys(etf.last_days_musd!).length} 个交易日</dt><dd className={tone(etf.sum_last_days_musd!)}>{signed(etf.sum_last_days_musd! / 100, 2)}</dd><small>亿美元</small></div>
++              </dl>
++              {etf.not_yet_published && <p>{etf.not_yet_published.slice(5)} 还没有公布完整数据。</p>}
++            </>
++          )}
++        </article>
++        <article className="tb-watch">
++          <header><h3>永续合约</h3><span>来源 Gate，只含这一家{futures.as_of ? `，${clock(futures.as_of)} 起这一小时` : ""}</span></header>
++          <State status={futures.status} readAt={futures.read_at} />
++          {futures.as_of && (
++            <dl className="tb-stats tb-readings">
++              <div><dt>资金费率</dt><dd>{signed(futures.funding_rate_pct_8h!, 4)}%</dd><small>每 8 小时</small></div>
++              <div><dt>持仓量</dt><dd>{num(futures.open_interest_usd! / 1e8, 1)}</dd><small>亿美元，24 小时 {signed(futures.open_interest_change_24h_pct!)}%</small></div>
++              <div><dt>多空账户比</dt><dd>{num(futures.long_short_account_ratio!, 2)}</dd><small>大于 1 是多头账户更多</small></div>
++              <div><dt>24 小时爆仓</dt><dd>{num((futures.liquidated_longs_24h_usd! + futures.liquidated_shorts_24h_usd!) / 1e4)}</dd>
++                <small>万美元，多单 {num(futures.liquidated_longs_24h_usd! / 1e4)}，空单 {num(futures.liquidated_shorts_24h_usd! / 1e4)}</small></div>
++            </dl>
++          )}
++        </article>
++      </div>
++      {feeds && <p className={feeds.failed.length ? "tb-alert tb-feeds" : "tb-feeds"}>新闻源（{clock(feeds.at)} 那一轮）：{feeds.failed.length ? `读取失败 ${feeds.failed.join("、")}` : "全部正常"}</p>}
++    </section>
++  );
++}
 diff --git a/jarvis-v2/components/NoticeStatus.tsx b/jarvis-v2/components/NoticeStatus.tsx
 new file mode 100644
 index 0000000..4b588cc
@@ -712,16 +776,17 @@ index 0000000..df8bd41
 +}
 diff --git a/jarvis-v2/components/TradeBrain.tsx b/jarvis-v2/components/TradeBrain.tsx
 new file mode 100644
-index 0000000..9335eae
+index 0000000..2639891
 --- /dev/null
 +++ b/jarvis-v2/components/TradeBrain.tsx
-@@ -0,0 +1,427 @@
+@@ -0,0 +1,429 @@
 +"use client";
 +
 +import { useEffect, useMemo, useState, type PointerEvent } from "react";
-+import type { DeskState, LabState, Metric, NoticesState, SignalsState, WatchState } from "@/lib/vault";
++import type { DeskState, LabState, MarketState, Metric, NoticesState, SignalsState, WatchState } from "@/lib/vault";
 +import { labFailure, useLabDecision } from "@/lib/labDecision";
 +import EntryWatch from "./EntryWatch";
++import MarketReadings from "./MarketReadings";
 +import NoticeStatus from "./NoticeStatus";
 +import ParticleSphere from "./ParticleSphere";
 +import ReportOverlay from "./ReportOverlay";
@@ -736,7 +801,7 @@ index 0000000..9335eae
 +  id: number; name: string; timeframe: string; market: string; leverage: number; error: string | null; result: Result | null;
 +  paper: { since: string; pnl: number; fills: number };
 +}
-+interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; watch: WatchState | null; notices: NoticesState | null; strategies: Strategy[] }
++interface Trade { metrics: Metric[]; desk: DeskState | null; lab: LabState | null; signals: SignalsState | null; watch: WatchState | null; notices: NoticesState | null; market: MarketState | null; strategies: Strategy[] }
 +type Read = (title: string, content: string) => void;
 +
 +const num = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -1091,7 +1156,7 @@ index 0000000..9335eae
 +  }, []);
 +  const read: Read = (path, content) => setReport({ path, content });
 +
-+  const { lab = null, desk = null, signals = null, watch = null, notices = null, strategies = [] } = data ?? {};
++  const { lab = null, desk = null, signals = null, watch = null, notices = null, market = null, strategies = [] } = data ?? {};
 +  const now = Date.now() / 1000;
 +  const testing = !!lab && (lab.status === "testing" || lab.status === "proposing") && now - lab.updated < 1200;
 +  const debating = desk?.status === "running" && now - desk.updated < 600;
@@ -1133,6 +1198,7 @@ index 0000000..9335eae
 +              </div>
 +            )}
 +            {data && !lab && <p className="tb-empty">策略实验室还没有数据。请确认 agents-worker 已启动。</p>}
++            {market && <MarketReadings market={market} />}
 +            {notices && <NoticeStatus notices={notices} onRead={read} />}
 +            {lab && <Funnel lab={lab} />}
 +            {desk && <Desk desk={desk} running={debating} onRead={read} />}
@@ -1205,10 +1271,10 @@ index 0000000..e11692a
 +  store(stored().filter((item) => item !== id));
 +}
 diff --git a/jarvis-v2/lib/vault.ts b/jarvis-v2/lib/vault.ts
-index 45a8dea..59a9bcd 100644
+index 45a8dea..a7c8afe 100644
 --- a/jarvis-v2/lib/vault.ts
 +++ b/jarvis-v2/lib/vault.ts
-@@ -83,7 +83,76 @@ export interface DailyNote {
+@@ -83,7 +83,89 @@ export interface DailyNote {
    focus: string;
  }
  
@@ -1276,7 +1342,20 @@ index 45a8dea..59a9bcd 100644
 +}
 +export interface NoticesState { updated: number; channels: string[]; recent: Notice[]; quiet: string }
 +
++/** BTC risk readings with their age, written by app/services/multi_agent/market.py through hud.py. */
++export interface MarketState {
++  updated: number;
++  readings: {
++    etf: { status: string; source: string; read_at?: number; as_of?: number; day?: string; net_flow_musd?: number;
++      last_days_musd?: Record<string, number>; sum_last_days_musd?: number; not_yet_published?: string | null };
++    futures: { status: string; source: string; read_at?: number; as_of?: number; funding_rate_pct_8h?: number; open_interest_usd?: number;
++      open_interest_change_24h_pct?: number; long_short_account_ratio?: number; liquidated_longs_24h_usd?: number; liquidated_shorts_24h_usd?: number };
++  };
++  feeds: { at: number; failed: string[] } | null; // null until a desk round has read the news
++}
++
  export interface VaultState {
++  market?: MarketState | null;
 +  notices?: NoticesState | null;
 +  watch?: WatchState | null;
 +  desk?: DeskState | null;
@@ -1285,7 +1364,7 @@ index 45a8dea..59a9bcd 100644
    generated_at: string;
    vault_root: string;
    metrics: Metric[];
-@@ -184,6 +253,70 @@ export function readRunnerStatus(): RunnerStatus | null {
+@@ -184,6 +266,75 @@ export function readRunnerStatus(): RunnerStatus | null {
    };
  }
  
@@ -1353,10 +1432,15 @@ index 45a8dea..59a9bcd 100644
 +  return j && Array.isArray(j.recent) && Array.isArray(j.channels) ? j : null;
 +}
 +
++export function readMarket(): MarketState | null {
++  const j = safeJson<MarketState>(path.join(VAULT_ROOT, "system", "metrics", "market-readings.json"));
++  return j?.readings?.etf && j.readings.futures ? j : null;
++}
++
  // --- latest-video.json --------------------------------------------------------
  export function readLatestVideo(): LatestVideo | null {
    const j = safeJson<Record<string, unknown>>(
-@@ -696,6 +829,11 @@ export function readVaultState(includeRuntime=true): VaultState {
+@@ -696,6 +847,12 @@ export function readVaultState(includeRuntime=true): VaultState {
      generated_at: new Date().toISOString(),
      vault_root: VAULT_ROOT,
      metrics: readMetrics(),
@@ -1365,6 +1449,7 @@ index 45a8dea..59a9bcd 100644
 +    signals: readSignals(),
 +    watch: readWatch(),
 +    notices: readNotices(),
++    market: readMarket(),
      runner: includeRuntime?readRunnerStatus():null as any,
      latestVideo: readLatestVideo(),
      daily: readDailyNote(),

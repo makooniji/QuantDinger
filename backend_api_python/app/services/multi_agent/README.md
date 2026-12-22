@@ -19,7 +19,7 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 | --- | --- | --- |
 | `quantdinger.tasks.agent_desk_tick` | 5 minutes | One debate per 4-hour candle (at most 3 tries), otherwise the exit checks |
 | `quantdinger.tasks.agent_lab_tick` | 1 minute | Tests one unfinished idea, or proposes a batch once per night between 02:00 and 06:00; see [Usage limits](#usage-limits) |
-| `quantdinger.tasks.agent_notice_tick` | 1 minute | Refreshes the [entry watch](#entry-watch), then tells the owner once about each new event; see [Notices](#notices) |
+| `quantdinger.tasks.agent_notice_tick` | 1 minute | Refreshes the [entry watch](#entry-watch), tells the owner once about each new event, then reads the [market readings](#market-readings) that are due; see [Notices](#notices) |
 | `quantdinger.tasks.agent_signal_tick` | 1 minute | Offers each new opening fill of a running simulated strategy for a decision, with Claude's view; see [Entry signals](#entry-signals) |
 | `quantdinger.tasks.agent_hud_tick` | 15 seconds | Only with `JARVIS_VAULT`: mirrors the desk, the lab and readings every 5 minutes into the Jarvis vault, and passes on decisions made on the HUD; writes a weekly note under `QuantDinger/周报/` |
 | `quantdinger.tasks.agent_hud_backtests` | 10 minutes | Only with `JARVIS_VAULT`: backtests each running simulated strategy once a day for the HUD's trade page, saving nothing in QuantDinger |
@@ -41,9 +41,26 @@ Limits live in the code, not in prompts: long or flat, at most 50% in BTC, 5% st
 in a UTC day, and a permanent halt at 12% drawdown. The account is separate from strategies, and the desk has no order path.
 
 News is one 24-hour timeline merged from the RSS feeds in `FEEDS`, in the style of [Folo](https://github.com/RSSNext/Folo).
-A feed that fails is skipped and reported to the analyst. Agents get no tools and no platform secrets, because headlines
+A feed that fails, or has had nothing new for a week, is skipped, reported to the analyst and named on the HUD's trade page. Agents get no tools and no platform secrets, because headlines
 are untrusted text. Model decisions cannot be backtested honestly, since the model may already know past prices; judge the
 desk on its forward record against holding BTC.
+
+### Market readings
+
+`market.py` reads two public sources without a key. The news analyst and the risk officer get them as risk context.
+
+| Reading | Source | Read every | Out of date after |
+| --- | --- | --- | --- |
+| Daily net flow of the US spot BTC ETFs, and the last 5 trading days | [Farside](https://farside.co.uk/btc/) | 30 minutes | 5 days, or 6 hours without a good read |
+| Funding, open interest and its 24-hour change, long/short account ratio, 24-hour liquidations | Gate BTC_USDT perpetual, this exchange only | 5 minutes | 2 hours, or 1 hour without a good read |
+
+- Each reading carries its source, its time and `ok`, `stale` or `missing`. Nothing is filled in. A day that some fund has not
+  reported yet is skipped, and a page whose funds do not add up to its total is refused. If Farside changes its page, the
+  reading goes stale instead of wrong.
+- They live in the Redis cache, so a restart of Redis shows `missing` until the next read.
+- They only warn. The code uses them for no trade: the risk officer can only lower the cap, and the portfolio manager is told
+  that these figures never justify more exposure on their own. That last part is an instruction to a model, not a check in code.
+- Market-wide liquidations are not covered: no free source without a key was found.
 
 ## Strategy lab
 
@@ -104,12 +121,18 @@ answered. A failed send is shown, not tried again.
 | Strategy error | The same error of a strategy at most once in 6 hours |
 | Outage | No price for 3 minutes or no heartbeat for 5, in one notice for all strategies; one more when all are back |
 | Desk | The rating changed or the paper account traded; a repeated rating stays silent |
+| Major news | At most 2 items per round that the desk's news analyst picks in the call it makes anyway; the headline is the feed's own |
+| Market extreme | ETF net flow of 500 million USD or more in a day; funding of 0.05% or more per 8 hours; open interest changed 10% in 24 hours; 30 million USD of longs or shorts liquidated in 24 hours |
 | Daily report | 08:00 Beijing time, also without trades: positions, profit, missing conditions, desk and lab |
 | Lab | The night's batch failed for good, or an idea passed the final test |
 
+Major news and market extremes together are limited to 5 a day (Beijing time). An ETF day is told once, funding on one side once
+in 7 days, the other extremes once in 2 days per direction, and a headline once in 30 days. The analyst also sees the news of
+the last 3 days so that it does not pick a story again under another headline. News waits for the next desk round, up to 4 hours.
+
 A strategy with its own notification channels already tells you about its fills. For an exit, this job reads which channels
 worked and only uses the others. An opening gives two messages: the strategy's fill, and the entry signal that asks for your
-decision. Error, trend, outage and daily checks are plain code without Claude calls.
+decision. Error, trend, outage, market and daily checks are plain code without Claude calls.
 
 The HUD home page speaks new notices in voice mode, except the daily report. The trade page shows the channels that are on,
 the latest notices with each channel's result, and why there is no entry signal now. Tokens and chat ids never reach the vault.
