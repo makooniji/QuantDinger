@@ -124,6 +124,8 @@ def binance_read_weight(path, params):
         "/fapi/v2/balance": 5, "/fapi/v3/balance": 5,
         "/fapi/v2/positionRisk": 5, "/fapi/v3/positionRisk": 5,
         "/fapi/v1/userTrades": 5, "/fapi/v1/order": 1,
+        "/futures/data/openInterestHist": 1,
+        "/futures/data/globalLongShortAccountRatio": 1,
     }
     if path in static:
         return static[path]

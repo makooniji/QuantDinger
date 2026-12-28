@@ -12,6 +12,10 @@ from typing import Any, Callable
 
 import pandas as pd
 
+from app.data_sources.binance_futures_positioning import (
+    enrich_subscription_positioning_frames,
+    subscription_positioning_fields,
+)
 from app.data_sources.errors import MarketDataUnavailableError
 from app.services.backtest.metrics import (
     benchmark_level_curve,
@@ -80,6 +84,7 @@ class StrategyV2BacktestService:
         universe_service: UniverseService | None = None,
         frame_fetcher: Callable[..., pd.DataFrame] | None = None,
         fundamental_enricher: Callable[[dict[str, pd.DataFrame], list[dict[str, Any]]], dict[str, pd.DataFrame]] | None = None,
+        positioning_enricher: Callable[..., pd.DataFrame] | None = None,
         data_kind: str = "market",
         data_source: str = "system_market_data_router",
         snapshot_store: MarketDataSnapshotStore | None = None,
@@ -90,6 +95,7 @@ class StrategyV2BacktestService:
         self.frame_fetcher = frame_fetcher or load_strategy_frame
         self.backtest_frame_fetcher = frame_fetcher or load_backtest_frame
         self.fundamental_enricher = fundamental_enricher
+        self.positioning_enricher = positioning_enricher
         self.data_kind = str(data_kind or "market")
         self.data_source = str(data_source or "system_market_data_router")
         self.snapshot_store = snapshot_store or MarketDataSnapshotStore()
@@ -734,6 +740,14 @@ class StrategyV2BacktestService:
                     "requiredBars": item["required"],
                 } for item in shortfalls)
                 frames = frequency_frames.get(frequency, {})
+        if subscription_positioning_fields(manifest):
+            frequency_frames = enrich_subscription_positioning_frames(
+                frequency_frames,
+                candidates,
+                manifest,
+                enricher=self.positioning_enricher,
+            )
+            frames = frequency_frames.get(frequency, {})
         custom_required_fields = set().union(*[
             set(item.get("required_fields") or [])
             for item in custom_factor_cache.values()

@@ -20,6 +20,10 @@ from app.data_sources.cache_manager import (
     get_kline_cache,
     get_stock_info_cache
 )
+from app.data_sources.binance_futures_positioning import (
+    BinanceFuturesPositioningClient,
+    get_binance_futures_positioning_client,
+)
 from app.data_sources.rate_limiter import (
     RateLimiter,
     get_random_user_agent,
@@ -29,6 +33,8 @@ from app.data_sources.rate_limiter import (
 
 __all__ = [
     'DataSourceFactory',
+    'BinanceFuturesPositioningClient',
+    'get_binance_futures_positioning_client',
     'CircuitBreaker',
     'get_realtime_circuit_breaker',
     'DataCache',
