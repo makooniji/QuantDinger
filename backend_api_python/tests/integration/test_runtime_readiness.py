@@ -32,6 +32,7 @@ def runtime_db(monkeypatch):
         "strategy_runtime_events", "strategy_order_intents",
         "pending_orders", "strategy_order_fills", "qd_strategy_virtual_trades",
         "qd_strategy_virtual_orders", "qd_execution_events", "qd_grid_actor_events",
+        "qd_live_order_bindings", "qd_live_order_binding_identifiers",
         "qd_strategy_trades", "qd_strategy_positions", "qd_strategy_virtual_positions", "qd_strategy_virtual_accounts",
     )
     with admin.cursor() as cur:
@@ -869,7 +870,7 @@ def handle_data(context, data):
             "id": self.SID, "user_id": 1, "status": "running", "execution_mode": self.mode,
             "market_type": self.market, "initial_capital": 100000, "desired_runtime_epoch": self.epoch,
             "direction_mode": "one_way",
-            "trading_config": {"params": {"close_now": close_now}},
+            "trading_config": {"params": {"close_now": close_now}, **getattr(self, "trading_config_extra", {})},
         }
 
         def running(*_args):
@@ -1067,3 +1068,454 @@ def test_spot_partial_entry_with_base_fee_stops_exact_owned_quantity(monkeypatch
     rig.settle_exit(exits[1]["id"])
     assert rig.position == {}
     assert _clean(rig)
+
+
+def _fake_native_stop_venue(monkeypatch):
+    """In-memory exchange simulator for native_stop_sync tests; never touches a real exchange."""
+    from app.services.live_trading import native_stop_sync as mod
+    from app.services.live_trading.base import LiveTradingError
+
+    state = {
+        "next_id": 1,
+        "open_orders": {},
+        "placed": [],
+        "cancelled": [],
+        "place_error": None,
+        "cancel_error": None,
+        "logs": [],
+        "notifications": [],
+    }
+
+    def fake_place(_client, req):
+        if state["place_error"] is not None:
+            raise state["place_error"]
+        oid = f"nsl-{state['next_id']}"
+        state["next_id"] += 1
+        rec = {
+            "order_id": oid,
+            "client_order_id": req.client_order_id,
+            "symbol": req.symbol,
+            "market_type": req.market_type,
+            "pos_side": req.pos_side,
+            "quantity": req.quantity,
+            "stop_price": req.stop_loss_price,
+        }
+        state["open_orders"][oid] = rec
+        state["placed"].append(rec)
+        return [{
+            "orderId": oid,
+            "_qd_protection": {
+                "role": "stop_loss",
+                "identifiers": [
+                    {"type": "algo_id", "value": oid},
+                    {"type": "algo_client_id", "value": req.client_order_id},
+                ],
+            },
+        }]
+
+    def fake_cancel(_client, *, symbol, market_type="swap", order_id="", client_order_id="", **_kw):
+        if state["cancel_error"] is not None:
+            raise state["cancel_error"]
+        if order_id not in state["open_orders"]:
+            raise LiveTradingError('Binance HTTP 400 {"code":-2011,"msg":"Unknown order sent."}')
+        removed = state["open_orders"].pop(order_id)
+        state["cancelled"].append(removed)
+        return {"status": "CANCELED", "orderId": order_id}
+
+    monkeypatch.setattr(mod, "place_native_protection_orders", fake_place)
+    monkeypatch.setattr(mod, "cancel_native_protection_order", fake_cancel)
+    monkeypatch.setattr(mod, "_resolve_live_client", lambda *_a, **_k: (object(), {"exchange_id": "binance"}))
+    monkeypatch.setattr(mod, "append_strategy_log", lambda _sid, level, msg: state["logs"].append((level, msg)))
+    monkeypatch.setattr(mod, "_notify_failure", lambda _row, **kw: state["notifications"].append(kw))
+    return state
+
+
+def test_native_stop_sync_full_lifecycle_partial_scale_trailing_reduce_and_close(live_gateway_rig, monkeypatch):
+    import json
+
+    from app.services.live_trading.native_stop_sync import (
+        load_native_stop_state,
+        sync_native_stop_after_live_fill,
+        sync_running_strategies_native_stops,
+    )
+
+    rig = live_gateway_rig
+    rig.query(
+        """UPDATE qd_strategies_trading
+           SET status = 'running', exchange_config = %s, trading_config = %s
+           WHERE id = %s""",
+        (json.dumps({"exchange_id": "binance", "credential_id": 1}),
+         json.dumps({"exchange_id": "binance", "credential_id": 1}), rig.SID),
+    )
+    venue = _fake_native_stop_venue(monkeypatch)
+
+    # 1) Partial entry fill (1.0 of 3.0) -> places native stop for exact filled qty 1.0 + binds IDs.
+    entry_id = rig.order(3.0, distance=10.0)
+    rig.fill(entry_id, 1.0, status="sent")
+    payload = {"protection": {"stop_loss_price": rig.stop_price(10.0)}}
+    res1 = sync_native_stop_after_live_fill(
+        strategy_id=rig.SID, client=object(), payload=payload, symbol="BTC/USDT",
+        signal_type=f"open_{rig.side}", exchange_config={"exchange_id": "binance", "credential_id": 1},
+        market_type=rig.market, order_id=entry_id, run_id=rig.run_id,
+    )
+    assert len(res1["placed"]) == 1 and len(venue["open_orders"]) == 1
+    assert venue["placed"][-1]["quantity"] == pytest.approx(1.0)
+    assert venue["placed"][-1]["stop_price"] == pytest.approx(rig.stop_price(10.0))
+    bound = rig.query(
+        """SELECT i.identifier_value, i.role
+           FROM qd_live_order_binding_identifiers i
+           JOIN qd_live_order_bindings b ON b.id = i.binding_id
+           WHERE b.pending_order_id = %s AND i.role = 'stop_loss'""",
+        (entry_id,),
+    )
+    assert any(row["identifier_value"] == "nsl-1" for row in bound)
+
+    # 2) Second partial fill (+1.5 -> total 2.5) -> cancels nsl-1, places ONE stop nsl-2 for 2.5.
+    rig.fill(entry_id, 2.5, status="sent")
+    res2 = sync_native_stop_after_live_fill(
+        strategy_id=rig.SID, client=object(), payload=payload, symbol="BTC/USDT",
+        signal_type=f"open_{rig.side}", exchange_config={"exchange_id": "binance", "credential_id": 1},
+        market_type=rig.market, order_id=entry_id, run_id=rig.run_id,
+    )
+    assert len(res2["updated"]) == 1 and len(venue["open_orders"]) == 1
+    assert [c["order_id"] for c in venue["cancelled"]] == ["nsl-1"]
+    assert venue["placed"][-1]["quantity"] == pytest.approx(2.5)
+
+    # 3) Idempotent repeat sync with no change -> zero extra exchange calls.
+    placed_before = len(venue["placed"])
+    assert sync_running_strategies_native_stops() == 0
+    assert len(venue["placed"]) == placed_before
+
+    # 4) Trailing stop tightens in strategy_v2_session -> cancels old stop and updates trigger price.
+    new_stop = rig.stop_price(4.0)
+    session_state = {
+        "version": 3,
+        "protection": {
+            "specs": {rig.KEY: {"stop_loss_price": rig.stop_price(10.0), "trailing_stop_pct": 0.04, "trailing_activation_pct": 0.05}},
+            "states": {rig.KEY: {
+                "symbol": rig.KEY, "side": rig.side, "entry_price": 100.0,
+                "spec": {"stop_loss_price": rig.stop_price(10.0), "trailing_stop_pct": 0.04, "trailing_activation_pct": 0.05},
+                "opened_at": "2026-01-01T00:00:00+00:00",
+                "highest_price": 100.0 / 0.96 * (new_stop / 100.0) if rig.side == "long" else 100.0,
+                "lowest_price": 100.0 if rig.side == "long" else new_stop / 1.04,
+                "trailing_active": True, "disabled_reasons": [],
+            }},
+        },
+    }
+    rig.query(
+        """INSERT INTO strategy_runtime_state (strategy_run_id, strategy_id, state_key, state_json)
+           VALUES (%s, %s, 'strategy_v2_session', %s::jsonb)
+           ON CONFLICT (strategy_run_id, strategy_id, state_key)
+           DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()""",
+        (rig.run_id, rig.SID, json.dumps(session_state)),
+    )
+    assert sync_running_strategies_native_stops() == 1
+    assert len(venue["open_orders"]) == 1
+    assert venue["placed"][-1]["quantity"] == pytest.approx(2.5)
+    assert venue["placed"][-1]["stop_price"] == pytest.approx(new_stop, rel=1e-4)
+
+    # 5) Partial reduce (-1.0 -> 1.5) -> replaces stop with 1.5 qty.
+    reduce_id = rig.order(1.0, action="reduce", distance=None)
+    rig.fill(reduce_id, 1.0, action="reduce")
+    assert sync_running_strategies_native_stops() == 1
+    assert len(venue["open_orders"]) == 1
+    assert venue["placed"][-1]["quantity"] == pytest.approx(1.5)
+
+    # 6) Native stop fills & flattens position (already gone on venue) -> idempotent cleanup, zero naked orders.
+    close_id = rig.order(1.5, action="close", distance=None)
+    rig.fill(close_id, 1.5, action="close")
+    venue["open_orders"].clear()  # Simulate venue auto-closing / stop filling before cancel arrives.
+    assert sync_running_strategies_native_stops() == 1
+    persisted = load_native_stop_state(rig.SID)
+    assert persisted["legs"] == {} and persisted["failed_legs"] == {}
+
+
+def test_native_stop_sync_restart_recovery_and_no_duplicate(live_gateway_rig, monkeypatch):
+    import json
+
+    from app.services.live_trading.native_stop_sync import (
+        load_native_stop_state,
+        sync_running_strategies_native_stops,
+    )
+
+    rig = live_gateway_rig
+    rig.query(
+        """UPDATE qd_strategies_trading
+           SET status = 'running', exchange_config = %s, trading_config = %s
+           WHERE id = %s""",
+        (json.dumps({"exchange_id": "binance", "credential_id": 1}),
+         json.dumps({"exchange_id": "binance", "credential_id": 1}), rig.SID),
+    )
+    venue = _fake_native_stop_venue(monkeypatch)
+
+    # Late fill arrives across a restart before any native stop was placed; PR 5 restores session stop.
+    entry_id = rig.order(2.0, distance=10.0)
+    rig.restart()
+    rig.fill(entry_id, 2.0)
+    assert rig.run([100.0, 100.0]) == []
+
+    # Trading worker sync places native stop for exact recovered position.
+    assert sync_running_strategies_native_stops() == 1
+    assert len(venue["open_orders"]) == 1
+    assert venue["placed"][-1]["quantity"] == pytest.approx(2.0)
+    assert venue["placed"][-1]["stop_price"] == pytest.approx(rig.stop_price(10.0))
+
+    # Another restart/new run with the same open position must NOT duplicate the active native stop.
+    rig.restart()
+    assert rig.run([100.0, 100.0]) == []
+    assert sync_running_strategies_native_stops() == 0
+    assert len(venue["placed"]) == 1 and len(venue["open_orders"]) == 1
+    assert load_native_stop_state(rig.SID)["failed_legs"] == {}
+
+
+def test_native_stop_sync_failure_logs_notifies_blocks_entries_and_recovers(live_gateway_rig, monkeypatch):
+    import json
+
+    from app.services.live_trading.base import LiveTradingError
+    from app.services.live_trading.native_stop_sync import (
+        has_native_stop_failure,
+        sync_strategy_native_stops,
+    )
+    from app.services.strategy_v2.live_execution import LiveOrderRequest, StrategyV2OrderGateway
+
+    rig = live_gateway_rig
+    rig.query(
+        """UPDATE qd_strategies_trading
+           SET status = 'running', exchange_config = %s, trading_config = %s
+           WHERE id = %s""",
+        (json.dumps({"exchange_id": "binance", "credential_id": 1}),
+         json.dumps({"exchange_id": "binance", "credential_id": 1}), rig.SID),
+    )
+    venue = _fake_native_stop_venue(monkeypatch)
+    venue["place_error"] = LiveTradingError("binance_http_500_unavailable")
+
+    entry_id = rig.order(1.0, distance=10.0)
+    rig.fill(entry_id, 1.0)
+    assert rig.run([100.0, 100.0]) == []
+
+    # 1) Placement failure: must log error, notify owner, persist failure, and block new live entries/adds.
+    res = sync_strategy_native_stops(rig.SID, force_retry=True)
+    assert len(res["failed"]) == 1
+    assert any(level == "error" and "binance_http_500_unavailable" in msg for level, msg in venue["logs"])
+    assert len(venue["notifications"]) == 1 and venue["notifications"][0]["operation"] == "place"
+    assert has_native_stop_failure(rig.SID, symbol="BTC/USDT", market_type=rig.market, pos_side=rig.side)
+
+    gateway = StrategyV2OrderGateway()
+    add_req = LiveOrderRequest(
+        strategy_id=rig.SID, strategy_run_id=rig.run_id, user_id=1, symbol="BTC/USDT",
+        action=f"add_{rig.side}", quantity=1.0, reference_price=100.0, signal_timestamp=1000,
+        market_type=rig.market, execution_mode="live", exchange_id="binance", credential_id=1,
+    )
+    close_req = LiveOrderRequest(
+        strategy_id=rig.SID, strategy_run_id=rig.run_id, user_id=1, symbol="BTC/USDT",
+        action=f"close_{rig.side}", quantity=1.0, reference_price=100.0, signal_timestamp=1001,
+        market_type=rig.market, execution_mode="live", exchange_id="binance", credential_id=1,
+    )
+    assert gateway.submit(add_req) is None
+    assert gateway.submit(close_req) is not None  # Exits are never blocked.
+
+    # 2) Exchange recovers -> native stop succeeds, clears failure, and resumes entries.
+    venue["place_error"] = None
+    res_ok = sync_strategy_native_stops(rig.SID, force_retry=True)
+    assert len(res_ok["placed"]) == 1 and len(venue["open_orders"]) == 1
+    assert has_native_stop_failure(rig.SID) is None
+    assert gateway.submit(LiveOrderRequest(
+        strategy_id=rig.SID, strategy_run_id=rig.run_id, user_id=1, symbol="BTC/USDT",
+        action=f"add_{rig.side}", quantity=1.0, reference_price=100.0, signal_timestamp=1002,
+        market_type=rig.market, execution_mode="live", exchange_id="binance", credential_id=1,
+    )) is not None
+
+    # 3) Replace-cancel failure on qty change -> aborts replacement without duplicate order and blocks adds.
+    rig.fill(rig.order(0.5, action="add", distance=10.0), 0.5, action="add")
+    venue["cancel_error"] = LiveTradingError("network_timeout_during_cancel")
+    res_cancel_fail = sync_strategy_native_stops(rig.SID, force_retry=True)
+    assert len(res_cancel_fail["failed"]) == 1
+    assert len(venue["open_orders"]) == 1  # No duplicate stop placed!
+    assert has_native_stop_failure(rig.SID) is not None
+    assert len(venue["notifications"]) == 2 and venue["notifications"][1]["operation"] == "replace_cancel"
+
+
+def test_binance_spot_native_stop_releases_locked_balance_before_sell_and_rearms_remainder(monkeypatch, runtime_db):
+    import json
+    from decimal import Decimal
+    from unittest.mock import Mock
+
+    from app.services.live_trading.binance_spot import BinanceSpotClient
+    from app.services.live_trading.native_stop_sync import (
+        load_native_stop_state,
+        release_locking_spot_native_stop,
+        sync_native_stop_after_live_fill,
+    )
+
+    rig = GatewayLedgerRig(monkeypatch, runtime_db[0], "live", "spot", "long")
+    assert rig.run([100.0]) == [] and _clean(rig)
+    rig.query(
+        """UPDATE qd_strategies_trading
+           SET status = 'running', exchange_config = %s, trading_config = %s
+           WHERE id = %s""",
+        (json.dumps({"exchange_id": "binance", "credential_id": 1}),
+         json.dumps({"exchange_id": "binance", "credential_id": 1}), rig.SID),
+    )
+
+    client = BinanceSpotClient(api_key="k", secret_key="s")
+    client._normalize_quantity = Mock(side_effect=lambda *, symbol, quantity, for_market: (Decimal(f"{quantity:.4f}"), 4))
+    client._normalize_price = Mock(side_effect=lambda *, symbol, price: Decimal(f"{price:.2f}"))
+    seq = [100]
+    client._signed_request = Mock(side_effect=lambda *_a, **_k: {"orderId": seq.__setitem__(0, seq[0] + 1) or seq[0], "clientOrderId": f"cid-{seq[0]}"})
+    client.cancel_order = Mock(return_value={"status": "CANCELED"})
+
+    entry_id = rig.order(1.0, distance=10.0)
+    rig.fill(entry_id, 1.0)
+    payload = {"protection": {"stop_loss_price": 90.0}}
+    res = sync_native_stop_after_live_fill(
+        strategy_id=rig.SID, client=client, payload=payload, symbol="BTC/USDT",
+        signal_type="open_long", exchange_config={"exchange_id": "binance", "credential_id": 1},
+        market_type="spot", order_id=entry_id, run_id=rig.run_id,
+    )
+    assert len(res["placed"]) == 1
+    assert load_native_stop_state(rig.SID)["legs"]["BTC/USDT|spot|long"]["order_id"] == "101"
+
+    # Before a spot sell, Binance Spot's locking STOP_LOSS_LIMIT is cancelled to unlock base balance.
+    assert release_locking_spot_native_stop(strategy_id=rig.SID, client=client, symbol="BTC/USDT", pos_side="long") is True
+    client.cancel_order.assert_called_once_with(symbol="BTC/USDT", order_id="101", client_order_id="cid-101")
+    assert load_native_stop_state(rig.SID)["legs"] == {}
+
+    # Partial sell leaves 0.6 BTC -> re-arms STOP_LOSS_LIMIT for exact 0.6 remainder.
+    assert rig.run([100.0]) == []
+    rig.fill(rig.order(0.4, action="reduce", distance=None), 0.4, action="reduce")
+    res2 = sync_native_stop_after_live_fill(
+        strategy_id=rig.SID, client=client, payload={}, symbol="BTC/USDT",
+        signal_type="reduce_long", exchange_config={"exchange_id": "binance", "credential_id": 1},
+        market_type="spot", order_id=0, run_id=rig.run_id,
+    )
+    assert len(res2["placed"]) == 1
+    tracked = load_native_stop_state(rig.SID)["legs"]["BTC/USDT|spot|long"]
+    assert tracked["quantity"] == pytest.approx(0.6) and tracked["stop_price"] == pytest.approx(90.0)
+
+
+def test_unknown_protection_pause_only_persists_across_restarts(live_gateway_rig):
+    rig = live_gateway_rig
+    rig.trading_config_extra = {"unknown_protection_mode": "pause_only"}
+    order_id = rig.order(1.0, distance=10.0)
+    rig.restart()
+    rig.fill(order_id, 1.0)
+    rig.query("DELETE FROM pending_orders")
+
+    assert rig.run([100.0, 100.0, rig.stop_price(15.0)]) == []
+    assert rig.blocked and rig.position
+    assert len(rig.notices) == 1
+    assert any(level == "error" and "mode=pause_only" in text for level, text in rig.logs)
+
+    # Process restart and new run keep pause_only consistently without closing or duplicating alarms.
+    assert rig.run([100.0, 100.0]) == [] and rig.blocked
+    rig.restart()
+    assert rig.run([100.0, 100.0]) == [] and rig.blocked
+    assert len(rig.notices) == 1
+
+    rig.query("DELETE FROM qd_strategy_positions")
+    assert rig.run([100.0, 100.0]) == [] and not rig.blocked
+
+
+def test_unknown_protection_emergency_stop_loss_protects_syncs_native_stop_and_survives_restart(
+    live_gateway_rig, monkeypatch,
+):
+    import json
+
+    from app.services.live_trading.native_stop_sync import sync_running_strategies_native_stops
+
+    rig = live_gateway_rig
+    rig.trading_config_extra = {
+        "unknown_protection_mode": "emergency_stop_loss",
+        "unknown_protection_stop_loss_pct": 0.05,
+    }
+    rig.query(
+        """UPDATE qd_strategies_trading
+           SET status = 'running', exchange_config = %s, trading_config = %s
+           WHERE id = %s""",
+        (json.dumps({"exchange_id": "binance", "credential_id": 1}),
+         json.dumps({"exchange_id": "binance", "credential_id": 1, **rig.trading_config_extra}), rig.SID),
+    )
+    venue = _fake_native_stop_venue(monkeypatch)
+
+    order_id = rig.order(2.0, distance=10.0)
+    rig.restart()
+    rig.fill(order_id, 2.0)
+    rig.query("DELETE FROM pending_orders")
+
+    # Confirmed unknown leg attaches 5% emergency stop (95 long / 105 short) while keeping entries paused.
+    assert rig.run([100.0, 100.0]) == []
+    assert rig.blocked and rig.position
+    assert len(rig.notices) == 1
+    assert any(level == "error" and "mode=emergency_stop_loss" in text for level, text in rig.logs)
+
+    # Live native stop sync picks up the emergency stop immediately!
+    assert sync_running_strategies_native_stops() == 1
+    assert len(venue["open_orders"]) == 1
+    assert venue["placed"][-1]["quantity"] == pytest.approx(2.0)
+    assert venue["placed"][-1]["stop_price"] == pytest.approx(rig.stop_price(5.0))
+
+    # Process restart and new run preserve the exact emergency stop and paused entries without re-alerting.
+    assert rig.run([rig.stop_price(4.0)]) == [] and rig.blocked
+    rig.restart()
+    assert rig.run([rig.stop_price(4.0)]) == [] and rig.blocked
+    assert len(rig.notices) == 1
+
+    # Crossing the 5% emergency stop fires a stop_loss close!
+    exits = rig.run([rig.stop_price(5.2)])
+    assert len(exits) == 1 and exits[0]["signal_type"] == f"close_{rig.side}"
+    assert float(exits[0]["amount"]) == pytest.approx(2.0)
+    rig.settle_exit(exits[0]["id"])
+    assert len(rig.run([rig.stop_price(5.2)])) == len(exits) and rig.position == {} and not rig.blocked
+
+
+def test_unknown_protection_auto_close_queues_once_survives_restart_and_resumes_when_flat(live_gateway_rig):
+    rig = live_gateway_rig
+    rig.trading_config_extra = {"unknown_protection_mode": "auto_close"}
+    order_id = rig.order(1.5, distance=10.0)
+    rig.restart()
+    rig.fill(order_id, 1.5)
+    rig.query("DELETE FROM pending_orders")
+
+    # Confirmed unknown leg queues ONE automatic market close while keeping entries paused (no duplicates!).
+    exits = rig.run([100.0, 100.0, 100.0, 100.0])
+    assert len(exits) == 1
+    assert exits[0]["signal_type"] == f"close_{rig.side}"
+    assert float(exits[0]["amount"]) == pytest.approx(1.5)
+    assert rig.blocked and len(rig.notices) == 1
+    assert any(level == "error" and "mode=auto_close" in text for level, text in rig.logs)
+
+    # Process restart while close is still open: stays paused and does NOT submit a duplicate close.
+    exits_restart = rig.run([100.0, 100.0])
+    assert len(exits_restart) == 1 and rig.blocked
+
+    # If the first close only partially closed (0.5 filled, 1.0 remaining) and terminated before restart,
+    # the next run retries auto_close for the remaining 1.0!
+    rig.query("UPDATE pending_orders SET status = 'cancelled' WHERE id = %s", (exits[0]["id"],))
+    rig.restart()
+    exits_retry = rig.run([100.0, 100.0])
+    assert len(exits_retry) == 2 and float(exits_retry[1]["amount"]) == pytest.approx(1.5)
+
+    # Once the close fills flat, unresolved clears and entries resume!
+    rig.settle_exit(exits_retry[1]["id"])
+    rig.run([100.0, 100.0])
+    assert rig.position == {} and not rig.blocked
+
+
+def test_unknown_protection_mode_upgrade_across_restart(monkeypatch, runtime_db):
+    rig = GatewayLedgerRig(monkeypatch, runtime_db[0], "live", "swap", "long")
+    assert rig.run([100.0]) == [] and _clean(rig)
+    order_id = rig.order(1.0, distance=10.0)
+    rig.restart()
+    rig.fill(order_id, 1.0)
+    rig.query("DELETE FROM pending_orders")
+
+    # Start in pause_only -> unresolved, no close.
+    rig.trading_config_extra = {"unknown_protection_mode": "pause_only"}
+    assert rig.run([100.0, 100.0]) == [] and rig.blocked
+
+    # Operator switches config to auto_close and restarts -> upgrades cleanly and closes the leg!
+    rig.trading_config_extra = {"unknown_protection_mode": "auto_close"}
+    rig.restart()
+    exits = rig.run([100.0, 100.0])
+    assert len(exits) == 1 and exits[0]["signal_type"] == "close_long"
+    assert float(exits[0]["amount"]) == pytest.approx(1.0)

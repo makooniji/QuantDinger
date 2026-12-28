@@ -368,17 +368,110 @@ class SignalNotifier:
         )
 
     def notify_unknown_protection(
-        self, *, strategy_id: int, strategy_name: str, legs: List[str], notification_config: Dict[str, Any],
+        self,
+        *,
+        strategy_id: int,
+        strategy_name: str,
+        legs: List[str],
+        notification_config: Dict[str, Any],
+        mode: str = "pause_only",
+        stop_loss_pct: float = 0.0,
+        reasons: Optional[Dict[str, str]] = None,
+        actions: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> Dict[str, Dict[str, Any]]:
         cfg = _safe_json(notification_config)
         messages = strategy_messages(cfg.get("language"))["unknown_protection"]
+        norm_mode = str(mode or "pause_only").strip().lower()
+        body_key = {
+            "emergency_stop_loss": "body_emergency_stop_loss",
+            "auto_close": "body_auto_close",
+        }.get(norm_mode, "body")
+        template = messages.get(body_key) or messages["body"]
+        pct_text = f"{float(stop_loss_pct or 0.0) * 100:.2f}%"
+        detail_lines: List[str] = []
+        for leg in legs:
+            reason = str((reasons or {}).get(leg) or "").strip()
+            act = (actions or {}).get(leg) or {}
+            if act.get("action") == "emergency_stop_attached":
+                stop_px = _fmt_float(act.get("stop_price"), 8)
+                detail_lines.append(f"{leg}: {reason} (stop={stop_px})" if reason else f"{leg} (stop={stop_px})")
+            elif reason:
+                detail_lines.append(f"{leg}: {reason}")
+        message = template.format(
+            name=strategy_name,
+            id=strategy_id,
+            legs=", ".join(legs),
+            pct=pct_text,
+        )
+        if detail_lines:
+            message = f"{message}\n\n" + "\n".join(detail_lines)
         # Always leave an in-app notice; external channels follow opt-ins.
         channels = list(dict.fromkeys(["browser", *_as_list(cfg.get("channels"))]))
         return self._notify_strategy_event(
-            strategy_id=strategy_id, strategy_name=strategy_name, signal_type="unknown_protection",
-            cfg={**cfg, "channels": channels}, title=messages["title"],
-            message=messages["body"].format(name=strategy_name, id=strategy_id, legs=", ".join(legs)),
-            payload={"event": "qd.strategy.unknown_protection", "strategy_id": strategy_id, "legs": legs},
+            strategy_id=strategy_id,
+            strategy_name=strategy_name,
+            signal_type="unknown_protection",
+            cfg={**cfg, "channels": channels},
+            title=messages["title"],
+            message=message,
+            payload={
+                "event": "qd.strategy.unknown_protection",
+                "strategy_id": strategy_id,
+                "legs": legs,
+                "mode": norm_mode,
+                "stop_loss_pct": float(stop_loss_pct or 0.0),
+                "reasons": dict(reasons or {}),
+                "actions": dict(actions or {}),
+            },
+        )
+
+    def notify_native_stop_failure(
+        self,
+        *,
+        strategy_id: int,
+        strategy_name: str,
+        symbol: str,
+        pos_side: str,
+        market_type: str,
+        operation: str,
+        error: str,
+        quantity: float = 0.0,
+        stop_price: float = 0.0,
+        notification_config: Dict[str, Any],
+    ) -> Dict[str, Dict[str, Any]]:
+        cfg = _safe_json(notification_config)
+        messages = strategy_messages(cfg.get("language"))["native_stop_failed"]
+        message = messages["body"].format(
+            name=strategy_name,
+            id=strategy_id,
+            symbol=symbol,
+            side=pos_side,
+            market_type=market_type,
+            operation=operation,
+            quantity=_fmt_float(quantity, 12),
+            stop_price=_fmt_float(stop_price, 8),
+            error=_shorten(error, 300),
+        )
+        # Always leave an in-app notice; external channels follow opt-ins.
+        channels = list(dict.fromkeys(["browser", *_as_list(cfg.get("channels"))]))
+        return self._notify_strategy_event(
+            strategy_id=strategy_id,
+            strategy_name=strategy_name,
+            signal_type="native_stop_failed",
+            cfg={**cfg, "channels": channels},
+            title=messages["title"],
+            message=message,
+            payload={
+                "event": "qd.strategy.native_stop_failed",
+                "strategy_id": strategy_id,
+                "symbol": symbol,
+                "pos_side": pos_side,
+                "market_type": market_type,
+                "operation": operation,
+                "quantity": float(quantity or 0.0),
+                "stop_price": float(stop_price or 0.0),
+                "error": str(error or ""),
+            },
         )
 
     def notify_rebalance_summary(

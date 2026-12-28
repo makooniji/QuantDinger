@@ -305,6 +305,8 @@ class StrategyService:
                 "equity_stop_loss_pct",
                 existing_config.get("equity_stop_loss_pct", 0),
             ),
+            "unknownProtectionMode": existing_config.get("unknown_protection_mode", "pause_only"),
+            "unknownProtectionStopLossPct": existing_config.get("unknown_protection_stop_loss_pct", 0),
         }
         merged.update({key: value for key, value in changes.items() if value is not None})
         get_strategy_v2_deployment_service().save(
@@ -315,7 +317,10 @@ class StrategyService:
         return True
 
     def patch_trading_config(self, strategy_id: int, patch: Dict[str, Any], user_id: int | None = None) -> bool:
-        allowed = {"params", "data_poll_seconds", "risk_tick_seconds", "position_mode", "position_ledger"}
+        allowed = {
+            "params", "data_poll_seconds", "risk_tick_seconds", "position_mode", "position_ledger",
+            "unknown_protection_mode", "unknown_protection_stop_loss_pct",
+        }
         if set(patch) - allowed:
             raise ValueError("strategyV2.runtimeConfigFieldUnsupported")
         existing = self.get_strategy(strategy_id, user_id=user_id)
@@ -323,6 +328,10 @@ class StrategyService:
             return False
         config = _strip_legacy_risk_pct_basis(dict(existing.get("trading_config") or {}))
         config.update(patch)
+        if "unknown_protection_mode" in patch or "unknown_protection_stop_loss_pct" in patch:
+            from app.services.strategy_runtime.protection_carryover import parse_unknown_protection_policy
+
+            config.update(parse_unknown_protection_policy(config, strict=True).metadata())
         config = _strip_legacy_risk_pct_basis(config)
         with get_db_connection() as db:
             cur = db.cursor()
@@ -540,6 +549,7 @@ class StrategyService:
             "leverageEnabled", "leverage", "params", "notificationChannels",
             "notificationTargets", "directionMode", "positionSide", "aiDecisionFilter",
             "equityTakeProfitPct", "equityStopLossPct",
+            "unknownProtectionMode", "unknownProtectionStopLossPct",
         }
         unsupported = set(payload) - allowed - {"user_id"}
         if unsupported:

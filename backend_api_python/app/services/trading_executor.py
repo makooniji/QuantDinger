@@ -46,7 +46,7 @@ from app.services.strategy_runtime.identity import (
 )
 from app.services.strategy_runtime.order_intents import OrderIntentService
 from app.services.strategy_runtime.scheduler import CooperativeRuntimeScheduler
-from app.services.strategy_runtime.protection_carryover import PositionProtection
+from app.services.strategy_runtime.protection_carryover import PositionProtection, parse_unknown_protection_policy
 from app.services.strategy_runtime.state import (
     RuntimeStateStore,
     RuntimeStateUnavailableError,
@@ -1055,6 +1055,7 @@ class TradingExecutor:
                     lambda: self._restore_session(session, state_store, strategy_id, run_id), stop_event,
                 ),
                 virtual=execution_mode == "signal",
+                policy=parse_unknown_protection_policy(trading_config, strict=False),
             )
             saved_protection = None
             state_read_failed = False
@@ -1379,9 +1380,9 @@ class TradingExecutor:
                     elif execution_session_open and active_prices and positions_prices_fresh:
                         last_risk_failure = ""
 
-                    protection_intents = [] if equity_stop_reason or not execution_session_open else session.evaluate_protections(
-                        active_prices,
-                        timestamp=risk_timestamp,
+                    protection_intents = [] if equity_stop_reason or not execution_session_open else (
+                        self._unknown_protection_auto_close_intents(position_protection, positions)
+                        + session.evaluate_protections(active_prices, timestamp=risk_timestamp)
                     )
                     for intent in protection_intents:
                         submitted = self._execute_strategy_v2_intent(
@@ -1717,9 +1718,7 @@ class TradingExecutor:
                         break
                     save_started = time.monotonic()
                     session_state = session.session_snapshot()
-                    protection = session_state.setdefault("protection", {})
-                    protection["unresolved"] = dict(position_protection.unresolved)
-                    protection = (protection.get("specs"), protection.get("positions"), protection["unresolved"])
+                    protection = self._protection_snapshot_token(session_state, position_protection)
                     # A fill or new stop must be durable before any restart can read it.
                     if state_store.save(
                         session_state,
@@ -1951,8 +1950,45 @@ class TradingExecutor:
         session.restore_protection_snapshot(legacy)
         return legacy or None
 
+    @staticmethod
+    def _protection_snapshot_token(session_state: dict[str, Any], position_protection: PositionProtection) -> tuple[Any, ...]:
+        from app.services.live_trading.native_stop_sync import session_effective_stop_map
+
+        protection = session_state.setdefault("protection", {})
+        protection["unresolved"] = dict(position_protection.unresolved)
+        protection["emergencyActions"] = dict(position_protection.emergency_actions)
+        return (
+            protection.get("specs"),
+            protection.get("positions"),
+            protection["unresolved"],
+            protection["emergencyActions"],
+            session_effective_stop_map(protection),
+        )
+
+    @staticmethod
+    def _unknown_protection_auto_close_intents(
+        position_protection: PositionProtection,
+        positions: Dict[str, Dict[str, Any]],
+    ) -> List[OrderIntent]:
+        intents: List[OrderIntent] = []
+        for position_key in position_protection.auto_close_legs:
+            raw_pos = positions.get(position_key)
+            if not raw_pos or abs(float(raw_pos.get("amount") or 0.0)) <= 1e-12:
+                continue
+            symbol_key, separator, suffix = str(position_key).rpartition("::")
+            position_side = suffix if separator and suffix in {"long", "short"} else ""
+            runtime_symbol = symbol_key if position_side else str(position_key)
+            intents.append(OrderIntent(
+                runtime_symbol,
+                "target_quantity",
+                0.0,
+                "unknown_protection_auto_close",
+                position_side=position_side,
+            ))
+        return intents
+
     def _check_position_protection(self, protection, strategy_id, strategy, run_id, positions) -> None:
-        """Give changed positions the protection of their own orders, or hold new entries and say why."""
+        """Give changed positions the protection of their own orders, or apply configured unknown-stop policy."""
         waiting = bool(self._unknown_protection.get(strategy_id))
         given, problems = protection.check(positions)
         self._unknown_protection[strategy_id] = protection.unresolved
@@ -1962,18 +1998,46 @@ class TradingExecutor:
                 "Position protection restored from the previous run and the filled orders: " + ", ".join(given),
             )
         if problems:
-            details = "; ".join(f"{key}: {problem}" for key, problem in problems.items())
-            message = (
-                "The correct stop could not be determined, so new entries are paused and nothing was closed "
-                f"automatically. Review these positions manually. {details}"
-            )
+            actions = {key: dict(protection.emergency_actions.get(key) or {}) for key in problems}
+            mode = protection.policy.mode
+            detail_parts = []
+            for key, problem in problems.items():
+                act = actions.get(key) or {}
+                if act.get("action") == "emergency_stop_attached":
+                    detail_parts.append(
+                        f"{key}: {problem} -> emergency_stop_loss attached "
+                        f"(pct={float(act.get('stop_loss_pct') or 0.0) * 100:.2f}%, stop={float(act.get('stop_price') or 0.0):.8g})"
+                    )
+                elif act.get("action") == "auto_close_queued":
+                    detail_parts.append(f"{key}: {problem} -> auto_close market exit queued")
+                elif act.get("action") == "fallback_pause_no_price":
+                    detail_parts.append(f"{key}: {problem} -> fallback to pause_only (no reference price for emergency stop)")
+                else:
+                    detail_parts.append(f"{key}: {problem}")
+            details = "; ".join(detail_parts)
+            if mode == "emergency_stop_loss":
+                message = (
+                    "The correct stop could not be determined (mode=emergency_stop_loss); "
+                    f"new entries are paused and an emergency stop-loss was attached. {details}"
+                )
+            elif mode == "auto_close":
+                message = (
+                    "The correct stop could not be determined (mode=auto_close); "
+                    f"new entries are paused and an automatic market close was queued. {details}"
+                )
+            else:
+                message = (
+                    "The correct stop could not be determined (mode=pause_only), so new entries are paused and nothing was closed "
+                    f"automatically. Review these positions manually. {details}"
+                )
             logger.error("Strategy %s: %s", strategy_id, message)
             append_strategy_log(strategy_id, "error", message)
             from app.services.strategy_lifecycle import notify_unknown_protection
 
+            strategy_with_context = {**strategy, "_unknown_protection_actions": actions}
             # Delivery may take seconds; the other stops must keep running.
             threading.Thread(
-                target=notify_unknown_protection, args=(strategy_id, strategy, run_id, dict(problems)),
+                target=notify_unknown_protection, args=(strategy_id, strategy_with_context, run_id, dict(problems)),
                 name=f"protection-notice-{strategy_id}", daemon=True,
             ).start()
         elif waiting and not protection.unresolved:
@@ -2139,6 +2203,20 @@ class TradingExecutor:
         if (self._unknown_protection.get(strategy_id)
                 and str(values.get("signal_type") or "").startswith(("open_", "add_"))):
             return False
+        if (
+            requested_execution_mode == "live"
+            and str(values.get("signal_type") or "").startswith(("open_", "add_"))
+        ):
+            from app.services.live_trading.native_stop_sync import has_native_stop_failure
+
+            sig_str = str(values.get("signal_type") or "").lower()
+            if has_native_stop_failure(
+                strategy_id,
+                symbol=str(values.get("symbol") or ""),
+                market_type=str(values.get("market_type") or "swap"),
+                pos_side="short" if "short" in sig_str else "long",
+            ):
+                return False
         # A fatal worker error stops the strategy through the database.  The
         # current runtime callback may still hold more intents, so enforce the
         # lifecycle state again at the queue boundary to prevent a burst of

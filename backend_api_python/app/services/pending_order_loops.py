@@ -57,7 +57,7 @@ class PendingOrderLoops:
                     warm_running_strategy_accounts()
                 except Exception:
                     logger.debug("Strategy account preparation unavailable", exc_info=True)
-            for sync in (self._sync_quick_trade_orders, self._sync_alpaca_sent_orders, self._sync_live_sent_orders, self._maybe_sync_positions):
+            for sync in (self._sync_quick_trade_orders, self._sync_alpaca_sent_orders, self._sync_live_sent_orders, self._maybe_sync_positions, self._sync_native_stops):
                 if self._stop_event.is_set() or (self.lease_guard and not self.lease_guard()):
                     break
                 try:
@@ -65,6 +65,11 @@ class PendingOrderLoops:
                 except Exception:
                     logger.warning("Order reconciliation failed: %s", sync.__name__, exc_info=True)
             self._sync_wake.wait(self.poll_interval_sec)
+
+    def _sync_native_stops(self) -> None:
+        from app.services.live_trading.native_stop_sync import sync_running_strategies_native_stops
+
+        sync_running_strategies_native_stops()
 
     def _run_batch_loop(self) -> None:
         from app.services.pending_orders.rebalance_batches import reconcile_order_batches

@@ -364,23 +364,86 @@ def notify_order_failure_stop(command, strategy: dict) -> None:
         logger.exception("Auto-stop notice failed: strategy=%s", command.strategy_id)
 
 
-def notify_unknown_protection(strategy_id: int, strategy: dict, run_id: int, problems: dict[str, str]) -> None:
+def notify_unknown_protection(
+    strategy_id: int,
+    strategy: dict,
+    run_id: int,
+    problems: dict[str, str],
+    *,
+    mode: str = "",
+    actions: dict[str, dict] | None = None,
+) -> None:
     """Tell the owner once per run and position leg that its stop is unknown."""
     try:
         legs = [key for key in problems if _claim_notice(run_id, strategy_id, f"unknown_protection:{key}"[:128])]
         if not legs:
             return
         from app.services.signal_notifier import SignalNotifier
+        from app.services.strategy_runtime.protection_carryover import parse_unknown_protection_policy
+
+        trading_config = strategy.get("trading_config") or {}
+        if isinstance(trading_config, str):
+            try:
+                trading_config = json.loads(trading_config)
+            except Exception:
+                trading_config = {}
+        policy = parse_unknown_protection_policy(trading_config, strict=False)
+        effective_mode = str(mode or policy.mode or "pause_only").strip().lower()
+        effective_actions = actions if actions is not None else strategy.get("_unknown_protection_actions") or {}
+        selected_reasons = {key: str(problems.get(key) or "") for key in legs}
+        selected_actions = {key: dict(effective_actions.get(key) or {}) for key in legs if key in effective_actions}
 
         results = SignalNotifier().notify_unknown_protection(
-            strategy_id=strategy_id, strategy_name=str(strategy.get("strategy_name") or ""), legs=legs,
+            strategy_id=strategy_id,
+            strategy_name=str(strategy.get("strategy_name") or ""),
+            legs=legs,
             notification_config=_notice_config(int(strategy.get("user_id") or 0), strategy.get("notification_config")),
+            mode=effective_mode,
+            stop_loss_pct=policy.stop_loss_pct,
+            reasons=selected_reasons,
+            actions=selected_actions,
         )
         failed = [channel for channel, result in results.items() if not result.get("ok")]
         if failed:
             logger.warning("Unknown protection notice not delivered: strategy=%s channels=%s", strategy_id, failed)
     except Exception:
         logger.exception("Unknown protection notice failed: strategy=%s", strategy_id)
+
+
+def notify_native_stop_failure(
+    *,
+    strategy_id: int,
+    strategy: dict,
+    run_id: int,
+    symbol: str,
+    pos_side: str,
+    market_type: str,
+    operation: str,
+    error: str,
+    quantity: float = 0.0,
+    stop_price: float = 0.0,
+) -> None:
+    """Send in-app and configured strategy notifications when native stop-loss sync fails."""
+    try:
+        from app.services.signal_notifier import SignalNotifier
+
+        results = SignalNotifier().notify_native_stop_failure(
+            strategy_id=int(strategy_id),
+            strategy_name=str(strategy.get("strategy_name") or ""),
+            symbol=str(symbol or ""),
+            pos_side=str(pos_side or "long"),
+            market_type=str(market_type or "swap"),
+            operation=str(operation or "place"),
+            error=str(error or ""),
+            quantity=float(quantity or 0.0),
+            stop_price=float(stop_price or 0.0),
+            notification_config=_notice_config(int(strategy.get("user_id") or 0), strategy.get("notification_config")),
+        )
+        failed = [channel for channel, result in results.items() if not result.get("ok")]
+        if failed:
+            logger.warning("Native stop failure notice not delivered: strategy=%s channels=%s", strategy_id, failed)
+    except Exception:
+        logger.exception("Native stop failure notice failed: strategy=%s", strategy_id)
 
 
 def maybe_auto_stop_on_exchange_error(

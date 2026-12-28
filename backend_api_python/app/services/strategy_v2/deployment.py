@@ -253,6 +253,8 @@ class StrategyV2DeploymentService:
             "equity_trailing_enabled",
             "equity_trailing_activation_pct",
             "equity_trailing_callback_pct",
+            "unknown_protection_mode",
+            "unknown_protection_stop_loss_pct",
         }
         # A visual robot is saved as a normal Strategy API V2 source before the
         # live wizard opens.  The wizard only sends the source id and runtime
@@ -270,6 +272,26 @@ class StrategyV2DeploymentService:
             for key, value in generated_runtime.items()
             if key in allowed_runtime_keys
         })
+        from app.services.strategy_runtime.protection_carryover import parse_unknown_protection_policy
+
+        unknown_policy_input = {
+            **runtime_config,
+            **{
+                k: payload[k]
+                for k in (
+                    "unknownProtectionMode",
+                    "unknownProtectionStopLossPct",
+                    "unknown_protection_mode",
+                    "unknown_protection_stop_loss_pct",
+                )
+                if k in payload
+            },
+        }
+        try:
+            unknown_policy = parse_unknown_protection_policy(unknown_policy_input, strict=True)
+        except ValueError as exc:
+            raise StrategyV2ContractError(str(exc)) from exc
+        runtime_config.update(unknown_policy.metadata())
         manifest_metadata = manifest.metadata()
         manifest_market_type = self._manifest_market_type(manifest_metadata)
         symbol = self._manifest_symbol(manifest_metadata)
