@@ -5,12 +5,17 @@ Optional jobs for one user's BTC/USDT research. The debate design is inspired by
 
 ## Turn it on
 
-1. Run `claude setup-token` on a computer signed in to Claude. Usage counts toward that subscription.
-2. In the project-root `.env`, set `COMPOSE_PROFILES=agents`, `MULTI_AGENT_ENABLED=true` and
-   `CLAUDE_CODE_OAUTH_TOKEN=<the token>`. `MULTI_AGENT_USER_ID` picks the owning user (default 1).
+1. Configure at least one AI channel:
+   - **System Settings → AI Models & Billing** (stored in PostgreSQL `qd_ai_meter_config`; takes effect immediately in `agents-worker` without restarting the container), and/or
+   - Run `claude setup-token` on a computer signed in to Claude and set `CLAUDE_CODE_OAUTH_TOKEN=<the token>` in the project-root `.env`.
+2. In the project-root `.env`, set `COMPOSE_PROFILES=agents` and `MULTI_AGENT_ENABLED=true`. `MULTI_AGENT_USER_ID` picks the owning user (default 1).
+   Optional `MULTI_AGENT_LLM_MODE` controls channel routing:
+   - `auto` (default): use Claude CLI when `CLAUDE_CODE_OAUTH_TOKEN` is set, and automatically fall back to System Settings `LLMService` if Claude is unconfigured, hits a rate/quota limit, or fails.
+   - `llm_only`: always use System Settings `LLMService`.
+   - `claude_only`: only use Claude CLI without fallback.
 3. Run `docker compose up -d --build`. The page is **Agent Desk** in the web menu.
 
-Without a token, only the paper stop-loss and drawdown checks run. To turn it off, set `MULTI_AGENT_ENABLED=false`
+Without either a Claude token or a configured System Settings AI channel, only the paper stop-loss and drawdown checks run. To turn it off, set `MULTI_AGENT_ENABLED=false`
 and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, because the published image has no Claude CLI.
 
 ## How it runs

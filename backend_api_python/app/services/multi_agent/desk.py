@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 
 from app.services.multi_agent import market as btc
-from app.services.multi_agent.common import claude, claude_ready, cursor, insert, rows, run, single
+from app.services.multi_agent.common import claude, claude_ready, cursor, insert, llm_status, rows, run, sanitize_error, single
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -349,7 +349,8 @@ def run_round(uid, now):
         target = safe_target(rating, cap, a)
         side = trade_to(uid, target, price, rating, now) if target != a["weight"] else None
     except Exception as error:
-        update_round(round_id, status="error", active=[], finished_at=int(time.time()), error=f"{type(error).__name__}: {error}"[:500])
+        safe_error = sanitize_error(f"{type(error).__name__}: {error}")
+        update_round(round_id, status="error", active=[], finished_at=int(time.time()), error=safe_error[:500])
         raise
     update_round(round_id, status="done", finished_at=now, price=price, rating=rating, risk_cap=cap,
                  weight=account(uid, price)["weight"], side=side, cost=cost)
@@ -380,7 +381,9 @@ def view(uid):
     last = rows("SELECT ts, price, equity FROM qd_agent_desk_marks WHERE user_id = %s ORDER BY ts DESC, id DESC LIMIT 1", uid)
     price = last[0]["price"] if last else None
     equity = last[0]["equity"] if last else a["cash"]
-    return {"worker_seen_at": a["worker_seen_at"], "claude_ready": a["claude_ready"], "halted": a["halted"], "start_cash": CASH,
+    status = llm_status()
+    ready = bool(status["ready"]) if status["mode"] == "llm_only" else (bool(a["claude_ready"]) or bool(status["ready"]))
+    return {"worker_seen_at": a["worker_seen_at"], "claude_ready": ready, "llm_status": status, "halted": a["halted"], "start_cash": CASH,
             "equity": equity, "weight": a["btc"] * price / equity if price else 0, "btc": a["btc"], "entry": a["entry"], "price": price,
             "marked_at": last[0]["ts"] if last else None, "hold_return": price / a["first_price"] - 1 if price and a["first_price"] else None,
             "rounds": rows("SELECT * FROM qd_agent_desk_rounds WHERE user_id = %s ORDER BY id DESC LIMIT 20", uid),
