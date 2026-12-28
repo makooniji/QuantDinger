@@ -2948,10 +2948,24 @@ class StrategyV2LiveSession:
             terminal = str(status.get("status") or "").lower()
             filled = max(0.0, float(status.get("filled_quantity") or 0.0))
             start_amount = float(tracked.get("start_amount") or 0.0)
-            reconciled = position is None or (
-                position.amount * start_amount >= 0
-                and abs(position.amount) <= max(0.0, abs(start_amount) - filled) + 1e-12
-            )
+            ledger_reconciled = status.get("ledger_reconciled")
+            if isinstance(ledger_reconciled, bool):
+                # strategy_order_fills commits atomically with the position ledger,
+                # so posted fills stay reconciled even when a resting entry adds size.
+                reconciled = position is None or ledger_reconciled
+            else:
+                if (
+                    position is not None
+                    and position.amount * start_amount > 0
+                    and abs(position.amount) > abs(start_amount) + 1e-12
+                    and filled <= 1e-12
+                ):
+                    start_amount = position.amount
+                    tracked["start_amount"] = start_amount
+                reconciled = position is None or (
+                    position.amount * start_amount >= 0
+                    and abs(position.amount) <= max(0.0, abs(start_amount) - filled) + 1e-12
+                )
             reached = position is None or (
                 position.amount * target >= 0
                 and abs(position.amount) <= abs(target) + 1e-12
@@ -2979,8 +2993,11 @@ class StrategyV2LiveSession:
                     self.protection_specs.pop(symbol, None)
                     self.protection_states.pop(symbol, None)
             elif tracked and terminal in {"filled", "rejected", "failed", "cancelled", "canceled", "expired"}:
-                if filled == 0 or reconciled:
+                if (ledger_reconciled is not False and filled == 0) or reconciled:
                     self.release_protection_exit(position.symbol, position_side=position.position_side)
+                    state = self.protection_states.get(symbol)
+                    if position is not None and state is not None and position.avg_cost > 0:
+                        state.entry_price = float(position.avg_cost)
         if available_cash is not None:
             self.portfolio.available_cash = float(available_cash)
         if total_value is not None:
@@ -3335,7 +3352,7 @@ class StrategyV2LiveSession:
         }
         for tracked in self._protection_exit_orders.values():
             reference = str(tracked.get("client_order_id") or "")
-            if reference:
+            if reference and reference not in self.context.order_references():
                 self.context.update_order_statuses({reference: {
                     "client_order_id": reference, "status": "unknown", "filled_quantity": 0.0,
                 }})
