@@ -6,7 +6,7 @@ import hashlib
 import math
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Dict, List, Mapping, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from app.services.live_trading.base import LiveTradingError
 from app.services.live_trading.symbols import (
@@ -1287,4 +1287,396 @@ def supports_native_stop_sync(exchange_id: str, market_type: str) -> bool:
         return ex in {"binance", "okx", "bitget", "bybit", "gate", "htx"}
     if mt == "spot":
         return ex in {"binance", "okx", "bitget", "bybit", "gate"}
+    return False
+
+
+_INACTIVE_PROTECTION_STATUSES = frozenset({
+    "canceled",
+    "cancelled",
+    "expired",
+    "filled",
+    "finished",
+    "rejected",
+    "triggered",
+    "executed",
+    "deactivated",
+    "failed",
+    "order_failed",
+    "effective",
+    "closed",
+})
+
+
+@dataclass(frozen=True)
+class NativeProtectionOrderSnapshot:
+    """Result of querying active native protective orders on an exchange."""
+
+    supported: bool
+    orders: Tuple[Dict[str, str], ...] = ()
+    reason: str = ""
+
+
+def _require_mapping_rows(value: Any) -> List[Mapping[str, Any]]:
+    if not isinstance(value, list) or any(not isinstance(row, Mapping) for row in value):
+        raise LiveTradingError("invalid_native_protection_orders_response")
+    return list(value)
+
+
+def _unwrap_list_response(raw: Any, *, alt_keys: Sequence[str] = ()) -> List[Mapping[str, Any]]:
+    if isinstance(raw, list):
+        return _require_mapping_rows(raw)
+    if isinstance(raw, Mapping):
+        if "raw" in raw:
+            return _require_mapping_rows(raw.get("raw"))
+        for key in alt_keys:
+            if key in raw:
+                return _require_mapping_rows(raw.get(key))
+    raise LiveTradingError("invalid_native_protection_orders_response")
+
+
+def _normalize_active_protection_rows(
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    id_keys: Sequence[str],
+    client_id_keys: Sequence[str],
+    status_keys: Sequence[str],
+    nested_client_id_paths: Sequence[Tuple[str, str]] = (),
+) -> Tuple[Dict[str, str], ...]:
+    out: List[Dict[str, str]] = []
+    for row in rows:
+        status = ""
+        for key in status_keys:
+            val = row.get(key)
+            if val is not None and str(val).strip():
+                status = str(val).strip().lower()
+                break
+        if status and status in _INACTIVE_PROTECTION_STATUSES:
+            continue
+        order_id = ""
+        for key in id_keys:
+            val = row.get(key)
+            if val is not None and str(val).strip():
+                order_id = str(val).strip()
+                break
+        client_order_id = ""
+        for key in client_id_keys:
+            val = row.get(key)
+            if val is not None and str(val).strip():
+                client_order_id = str(val).strip()
+                break
+        if not client_order_id:
+            for parent_key, child_key in nested_client_id_paths:
+                nested = row.get(parent_key)
+                if isinstance(nested, Mapping):
+                    val = nested.get(child_key)
+                    if val is not None and str(val).strip():
+                        client_order_id = str(val).strip()
+                        break
+        if not order_id and not client_order_id:
+            continue
+        out.append({
+            "order_id": order_id,
+            "client_order_id": client_order_id,
+            "status": status,
+        })
+    return tuple(out)
+
+
+def _list_bybit_active_stops(client: Any, *, symbol: str, is_spot: bool) -> Tuple[Dict[str, str], ...]:
+    params: Dict[str, Any] = {
+        "category": "spot" if is_spot else "linear",
+        "symbol": to_bybit_symbol(symbol),
+        "openOnly": 0,
+        "orderFilter": "StopOrder",
+        "limit": 50,
+    }
+    rows: List[Mapping[str, Any]] = []
+    seen_cursors = set()
+    for _ in range(10):
+        raw = client._signed_request("GET", "/v5/order/realtime", params=dict(params))
+        if not isinstance(raw, Mapping):
+            raise LiveTradingError("invalid_native_protection_orders_response")
+        ret_code = raw.get("retCode")
+        if ret_code is not None and str(ret_code) != "0":
+            raise LiveTradingError(f"bybit_open_stops_error:{ret_code}:{raw.get('retMsg') or ''}")
+        result = raw.get("result")
+        if not isinstance(result, Mapping) or "list" not in result:
+            raise LiveTradingError("invalid_native_protection_orders_response")
+        rows.extend(_require_mapping_rows(result.get("list")))
+        cursor = str(result.get("nextPageCursor") or "").strip()
+        if not cursor:
+            return _normalize_active_protection_rows(
+                rows,
+                id_keys=("orderId",),
+                client_id_keys=("orderLinkId",),
+                status_keys=("orderStatus",),
+            )
+        if cursor in seen_cursors:
+            raise LiveTradingError("native_protection_orders_pagination_stalled")
+        seen_cursors.add(cursor)
+        params["cursor"] = cursor
+    raise LiveTradingError("native_protection_orders_pagination_limit")
+
+
+def _list_bitget_v3_active_stops(client: Any, *, category: str, symbol: str) -> Tuple[Dict[str, str], ...]:
+    params: Dict[str, Any] = {
+        "category": category.upper(),
+        "symbol": to_bitget_um_symbol(symbol),
+        "limit": 100,
+    }
+    rows: List[Mapping[str, Any]] = []
+    seen_cursors = set()
+    for _ in range(10):
+        raw = client._signed_request("GET", "/api/v3/trade/unfilled-strategy-orders", params=dict(params))
+        if not isinstance(raw, Mapping):
+            raise LiveTradingError("invalid_native_protection_orders_response")
+        code = raw.get("code")
+        if code is not None and str(code) != "00000":
+            raise LiveTradingError(f"bitget_open_stops_error:{code}:{raw.get('msg') or ''}")
+        data = raw.get("data")
+        cursor = ""
+        if isinstance(data, list):
+            rows.extend(_require_mapping_rows(data))
+        elif isinstance(data, Mapping) and "list" in data:
+            page_list = data.get("list")
+            rows.extend([] if page_list is None else _require_mapping_rows(page_list))
+            cursor = str(data.get("cursor") or "").strip()
+        else:
+            raise LiveTradingError("invalid_native_protection_orders_response")
+        if not cursor:
+            return _normalize_active_protection_rows(
+                rows,
+                id_keys=("orderId", "strategyOrderId"),
+                client_id_keys=("clientOid",),
+                status_keys=("status", "strategyStatus"),
+            )
+        if cursor in seen_cursors:
+            raise LiveTradingError("native_protection_orders_pagination_stalled")
+        seen_cursors.add(cursor)
+        params["cursor"] = cursor
+    raise LiveTradingError("native_protection_orders_pagination_limit")
+
+
+def _list_bitget_v2_active_stops(
+    client: Any,
+    *,
+    path: str,
+    params: Dict[str, Any],
+    list_keys: Sequence[str],
+) -> Tuple[Dict[str, str], ...]:
+    raw = client._signed_request("GET", path, params=dict(params))
+    if not isinstance(raw, Mapping):
+        raise LiveTradingError("invalid_native_protection_orders_response")
+    code = raw.get("code")
+    if code is not None and str(code) != "00000":
+        raise LiveTradingError(f"bitget_open_stops_error:{code}:{raw.get('msg') or ''}")
+    data = raw.get("data")
+    if isinstance(data, list):
+        rows = _require_mapping_rows(data)
+    elif isinstance(data, Mapping):
+        matched = False
+        rows = []
+        for key in list_keys:
+            if key in data:
+                page_list = data.get(key)
+                rows = [] if page_list is None else _require_mapping_rows(page_list)
+                matched = True
+                break
+        if not matched:
+            raise LiveTradingError("invalid_native_protection_orders_response")
+    else:
+        raise LiveTradingError("invalid_native_protection_orders_response")
+    return _normalize_active_protection_rows(
+        rows,
+        id_keys=("orderId", "planOrderId"),
+        client_id_keys=("clientOid",),
+        status_keys=("planStatus", "status"),
+    )
+
+
+def _list_gate_active_stops(client: Any, *, symbol: str, is_spot: bool) -> Tuple[Dict[str, str], ...]:
+    pair = to_gate_currency_pair(symbol)
+    path = "/api/v4/spot/price_orders" if is_spot else "/api/v4/futures/usdt/price_orders"
+    params: Dict[str, Any] = (
+        {"status": "open", "market": pair, "limit": 100, "page": 1}
+        if is_spot
+        else {"status": "open", "contract": pair, "limit": 100, "offset": 0}
+    )
+    rows: List[Mapping[str, Any]] = []
+    for page in range(10):
+        raw = client._signed_request("GET", path, params=dict(params))
+        page_rows = _unwrap_list_response(raw)
+        rows.extend(page_rows)
+        if len(page_rows) < 100:
+            return _normalize_active_protection_rows(
+                rows,
+                id_keys=("id", "order_id"),
+                client_id_keys=("text",),
+                status_keys=("status",),
+                nested_client_id_paths=(("put", "text"),) if is_spot else (("initial", "text"),),
+            )
+        if is_spot:
+            params["page"] = page + 2
+        else:
+            params["offset"] = (page + 1) * 100
+    raise LiveTradingError("native_protection_orders_pagination_limit")
+
+
+def list_active_native_protection_orders(
+    client: Any,
+    *,
+    symbol: str,
+    market_type: str = "swap",
+    product_type: str = "USDT-FUTURES",
+    margin_coin: str = "USDT",
+) -> NativeProtectionOrderSnapshot:
+    """Query currently active exchange-native conditional stop orders for ``symbol``.
+
+    Raises on network/exchange/malformed-response failures so callers never
+    mistake a transient error for an externally cancelled order. Returns
+    ``NativeProtectionOrderSnapshot(supported=False, ...)`` for venues that do
+    not support active conditional stop listing.
+    """
+    mt = str(market_type or "swap").strip().lower()
+    if mt in ("futures", "future", "perp", "perpetual"):
+        mt = "swap"
+
+    from app.services.live_trading.binance import BinanceFuturesClient
+    from app.services.live_trading.binance_spot import BinanceSpotClient
+    from app.services.live_trading.bitget import BitgetMixClient
+    from app.services.live_trading.bitget_classic import BitgetClassicMixClient
+    from app.services.live_trading.bitget_spot import BitgetSpotClient
+    from app.services.live_trading.bitget_spot_classic import BitgetClassicSpotClient
+    from app.services.live_trading.bybit import BybitClient
+    from app.services.live_trading.gate import GateSpotClient, GateUsdtFuturesClient
+    from app.services.live_trading.okx import OkxClient
+
+    if isinstance(client, BinanceFuturesClient):
+        params: Dict[str, Any] = {"symbol": to_binance_futures_symbol(symbol)} if symbol else {}
+        raw = client._signed_request("GET", "/fapi/v1/openAlgoOrders", params=params)
+        rows = _unwrap_list_response(raw, alt_keys=("orders",))
+        orders = _normalize_active_protection_rows(
+            rows,
+            id_keys=("algoId", "orderId"),
+            client_id_keys=("clientAlgoId", "clientOrderId"),
+            status_keys=("algoStatus", "status"),
+        )
+        return NativeProtectionOrderSnapshot(supported=True, orders=orders)
+
+    if isinstance(client, BinanceSpotClient):
+        params = {"symbol": to_binance_futures_symbol(symbol)} if symbol else {}
+        raw = client._signed_request("GET", "/api/v3/openOrders", params=params)
+        rows = _unwrap_list_response(raw)
+        orders = _normalize_active_protection_rows(
+            rows,
+            id_keys=("orderId",),
+            client_id_keys=("clientOrderId",),
+            status_keys=("status",),
+        )
+        return NativeProtectionOrderSnapshot(supported=True, orders=orders)
+
+    if isinstance(client, OkxClient):
+        inst_id = to_okx_spot_inst_id(symbol) if mt == "spot" else to_okx_swap_inst_id(symbol)
+        inst_type = "SPOT" if mt == "spot" else "SWAP"
+        raw = client.get_algo_orders(ord_type="conditional", inst_type=inst_type, inst_id=inst_id)
+        if not isinstance(raw, Mapping):
+            raise LiveTradingError("invalid_native_protection_orders_response")
+        code = raw.get("code")
+        if code is not None and str(code) != "0":
+            raise LiveTradingError(f"okx_open_stops_error:{code}:{raw.get('msg') or ''}")
+        rows = _require_mapping_rows(raw.get("data"))
+        orders = _normalize_active_protection_rows(
+            rows,
+            id_keys=("algoId",),
+            client_id_keys=("algoClOrdId",),
+            status_keys=("state",),
+        )
+        return NativeProtectionOrderSnapshot(supported=True, orders=orders)
+
+    if isinstance(client, BybitClient):
+        is_spot = mt == "spot" or str(getattr(client, "category", "") or "").strip().lower() == "spot"
+        return NativeProtectionOrderSnapshot(
+            supported=True,
+            orders=_list_bybit_active_stops(client, symbol=symbol, is_spot=is_spot),
+        )
+
+    if isinstance(client, (BitgetMixClient, BitgetClassicMixClient)):
+        resolver = getattr(client, "_resolve_bitget_client", None)
+        if callable(resolver):
+            client = resolver()
+        if isinstance(client, BitgetClassicMixClient):
+            return NativeProtectionOrderSnapshot(
+                supported=True,
+                orders=_list_bitget_v2_active_stops(
+                    client,
+                    path="/api/v2/mix/order/orders-plan-pending",
+                    params={
+                        "symbol": to_bitget_um_symbol(symbol),
+                        "productType": product_type.upper(),
+                        "planType": "profit_loss",
+                    },
+                    list_keys=("entrustedList", "list"),
+                ),
+            )
+        return NativeProtectionOrderSnapshot(
+            supported=True,
+            orders=_list_bitget_v3_active_stops(client, category=product_type, symbol=symbol),
+        )
+
+    if isinstance(client, (BitgetSpotClient, BitgetClassicSpotClient)):
+        resolver = getattr(client, "_resolve_bitget_client", None)
+        if callable(resolver):
+            client = resolver()
+        if isinstance(client, BitgetClassicSpotClient):
+            return NativeProtectionOrderSnapshot(
+                supported=True,
+                orders=_list_bitget_v2_active_stops(
+                    client,
+                    path="/api/v2/spot/trade/current-plan-order",
+                    params={"symbol": to_bitget_um_symbol(symbol), "limit": 100},
+                    list_keys=("orderList", "entrustedList", "list"),
+                ),
+            )
+        return NativeProtectionOrderSnapshot(
+            supported=True,
+            orders=_list_bitget_v3_active_stops(client, category="SPOT", symbol=symbol),
+        )
+
+    if isinstance(client, GateUsdtFuturesClient):
+        return NativeProtectionOrderSnapshot(
+            supported=True,
+            orders=_list_gate_active_stops(client, symbol=symbol, is_spot=False),
+        )
+
+    if isinstance(client, GateSpotClient):
+        return NativeProtectionOrderSnapshot(
+            supported=True,
+            orders=_list_gate_active_stops(client, symbol=symbol, is_spot=True),
+        )
+
+    return NativeProtectionOrderSnapshot(
+        supported=False,
+        orders=(),
+        reason=f"native_protection_list_not_supported:{type(client).__name__}",
+    )
+
+
+def is_native_protection_order_active(
+    snapshot: NativeProtectionOrderSnapshot,
+    *,
+    order_id: str = "",
+    client_order_id: str = "",
+) -> Optional[bool]:
+    """Return True if tracked order is active in ``snapshot``, False if absent, None if unsupported."""
+    if not snapshot.supported:
+        return None
+    oid = str(order_id or "").strip()
+    cid = str(client_order_id or "").strip()
+    if not oid and not cid:
+        return False
+    for row in snapshot.orders:
+        row_oid = str(row.get("order_id") or "").strip()
+        row_cid = str(row.get("client_order_id") or "").strip()
+        if (oid and row_oid and row_oid == oid) or (cid and row_cid and row_cid == cid):
+            return True
     return False

@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import time
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
@@ -20,7 +21,9 @@ from app.services.live_trading.native_protection import (
     NativeProtectionRequest,
     cancel_native_protection_order,
     extract_native_protection_order_ref,
+    is_native_protection_order_active,
     is_native_protection_order_already_closed,
+    list_active_native_protection_orders,
     native_stop_locks_spot_balance,
     place_native_protection_orders,
     protection_prices_from_payload,
@@ -31,16 +34,51 @@ from app.services.strategy_v2.instruments import parse_instrument
 from app.services.strategy_v2.protection import ProtectionEngine, ProtectionSpec, ProtectionState
 from app.utils.db import get_db_connection
 from app.utils.logger import get_logger
+from app.utils.redaction import redact_secrets
 from app.utils.strategy_runtime_logs import append_strategy_log
 
 logger = get_logger(__name__)
 
 NATIVE_STOP_STATE_KEY = "native_stop_orders"
 _RETRY_BACKOFF_SEC = 15.0
+_DEFAULT_VERIFY_INTERVAL_SEC = 30.0
+_DEFAULT_VERIFY_ALERT_FAILURES = 3
 _QTY_REL_TOL = 1e-6
 _QTY_ABS_TOL = 1e-8
 _PRICE_REL_TOL = 1e-6
 _PRICE_ABS_TOL = 1e-8
+
+
+def _verify_interval_sec() -> float:
+    raw = os.getenv("NATIVE_STOP_VERIFY_INTERVAL_SEC", str(_DEFAULT_VERIFY_INTERVAL_SEC))
+    try:
+        value = float(str(raw).strip())
+    except Exception:
+        return _DEFAULT_VERIFY_INTERVAL_SEC
+    if not math.isfinite(value) or value < 0:
+        return _DEFAULT_VERIFY_INTERVAL_SEC
+    return value
+
+
+def _verify_alert_failures() -> int:
+    raw = os.getenv("NATIVE_STOP_VERIFY_ALERT_FAILURES", str(_DEFAULT_VERIFY_ALERT_FAILURES))
+    try:
+        value = int(str(raw).strip())
+    except Exception:
+        return _DEFAULT_VERIFY_ALERT_FAILURES
+    return max(1, value)
+
+
+def _verify_cache_key(
+    *,
+    user_id: int,
+    credential_id: int,
+    exchange_id: str,
+    market_type: str,
+    symbol: str,
+) -> Tuple[int, int, str, str, str]:
+    norm_sym = str(normalize_strategy_symbol(symbol) or symbol).strip().upper()
+    return (int(user_id or 0), int(credential_id or 0), str(exchange_id or "").strip().lower(), _norm_market_type(market_type), norm_sym)
 
 
 def _json_obj(value: Any) -> Dict[str, Any]:
@@ -457,6 +495,66 @@ def _notify_failure(
         logger.exception("Failed to send native stop failure notification strategy=%s", strategy_row.get("id"))
 
 
+def _notify_missing(
+    strategy_row: Mapping[str, Any],
+    *,
+    run_id: int,
+    symbol: str,
+    pos_side: str,
+    market_type: str,
+    order_id: str,
+    quantity: float,
+    stop_price: float,
+) -> None:
+    try:
+        from app.services.strategy_lifecycle import notify_native_stop_missing
+
+        notify_native_stop_missing(
+            strategy_id=int(strategy_row.get("id") or 0),
+            strategy=dict(strategy_row),
+            run_id=int(run_id or 0),
+            symbol=symbol,
+            pos_side=pos_side,
+            market_type=market_type,
+            order_id=order_id,
+            quantity=quantity,
+            stop_price=stop_price,
+        )
+    except Exception:
+        logger.exception("Failed to send native stop missing notification strategy=%s", strategy_row.get("id"))
+
+
+def _notify_recovered(
+    strategy_row: Mapping[str, Any],
+    *,
+    run_id: int,
+    symbol: str,
+    pos_side: str,
+    market_type: str,
+    previous_order_id: str,
+    order_id: str,
+    quantity: float,
+    stop_price: float,
+) -> None:
+    try:
+        from app.services.strategy_lifecycle import notify_native_stop_recovered
+
+        notify_native_stop_recovered(
+            strategy_id=int(strategy_row.get("id") or 0),
+            strategy=dict(strategy_row),
+            run_id=int(run_id or 0),
+            symbol=symbol,
+            pos_side=pos_side,
+            market_type=market_type,
+            previous_order_id=previous_order_id,
+            order_id=order_id,
+            quantity=quantity,
+            stop_price=stop_price,
+        )
+    except Exception:
+        logger.exception("Failed to send native stop recovered notification strategy=%s", strategy_row.get("id"))
+
+
 def release_locking_spot_native_stop(
     *,
     strategy_id: int,
@@ -522,10 +620,19 @@ def sync_strategy_native_stops(
     fallback_order_id: int = 0,
     run_id: int = 0,
     force_retry: bool = False,
+    force_verify: bool = False,
+    _verify_cache: Optional[Dict[Tuple[Any, ...], Any]] = None,
 ) -> Dict[str, Any]:
     """Reconcile exchange-native stop-loss orders against current live positions and protection state."""
     sid = int(strategy_id or 0)
-    summary: Dict[str, Any] = {"placed": [], "updated": [], "cancelled": [], "failed": [], "skipped": []}
+    summary: Dict[str, Any] = {
+        "placed": [],
+        "updated": [],
+        "rearmed": [],
+        "cancelled": [],
+        "failed": [],
+        "skipped": [],
+    }
     if sid <= 0:
         return summary
     strategy_row = _load_strategy_row(sid)
@@ -647,6 +754,7 @@ def sync_strategy_native_stops(
                 )
             return clients_by_mt[norm_mt]
 
+        verify_cache: Dict[Tuple[Any, ...], Any] = _verify_cache if _verify_cache is not None else {}
         dirty = False
         now = time.time()
         for leg_key in all_leg_keys:
@@ -734,6 +842,16 @@ def sync_strategy_native_stops(
                         continue
                 state["legs"].pop(leg_key, None)
                 state["failed_legs"].pop(leg_key, None)
+                verify_cache.pop(
+                    _verify_cache_key(
+                        user_id=user_id,
+                        credential_id=credential_id,
+                        exchange_id=leg_ex_id,
+                        market_type=mt,
+                        symbol=sym,
+                    ),
+                    None,
+                )
                 dirty = True
                 summary["cancelled"].append(leg_key)
                 append_strategy_log(
@@ -754,7 +872,17 @@ def sync_strategy_native_stops(
                     )
                 continue
 
-            # Case 2: Already synced and unchanged -> no-op.
+            # Case 2: Already synced and unchanged -> throttled exchange liveness verification.
+            rearmed_from_missing = False
+            missing_order_ref = ""
+            rearm_prev_rev = 0
+            cache_key = _verify_cache_key(
+                user_id=user_id,
+                credential_id=credential_id,
+                exchange_id=leg_ex_id,
+                market_type=mt,
+                symbol=sym,
+            )
             if (
                 tracked is not None
                 and tracked.get("status") == "active"
@@ -765,11 +893,133 @@ def sync_strategy_native_stops(
                 if leg_key in state["failed_legs"]:
                     state["failed_legs"].pop(leg_key, None)
                     dirty = True
-                continue
 
-            # Backoff identical unchanged retries unless forced.
+                verify_interval = _verify_interval_sec()
+                last_check_at = max(
+                    float(tracked.get("verified_at") or 0.0),
+                    float(tracked.get("verify_failed_at") or 0.0),
+                    float(tracked.get("updated_at") or 0.0),
+                )
+                if not force_verify and verify_interval > 0 and (now - last_check_at) < verify_interval:
+                    continue
+
+                try:
+                    if cache_key in verify_cache:
+                        cached_result = verify_cache[cache_key]
+                        if isinstance(cached_result, Exception):
+                            raise cached_result
+                        snapshot = cached_result
+                    else:
+                        c_verify, resolved_verify_cfg = get_client(mt)
+                        v_params = _exchange_params(trading_config, resolved_verify_cfg)
+                        snapshot = list_active_native_protection_orders(
+                            c_verify,
+                            symbol=sym,
+                            market_type=mt,
+                            product_type=str(tracked.get("product_type") or v_params["product_type"]),
+                            margin_coin=str(tracked.get("margin_coin") or v_params["margin_coin"]),
+                        )
+                        verify_cache[cache_key] = snapshot
+                except Exception as exc:
+                    if cache_key not in verify_cache:
+                        verify_cache[cache_key] = exc
+                    err_text = redact_secrets(str(exc) or type(exc).__name__)
+                    verify_failures = int(tracked.get("verify_failures") or 0) + 1
+                    prev_verify_err = str(tracked.get("verify_error") or "")
+                    updated_tracked = dict(tracked)
+                    updated_tracked["verify_failures"] = verify_failures
+                    updated_tracked["verify_failed_at"] = now
+                    updated_tracked["verify_error"] = err_text
+                    state["legs"][leg_key] = updated_tracked
+                    dirty = True
+                    logger.warning(
+                        "Native stop liveness verify failed strategy=%s leg=%s attempt=%s: %s",
+                        sid, leg_key, verify_failures, err_text,
+                    )
+                    alert_threshold = _verify_alert_failures()
+                    if verify_failures == 1 or prev_verify_err != err_text or verify_failures == alert_threshold:
+                        append_strategy_log(
+                            sid, "warning",
+                            f"Native stop-loss liveness verification failed ({sym} {side} {mt}, attempt {verify_failures}): "
+                            f"{err_text}. Keeping tracked order {tracked.get('order_id') or tracked.get('client_order_id')} "
+                            "without placing a duplicate; will retry on the next check interval.",
+                        )
+                    if verify_failures == alert_threshold:
+                        _notify_failure(
+                            strategy_row, run_id=effective_run_id, symbol=sym, pos_side=side,
+                            market_type=mt, operation="verify",
+                            error=f"Consecutive liveness check failures ({verify_failures}): {err_text}",
+                            quantity=float(target["quantity"]), stop_price=float(target["stop_price"]),
+                        )
+                    continue
+
+                active = is_native_protection_order_active(
+                    snapshot,
+                    order_id=str(tracked.get("order_id") or ""),
+                    client_order_id=str(tracked.get("client_order_id") or ""),
+                )
+                if active is None:
+                    updated_tracked = dict(tracked)
+                    updated_tracked["verified_at"] = now
+                    updated_tracked.pop("verify_failures", None)
+                    updated_tracked.pop("verify_failed_at", None)
+                    updated_tracked.pop("verify_error", None)
+                    state["legs"][leg_key] = updated_tracked
+                    dirty = True
+                    verify_unsupported_key = f"verify:{leg_key}"
+                    if not state["unsupported_logged"].get(verify_unsupported_key):
+                        state["unsupported_logged"][verify_unsupported_key] = True
+                        logger.info(
+                            "Native stop liveness verify unsupported strategy=%s leg=%s reason=%s",
+                            sid, leg_key, snapshot.reason,
+                        )
+                    continue
+
+                if active is True:
+                    updated_tracked = dict(tracked)
+                    updated_tracked["verified_at"] = now
+                    updated_tracked.pop("verify_failures", None)
+                    updated_tracked.pop("verify_failed_at", None)
+                    updated_tracked.pop("verify_error", None)
+                    state["legs"][leg_key] = updated_tracked
+                    dirty = True
+                    continue
+
+                # active is False: exchange confirmed stop is missing/inactive while position remains open.
+                missing_order_ref = str(tracked.get("order_id") or tracked.get("client_order_id") or "")
+                rearm_prev_rev = int(tracked.get("revision") or 0)
+                rearmed_from_missing = True
+                logger.warning(
+                    "Native stop missing/inactive on exchange strategy=%s leg=%s order=%s qty=%s stop=%s; re-arming",
+                    sid, leg_key, missing_order_ref, target["quantity"], target["stop_price"],
+                )
+                append_strategy_log(
+                    sid, "warning",
+                    f"Exchange-native stop-loss order missing or inactive on venue (externally cancelled/expired) "
+                    f"while position remains open: {sym} {side} ({mt}) order={missing_order_ref} "
+                    f"qty={target['quantity']:.12g} stop={target['stop_price']:.12g}. Attempting automatic re-arm.",
+                )
+                _notify_missing(
+                    strategy_row, run_id=effective_run_id, symbol=sym, pos_side=side,
+                    market_type=mt, order_id=missing_order_ref,
+                    quantity=float(target["quantity"]), stop_price=float(target["stop_price"]),
+                )
+                state["legs"][leg_key] = {
+                    **tracked,
+                    "status": "missing",
+                    "order_id": "",
+                    "client_order_id": "",
+                    "revision": rearm_prev_rev,
+                }
+                save_native_stop_state(sid, state)
+                dirty = False
+                tracked = state["legs"][leg_key]
+                verify_cache.pop(cache_key, None)
+
+            # Backoff identical unchanged retries unless forced or immediately re-arming a missing stop.
             if (
                 not force_retry
+                and not rearmed_from_missing
                 and failed is not None
                 and _near(failed.get("quantity", 0.0), target["quantity"], rel_tol=_QTY_REL_TOL, abs_tol=_QTY_ABS_TOL)
                 and _near(failed.get("stop_price", 0.0), target["stop_price"], rel_tol=_PRICE_REL_TOL, abs_tol=_PRICE_ABS_TOL)
@@ -781,8 +1031,11 @@ def sync_strategy_native_stops(
             try:
                 c, resolved_cfg = get_client(mt)
             except Exception as exc:
-                err_text = str(exc) or type(exc).__name__
+                err_text = redact_secrets(str(exc) or type(exc).__name__)
                 prev_err = str((failed or {}).get("error") or "")
+                op_name = "rearm" if rearmed_from_missing else "place"
+                if rearmed_from_missing:
+                    state["legs"].pop(leg_key, None)
                 state["failed_legs"][leg_key] = {
                     "symbol": sym,
                     "market_type": mt,
@@ -796,7 +1049,7 @@ def sync_strategy_native_stops(
                 dirty = True
                 summary["failed"].append(leg_key)
                 logger.error("Native stop sync client error strategy=%s leg=%s: %s", sid, leg_key, err_text)
-                if prev_err != err_text:
+                if prev_err != err_text or rearmed_from_missing:
                     append_strategy_log(
                         sid, "error",
                         f"Native stop-loss sync failed ({sym} {side} {mt}): {err_text}. "
@@ -804,7 +1057,7 @@ def sync_strategy_native_stops(
                     )
                     _notify_failure(
                         strategy_row, run_id=effective_run_id, symbol=sym, pos_side=side,
-                        market_type=mt, operation="place", error=err_text,
+                        market_type=mt, operation=op_name, error=err_text,
                         quantity=target["quantity"], stop_price=target["stop_price"],
                     )
                 continue
@@ -871,13 +1124,20 @@ def sync_strategy_native_stops(
                     "revision": prev_rev,
                 }
                 save_native_stop_state(sid, state)
+                verify_cache.pop(cache_key, None)
                 dirty = False
 
-            prev_rev = int((state["legs"].get(leg_key) or {}).get("revision") or (failed or {}).get("revision") or 0)
+            prev_rev = int(
+                rearm_prev_rev
+                or (state["legs"].get(leg_key) or {}).get("revision")
+                or (failed or {}).get("revision")
+                or 0
+            )
             # Reuse the same revision when retrying an identical failed placement for idempotency.
             if (
-                failed is not None
-                and failed.get("operation") == "place"
+                not rearmed_from_missing
+                and failed is not None
+                and failed.get("operation") in ("place", "rearm")
                 and int(failed.get("revision") or 0) > 0
                 and _near(failed.get("quantity", 0.0), target["quantity"], rel_tol=_QTY_REL_TOL, abs_tol=_QTY_ABS_TOL)
                 and _near(failed.get("stop_price", 0.0), target["stop_price"], rel_tol=_PRICE_REL_TOL, abs_tol=_PRICE_ABS_TOL)
@@ -908,8 +1168,9 @@ def sync_strategy_native_stops(
                 if not responses or (not order_id_ack and not client_id_ack):
                     raise LiveTradingError("native_stop_order_not_acknowledged")
             except Exception as exc:
-                err_text = str(exc) or type(exc).__name__
+                err_text = redact_secrets(str(exc) or type(exc).__name__)
                 prev_err = str((failed or {}).get("error") or "")
+                op_name = "rearm" if rearmed_from_missing else "place"
                 state["legs"].pop(leg_key, None)
                 state["failed_legs"][leg_key] = {
                     "symbol": sym,
@@ -917,7 +1178,7 @@ def sync_strategy_native_stops(
                     "pos_side": side,
                     "quantity": target["quantity"],
                     "stop_price": target["stop_price"],
-                    "operation": "place",
+                    "operation": op_name,
                     "revision": revision,
                     "error": err_text,
                     "failed_at": now,
@@ -925,23 +1186,25 @@ def sync_strategy_native_stops(
                 dirty = True
                 summary["failed"].append(leg_key)
                 logger.error(
-                    "Native stop placement failed strategy=%s leg=%s qty=%s stop=%s: %s",
-                    sid, leg_key, target["quantity"], target["stop_price"], err_text,
+                    "Native stop %s failed strategy=%s leg=%s qty=%s stop=%s: %s",
+                    op_name, sid, leg_key, target["quantity"], target["stop_price"], err_text,
                 )
-                if prev_err != err_text or not failed:
+                if prev_err != err_text or not failed or rearmed_from_missing:
+                    action_label = "re-arm" if rearmed_from_missing else "placement"
                     append_strategy_log(
                         sid, "error",
-                        f"Native stop-loss placement failed ({sym} {side} {mt}, qty={target['quantity']:.12g}, "
+                        f"Native stop-loss {action_label} failed ({sym} {side} {mt}, qty={target['quantity']:.12g}, "
                         f"stop={target['stop_price']:.12g}): {err_text}. "
                         "Runtime stop remains active, and new entries/additions are paused until native stop sync succeeds.",
                     )
                     _notify_failure(
                         strategy_row, run_id=effective_run_id, symbol=sym, pos_side=side,
-                        market_type=mt, operation="place", error=err_text,
+                        market_type=mt, operation=op_name, error=err_text,
                         quantity=target["quantity"], stop_price=target["stop_price"],
                     )
                 continue
 
+            verify_cache.pop(cache_key, None)
             _register_stop_binding(
                 strategy_id=sid,
                 user_id=user_id,
@@ -972,18 +1235,34 @@ def sync_strategy_native_stops(
                 "status": "active",
                 "revision": revision,
                 "updated_at": now,
+                "verified_at": now,
             }
             recovered = leg_key in state["failed_legs"]
             state["failed_legs"].pop(leg_key, None)
             dirty = True
-            summary["updated" if was_update else "placed"].append(leg_key)
-            verb = "updated" if was_update else "placed"
-            recovery_note = " (recovered; new entries resumed)" if recovered else ""
-            append_strategy_log(
-                sid, "info",
-                f"Native stop-loss {verb}: {sym} {side} ({mt}) qty={target['quantity']:.12g} "
-                f"stop={target['stop_price']:.12g} order={order_id_ack or client_id_ack}{recovery_note}",
-            )
+            if rearmed_from_missing:
+                summary["rearmed"].append(leg_key)
+                append_strategy_log(
+                    sid, "info",
+                    f"Native stop-loss re-armed after external cancellation/expiry: {sym} {side} ({mt}) "
+                    f"qty={target['quantity']:.12g} stop={target['stop_price']:.12g} "
+                    f"prev={missing_order_ref} order={order_id_ack or client_id_ack}",
+                )
+                _notify_recovered(
+                    strategy_row, run_id=effective_run_id, symbol=sym, pos_side=side,
+                    market_type=mt, previous_order_id=missing_order_ref,
+                    order_id=order_id_ack or client_id_ack,
+                    quantity=float(target["quantity"]), stop_price=float(target["stop_price"]),
+                )
+            else:
+                summary["updated" if was_update else "placed"].append(leg_key)
+                verb = "updated" if was_update else "placed"
+                recovery_note = " (recovered; new entries resumed)" if recovered else ""
+                append_strategy_log(
+                    sid, "info",
+                    f"Native stop-loss {verb}: {sym} {side} ({mt}) qty={target['quantity']:.12g} "
+                    f"stop={target['stop_price']:.12g} order={order_id_ack or client_id_ack}{recovery_note}",
+                )
 
         if dirty:
             save_native_stop_state(sid, state)
@@ -1050,10 +1329,11 @@ def sync_running_strategies_native_stops(*, limit: int = 100) -> int:
         strategy_ids = [int(row["id"]) for row in (cur.fetchall() or []) if row.get("id")]
         cur.close()
     synced = 0
+    verify_cache: Dict[Tuple[Any, ...], Any] = {}
     for sid in strategy_ids:
         try:
-            result = sync_strategy_native_stops(sid)
-            if any(result[k] for k in ("placed", "updated", "cancelled", "failed")):
+            result = sync_strategy_native_stops(sid, _verify_cache=verify_cache)
+            if any(result[k] for k in ("placed", "updated", "rearmed", "cancelled", "failed")):
                 synced += 1
         except Exception:
             logger.warning("Periodic native stop sync failed strategy=%s", sid, exc_info=True)

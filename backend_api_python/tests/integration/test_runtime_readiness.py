@@ -1074,17 +1074,35 @@ def _fake_native_stop_venue(monkeypatch):
     """In-memory exchange simulator for native_stop_sync tests; never touches a real exchange."""
     from app.services.live_trading import native_stop_sync as mod
     from app.services.live_trading.base import LiveTradingError
+    from app.services.live_trading.native_protection import NativeProtectionOrderSnapshot
 
     state = {
         "next_id": 1,
         "open_orders": {},
         "placed": [],
         "cancelled": [],
+        "list_calls": 0,
+        "list_error": None,
         "place_error": None,
         "cancel_error": None,
         "logs": [],
         "notifications": [],
+        "missing_notifications": [],
+        "recovered_notifications": [],
     }
+
+    def fake_list(_client, *, symbol, market_type="swap", **_kw):
+        state["list_calls"] += 1
+        if state["list_error"] is not None:
+            raise state["list_error"]
+        norm_sym = str(symbol or "").strip().upper()
+        norm_mt = str(market_type or "swap").strip().lower()
+        orders = tuple(
+            {"order_id": rec["order_id"], "client_order_id": rec["client_order_id"], "status": "new"}
+            for rec in state["open_orders"].values()
+            if str(rec["symbol"]).strip().upper() == norm_sym and str(rec["market_type"]).strip().lower() == norm_mt
+        )
+        return NativeProtectionOrderSnapshot(supported=True, orders=orders)
 
     def fake_place(_client, req):
         if state["place_error"] is not None:
@@ -1122,11 +1140,14 @@ def _fake_native_stop_venue(monkeypatch):
         state["cancelled"].append(removed)
         return {"status": "CANCELED", "orderId": order_id}
 
+    monkeypatch.setattr(mod, "list_active_native_protection_orders", fake_list)
     monkeypatch.setattr(mod, "place_native_protection_orders", fake_place)
     monkeypatch.setattr(mod, "cancel_native_protection_order", fake_cancel)
     monkeypatch.setattr(mod, "_resolve_live_client", lambda *_a, **_k: (object(), {"exchange_id": "binance"}))
     monkeypatch.setattr(mod, "append_strategy_log", lambda _sid, level, msg: state["logs"].append((level, msg)))
     monkeypatch.setattr(mod, "_notify_failure", lambda _row, **kw: state["notifications"].append(kw))
+    monkeypatch.setattr(mod, "_notify_missing", lambda _row, **kw: state["missing_notifications"].append(kw))
+    monkeypatch.setattr(mod, "_notify_recovered", lambda _row, **kw: state["recovered_notifications"].append(kw))
     return state
 
 
@@ -1333,6 +1354,116 @@ def test_native_stop_sync_failure_logs_notifies_blocks_entries_and_recovers(live
     assert len(venue["open_orders"]) == 1  # No duplicate stop placed!
     assert has_native_stop_failure(rig.SID) is not None
     assert len(venue["notifications"]) == 2 and venue["notifications"][1]["operation"] == "replace_cancel"
+
+
+def test_native_stop_sync_detects_external_cancel_alerts_rearms_and_blocks_on_failure(
+    live_gateway_rig, monkeypatch,
+):
+    import json
+
+    from app.services.live_trading import native_stop_sync as mod
+    from app.services.live_trading.base import LiveTradingError
+    from app.services.live_trading.native_stop_sync import (
+        has_native_stop_failure,
+        load_native_stop_state,
+        sync_native_stop_after_live_fill,
+        sync_running_strategies_native_stops,
+    )
+    from app.services.strategy_v2.live_execution import LiveOrderRequest, StrategyV2OrderGateway
+
+    rig = live_gateway_rig
+    rig.query(
+        """UPDATE qd_strategies_trading
+           SET status = 'running', exchange_config = %s, trading_config = %s
+           WHERE id = %s""",
+        (json.dumps({"exchange_id": "binance", "credential_id": 1}),
+         json.dumps({"exchange_id": "binance", "credential_id": 1}), rig.SID),
+    )
+    monkeypatch.setenv("NATIVE_STOP_VERIFY_INTERVAL_SEC", "30")
+    clock = [10_000.0]
+    monkeypatch.setattr(mod.time, "time", lambda: clock[0])
+    venue = _fake_native_stop_venue(monkeypatch)
+
+    entry_id = rig.order(2.0, distance=10.0)
+    rig.fill(entry_id, 2.0)
+    payload = {"protection": {"stop_loss_price": rig.stop_price(10.0)}}
+    res1 = sync_native_stop_after_live_fill(
+        strategy_id=rig.SID, client=object(), payload=payload, symbol="BTC/USDT",
+        signal_type=f"open_{rig.side}", exchange_config={"exchange_id": "binance", "credential_id": 1},
+        market_type=rig.market, order_id=entry_id, run_id=rig.run_id,
+    )
+    leg_key = f"BTC/USDT|{rig.market}|{rig.side}"
+    assert res1["placed"] == [leg_key] and len(venue["open_orders"]) == 1
+
+    # 1) Within throttle interval -> no exchange liveness query.
+    clock[0] += 10.0
+    assert sync_running_strategies_native_stops() == 0
+    assert venue["list_calls"] == 0
+
+    # 2) After 30s with stop still active on exchange -> 1 query, no-op, verified_at persisted.
+    clock[0] += 25.0
+    assert sync_running_strategies_native_stops() == 0
+    assert venue["list_calls"] == 1
+    assert len(venue["placed"]) == 1 and venue["missing_notifications"] == []
+    assert load_native_stop_state(rig.SID)["legs"][leg_key]["verified_at"] == pytest.approx(clock[0])
+
+    # 3) Transient liveness query error -> never misjudged as cancelled, zero duplicates.
+    clock[0] += 35.0
+    venue["list_error"] = LiveTradingError("Binance HTTP 429 too many requests")
+    assert sync_running_strategies_native_stops() == 0
+    assert venue["list_calls"] == 2 and len(venue["placed"]) == 1
+    assert load_native_stop_state(rig.SID)["legs"][leg_key]["verify_failures"] == 1
+    assert has_native_stop_failure(rig.SID) is None
+    venue["list_error"] = None
+
+    # 4) External manual cancel on exchange while position stays open -> alert + auto re-arm!
+    venue["open_orders"].clear()
+    clock[0] += 35.0
+    assert sync_running_strategies_native_stops() == 1
+    assert len(venue["placed"]) == 2 and len(venue["open_orders"]) == 1
+    assert venue["placed"][-1]["quantity"] == pytest.approx(2.0)
+    assert venue["placed"][-1]["stop_price"] == pytest.approx(rig.stop_price(10.0))
+    assert len(venue["missing_notifications"]) == 1 and venue["missing_notifications"][0]["order_id"] == "nsl-1"
+    assert len(venue["recovered_notifications"]) == 1 and venue["recovered_notifications"][0]["order_id"] == "nsl-2"
+    persisted = load_native_stop_state(rig.SID)
+    assert persisted["legs"][leg_key]["order_id"] == "nsl-2"
+    assert persisted["legs"][leg_key]["revision"] == 2
+    assert persisted["failed_legs"] == {}
+
+    # 5) External cancel again when re-arm placement fails -> persists failed_legs, blocks adds, keeps exits open!
+    venue["open_orders"].clear()
+    venue["place_error"] = LiveTradingError("binance_algo_temporarily_unavailable")
+    clock[0] += 35.0
+    assert sync_running_strategies_native_stops() == 1
+    assert len(venue["missing_notifications"]) == 2
+    assert len(venue["notifications"]) == 1 and venue["notifications"][0]["operation"] == "rearm"
+    assert has_native_stop_failure(rig.SID, symbol="BTC/USDT", market_type=rig.market, pos_side=rig.side)
+
+    gateway = StrategyV2OrderGateway()
+    add_req = LiveOrderRequest(
+        strategy_id=rig.SID, strategy_run_id=rig.run_id, user_id=1, symbol="BTC/USDT",
+        action=f"add_{rig.side}", quantity=1.0, reference_price=100.0, signal_timestamp=2000,
+        market_type=rig.market, execution_mode="live", exchange_id="binance", credential_id=1,
+    )
+    close_req = LiveOrderRequest(
+        strategy_id=rig.SID, strategy_run_id=rig.run_id, user_id=1, symbol="BTC/USDT",
+        action=f"close_{rig.side}", quantity=2.0, reference_price=100.0, signal_timestamp=2001,
+        market_type=rig.market, execution_mode="live", exchange_id="binance", credential_id=1,
+    )
+    assert gateway.submit(add_req) is None
+    assert gateway.submit(close_req) is not None
+
+    # 6) Venue recovers -> retry after backoff succeeds, clears failed_legs, resumes entries.
+    venue["place_error"] = None
+    clock[0] += 20.0
+    assert sync_running_strategies_native_stops() == 1
+    assert has_native_stop_failure(rig.SID) is None
+    assert load_native_stop_state(rig.SID)["legs"][leg_key]["order_id"] == "nsl-3"
+    assert gateway.submit(LiveOrderRequest(
+        strategy_id=rig.SID, strategy_run_id=rig.run_id, user_id=1, symbol="BTC/USDT",
+        action=f"add_{rig.side}", quantity=1.0, reference_price=100.0, signal_timestamp=2002,
+        market_type=rig.market, execution_mode="live", exchange_id="binance", credential_id=1,
+    )) is not None
 
 
 def test_binance_spot_native_stop_releases_locked_balance_before_sell_and_rearms_remainder(monkeypatch, runtime_db):

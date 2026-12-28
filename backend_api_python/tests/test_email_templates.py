@@ -240,6 +240,21 @@ def test_all_notification_emails_use_selected_language(monkeypatch, language, br
     assert email.call_args.kwargs["subject"] == events["native_stop_failed"]["title"]
     assert "BTC/USDT" in email.call_args.kwargs["body_text"]
     assert "exchange timeout" in email.call_args.kwargs["body_text"]
+    notifier.notify_native_stop_missing(
+        strategy_id=1, strategy_name="Demo", symbol="BTC/USDT", pos_side="long",
+        market_type="swap", order_id="algo-404", quantity=1.5, stop_price=90.0,
+        notification_config=cfg,
+    )
+    assert email.call_args.kwargs["subject"] == events["native_stop_missing"]["title"]
+    assert "algo-404" in email.call_args.kwargs["body_text"]
+    notifier.notify_native_stop_recovered(
+        strategy_id=1, strategy_name="Demo", symbol="BTC/USDT", pos_side="long",
+        market_type="swap", previous_order_id="algo-404", order_id="algo-505",
+        quantity=1.5, stop_price=90.0, notification_config=cfg,
+    )
+    assert email.call_args.kwargs["subject"] == events["native_stop_recovered"]["title"]
+    assert "algo-404" in email.call_args.kwargs["body_text"]
+    assert "algo-505" in email.call_args.kwargs["body_text"]
     notifier.notify_signal(strategy_id=1, strategy_name="Demo", symbol="META", signal_type="open_long",
                            price=450, stake_amount=100, notification_config={k: v for k, v in cfg.items() if k != "language"},
                            extra={"mode": "signal"})
@@ -250,7 +265,7 @@ def test_all_notification_emails_use_selected_language(monkeypatch, language, br
     assert email.call_args.kwargs["subject"] == labels["test_title"]
     assert email.call_args.kwargs["body_text"] == labels["test_body"]
     assert f'lang="{language}"' in email.call_args.kwargs["body_html"]
-    assert email.call_count == 8
+    assert email.call_count == 10
     for call in email.call_args_list:
         assert brand in call.kwargs["subject"]
         assert html.escape(brand) in call.kwargs["body_html"]

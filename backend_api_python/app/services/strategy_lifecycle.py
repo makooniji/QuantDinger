@@ -446,6 +446,76 @@ def notify_native_stop_failure(
         logger.exception("Native stop failure notice failed: strategy=%s", strategy_id)
 
 
+def notify_native_stop_missing(
+    *,
+    strategy_id: int,
+    strategy: dict,
+    run_id: int,
+    symbol: str,
+    pos_side: str,
+    market_type: str,
+    order_id: str,
+    quantity: float = 0.0,
+    stop_price: float = 0.0,
+) -> None:
+    """Send in-app and configured strategy alerts when an exchange-native stop disappears externally."""
+    try:
+        from app.services.signal_notifier import SignalNotifier
+
+        results = SignalNotifier().notify_native_stop_missing(
+            strategy_id=int(strategy_id),
+            strategy_name=str(strategy.get("strategy_name") or ""),
+            symbol=str(symbol or ""),
+            pos_side=str(pos_side or "long"),
+            market_type=str(market_type or "swap"),
+            order_id=str(order_id or ""),
+            quantity=float(quantity or 0.0),
+            stop_price=float(stop_price or 0.0),
+            notification_config=_notice_config(int(strategy.get("user_id") or 0), strategy.get("notification_config")),
+        )
+        failed = [channel for channel, result in results.items() if not result.get("ok")]
+        if failed:
+            logger.warning("Native stop missing notice not delivered: strategy=%s channels=%s", strategy_id, failed)
+    except Exception:
+        logger.exception("Native stop missing notice failed: strategy=%s", strategy_id)
+
+
+def notify_native_stop_recovered(
+    *,
+    strategy_id: int,
+    strategy: dict,
+    run_id: int,
+    symbol: str,
+    pos_side: str,
+    market_type: str,
+    previous_order_id: str,
+    order_id: str,
+    quantity: float = 0.0,
+    stop_price: float = 0.0,
+) -> None:
+    """Send in-app and configured strategy notifications after a missing native stop is re-armed."""
+    try:
+        from app.services.signal_notifier import SignalNotifier
+
+        results = SignalNotifier().notify_native_stop_recovered(
+            strategy_id=int(strategy_id),
+            strategy_name=str(strategy.get("strategy_name") or ""),
+            symbol=str(symbol or ""),
+            pos_side=str(pos_side or "long"),
+            market_type=str(market_type or "swap"),
+            previous_order_id=str(previous_order_id or ""),
+            order_id=str(order_id or ""),
+            quantity=float(quantity or 0.0),
+            stop_price=float(stop_price or 0.0),
+            notification_config=_notice_config(int(strategy.get("user_id") or 0), strategy.get("notification_config")),
+        )
+        failed = [channel for channel, result in results.items() if not result.get("ok")]
+        if failed:
+            logger.warning("Native stop recovered notice not delivered: strategy=%s channels=%s", strategy_id, failed)
+    except Exception:
+        logger.exception("Native stop recovered notice failed: strategy=%s", strategy_id)
+
+
 def maybe_auto_stop_on_exchange_error(
     strategy_id: int,
     msg: str,
