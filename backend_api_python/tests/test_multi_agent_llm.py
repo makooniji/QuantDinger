@@ -38,6 +38,8 @@ def isolated_env(monkeypatch):
     for key in (
         "CLAUDE_CODE_OAUTH_TOKEN",
         "MULTI_AGENT_LLM_MODE",
+        "MULTI_AGENT_DESK_HOURS_BJ",
+        "MULTI_AGENT_LAB_ENABLED",
         "LLM_PROVIDER",
         "OPENAI_API_KEY",
         "OPENROUTER_API_KEY",

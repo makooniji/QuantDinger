@@ -7,14 +7,16 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from email.utils import parsedate_to_datetime
 
-from app.services.multi_agent import market as btc
+from app.services.multi_agent import common, market as btc
 from app.services.multi_agent.common import claude, claude_ready, cursor, insert, llm_status, rows, run, sanitize_error, single
 from app.utils.logger import get_logger
 
@@ -357,15 +359,50 @@ def run_round(uid, now):
     logger.info("Agent desk: %s at %.1f, %s", rating, price, side or "no trade")
 
 
+def desk_hours_bj() -> frozenset[int] | None:
+    """Allowed Beijing-time hours for scheduled 4h desk debates, or None for every 4h bar."""
+    common._sync_runtime_llm_env()
+    raw = os.getenv("MULTI_AGENT_DESK_HOURS_BJ", "").strip()
+    if not raw:
+        return None
+    hours: set[int] = set()
+    for token in raw.split(","):
+        part = token.strip()
+        if not part:
+            continue
+        try:
+            hour = int(part)
+        except ValueError:
+            logger.warning("Ignoring invalid MULTI_AGENT_DESK_HOURS_BJ entry: %r", part)
+            continue
+        if 0 <= hour <= 23:
+            hours.add(hour)
+        else:
+            logger.warning("Ignoring out-of-range MULTI_AGENT_DESK_HOURS_BJ entry: %r", part)
+    if not hours:
+        logger.warning("No valid hours in MULTI_AGENT_DESK_HOURS_BJ=%r; defaulting to every 4h bar", raw)
+        return None
+    return frozenset(hours)
+
+
+def bar_scheduled(bar: int) -> bool:
+    """True when the 4h bar boundary in Beijing time is enabled for scheduled debate."""
+    hours = desk_hours_bj()
+    if hours is None:
+        return True
+    return datetime.fromtimestamp(bar, btc.BEIJING).hour in hours
+
+
 def tick(uid):
-    """Run the round of this 4-hour candle if it is still missing; otherwise only check the limits."""
+    """Run the round of this 4-hour candle if scheduled and still missing; otherwise only check the limits."""
     with single("desk", uid) as held:
         if not held:
             return "busy"
         run("UPDATE qd_agent_desk_rounds SET status = 'error', active = '[]', error = 'the worker stopped' WHERE user_id = %s AND status = 'running'", uid)
         now = int(time.time())
-        tried = rows("SELECT status FROM qd_agent_desk_rounds WHERE user_id = %s AND bar = %s", uid, now - now % BAR)
-        if claude_ready() and len(tried) < MAX_TRIES and not any(r["status"] == "done" for r in tried):
+        bar = now - now % BAR
+        tried = rows("SELECT status FROM qd_agent_desk_rounds WHERE user_id = %s AND bar = %s", uid, bar)
+        if bar_scheduled(bar) and claude_ready() and len(tried) < MAX_TRIES and not any(r["status"] == "done" for r in tried):
             run_round(uid, now)
             return "round"
         guard(uid, current_price(), now)

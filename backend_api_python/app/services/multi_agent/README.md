@@ -13,6 +13,9 @@ Optional jobs for one user's BTC/USDT research. The debate design is inspired by
    - `auto` (default): use Claude CLI when `CLAUDE_CODE_OAUTH_TOKEN` is set, and automatically fall back to System Settings `LLMService` if Claude is unconfigured, hits a rate/quota limit, or fails.
    - `llm_only`: always use System Settings `LLMService`.
    - `claude_only`: only use Claude CLI without fallback.
+   Optional schedule controls (hot-reloaded from `.env` or passed via `docker-compose.yml` to `agents-worker`):
+   - `MULTI_AGENT_DESK_HOURS_BJ`: comma-separated Beijing-time hours for scheduled 4h desk debates (for example `8,20` runs only on the 08:00 and 20:00 BJ 4h bars; empty keeps every 4h bar). Non-scheduled hours still run desk stop-loss/drawdown checks, entry watch, signals, market alerts, and the 08:00 daily report.
+   - `MULTI_AGENT_LAB_ENABLED`: `true` (default) or `false`. Setting `false` cleanly pauses nightly 02:00 automatic lab proposals without errors or failure notices, while keeping all code and manual triggers intact.
 3. Run `docker compose up -d --build`. The page is **Agent Desk** in the web menu.
 
 Without either a Claude token or a configured System Settings AI channel, only the paper stop-loss and drawdown checks run. To turn it off, set `MULTI_AGENT_ENABLED=false`
@@ -32,7 +35,8 @@ and recreate the stack. `docker-compose.ghcr.yml` does not include the worker, b
 `agents-worker` consumes them from the `agents` queue. The HUD side is in [integrations/jarvis](../../../../integrations/jarvis/README.md). State is in the `qd_agent_desk_*` and `qd_strategy_lab_*` tables; a
 PostgreSQL advisory lock keeps ticks from overlapping, and an interrupted idea is tested again.
 
-To propose a batch now: `docker exec quantdinger-agents-worker python -m app.commands.multi_agent propose 6`.
+To run a desk debate on demand: `docker exec quantdinger-agents-worker python -m app.commands.multi_agent desk`.
+To propose a lab batch now: `docker exec quantdinger-agents-worker python -m app.commands.multi_agent propose 6`.
 
 ## Desk
 
