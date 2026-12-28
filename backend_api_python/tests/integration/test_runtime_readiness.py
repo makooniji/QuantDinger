@@ -833,3 +833,237 @@ def test_owner_is_told_once_per_run_through_the_configured_channels(monkeypatch,
         strategy_lifecycle.notify_unknown_protection(1324, strategy, run, dict.fromkeys(legs, "unknown"))
     assert [item["payload"]["legs"] for item in sent] == [["A"], ["B"], ["A"]]
     assert sent[0]["channels"] == ["browser", "email"]
+
+
+class GatewayLedgerRig(LedgerRig):
+    """Real runtime loop + real StrategyV2OrderGateway + real fill accounting on PostgreSQL."""
+
+    SOURCE = """
+def initialize(context):
+    g.symbol = "%s"
+    context.set_universe([g.symbol])
+    context.subscribe(frequency="15m")
+    context.set_metadata(direction_mode="one_way")
+
+def handle_data(context, data):
+    if context.params.get("close_now") and abs(get_position(g.symbol).amount) > 0:
+        order_target_percent(g.symbol, 0.0, reason="signal_exit")
+"""
+
+    def run(self, prices, *, close_now=False, handoff=True):
+        from unittest.mock import Mock
+
+        import pandas as pd
+
+        from app.services import trading_executor as rt, virtual_trading
+
+        executor, ticks, price = self.executor(), iter(prices), [100.0]
+        if close_now:
+            self.query("DELETE FROM strategy_runtime_state WHERE strategy_id = %s", (self.SID,))
+        end = pd.Timestamp.now(tz="UTC").tz_localize(None).floor("15min") - pd.Timedelta("15min")
+        frame = pd.DataFrame({"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 1.0},
+                             index=pd.date_range(end=end, periods=50, freq="15min"))
+        member = {"key": self.KEY, "market": "Crypto", "symbol": "BTC/USDT",
+                  "market_type": self.market, "exchange_id": "binance"}
+        strategy = {
+            "id": self.SID, "user_id": 1, "status": "running", "execution_mode": self.mode,
+            "market_type": self.market, "initial_capital": 100000, "desired_runtime_epoch": self.epoch,
+            "direction_mode": "one_way",
+            "trading_config": {"params": {"close_now": close_now}},
+        }
+
+        def running(*_args):
+            price[0] = next(ticks, None)
+            while callable(price[0]):
+                price[0]()
+                price[0] = next(ticks, None)
+            self.blocked = bool(getattr(executor, "_unknown_protection", {}).get(self.SID))
+            return price[0] is not None
+
+        def quote(*_args, **_kwargs):
+            return {self.KEY: price[0] or 100.0}
+
+        self.patch.setenv("SHARED_PUBLIC_MARKET_FEED_ENABLED", "0")
+        self.patch.setattr("app.services.pending_orders.wakeup.notify_order_enqueued", lambda *_a, **_k: None)
+        self.patch.setattr(rt.StrategyV2BacktestService, "resolve_candidates", lambda *a, **k: ([dict(member)], 0))
+        self.patch.setattr(rt.StrategyV2BacktestService, "fetch_frequency_frames",
+                           Mock(return_value=({"15m": {self.KEY: frame}}, [])))
+        self.patch.setattr(rt, "persist_cancellations", Mock())
+        self.patch.setattr(virtual_trading, "reconcile_virtual_tick", Mock(return_value=False))
+        self.patch.setattr("app.services.live_trading.records.mark_live_positions", Mock())
+        for name, value in {
+            "_load_strategy": lambda _sid: strategy, "_load_source": lambda _s: (1, self.SOURCE),
+            "_load_schedule_timezone": lambda _uid: "UTC", "_live_prices": quote, "_execution_account_prices": quote,
+            "_positions_by_symbol": lambda *a, **k: self.position or {},
+            "_calculate_current_equity": lambda *a, **k: 100000.0, "_register_event_subscriptions": lambda *a: None,
+            "_heartbeat": Mock(), "_is_strategy_running": running,
+            "_mark_stopped": lambda *a, **k: self.stopped.append(a),
+        }.items():
+            self.patch.setattr(executor, name, value)
+        if handoff:
+            executor._runtime_handoff_ids.add(self.SID)
+        try:
+            for _delay in executor._run_strategy_loop(self.SID):
+                pass
+        finally:
+            executor.close()
+        return self.exit_orders()
+
+    def exit_orders(self):
+        return self.query(
+            """SELECT id, signal_type, amount, filled, status, order_intent_id
+               FROM pending_orders
+               WHERE strategy_id = %s AND signal_type IN (%s, %s)
+               ORDER BY id""",
+            (self.SID, f"close_{self.side}", f"reduce_{self.side}"),
+        )
+
+    def settle_exit(self, order_id, *, price=None, post_fill=True):
+        """Run the real worker _mark_sent(final_filled=True) and persist_strategy_fill sequence."""
+        from app.services.pending_order_worker import PendingOrderWorker
+
+        row = self.query("SELECT * FROM pending_orders WHERE id = %s", (order_id,))[0]
+        qty = float(row["amount"])
+        fill_price = float(price if price is not None else self.stop_price(10.1))
+        worker = PendingOrderWorker.__new__(PendingOrderWorker)
+        worker._register_pending_order_binding = lambda **_kw: None
+        worker._mark_sent(
+            order_id=order_id, note="live_order_sent", exchange_id="binance",
+            exchange_order_id=f"ex-{order_id}", exchange_response_json="{}",
+            filled=qty, avg_price=fill_price, executed_at=1, final_filled=True,
+            client_order_id=f"cid-{order_id}",
+        )
+        if post_fill:
+            self.post_exit_fill(order_id, price=fill_price)
+
+    def post_exit_fill(self, order_id, *, price=None):
+        from app.services.pending_orders.fill_records import persist_strategy_fill
+
+        row = self.query("SELECT * FROM pending_orders WHERE id = %s", (order_id,))[0]
+        qty = float(row["amount"])
+        fill_price = float(price if price is not None else self.stop_price(10.1))
+        persist_strategy_fill(
+            strategy_id=self.SID, symbol="BTC/USDT", signal_type=row["signal_type"],
+            filled=qty, avg_price=fill_price, cumulative_filled=qty,
+            cumulative_average_price=fill_price, cumulative_fees={},
+            exchange_config={"exchange_id": "binance"}, market_type=self.market,
+            order_id=order_id, strategy_run_id=row["strategy_run_id"],
+            order_intent_id=row["order_intent_id"],
+        )
+
+
+@pytest.fixture(params=LIVE_LEGS, ids="-".join)
+def live_gateway_rig(request, monkeypatch, runtime_db):
+    rig = GatewayLedgerRig(monkeypatch, runtime_db[0], *request.param)
+    assert rig.run([100.0]) == [] and _clean(rig), rig.logs
+    return rig
+
+
+def test_partial_entry_stop_loss_fires_while_resting_and_cancels_cleanly(live_gateway_rig):
+    rig = live_gateway_rig
+    entry_id = rig.order(3.0, distance=10.0)
+    rig.fill(entry_id, 1.0, status="sent")
+
+    # Stop triggers immediately while entry remains open; repeated stop ticks must not duplicate.
+    exits = rig.run([100.0, rig.stop_price(10.1), rig.stop_price(10.2), rig.stop_price(10.3)])
+    assert len(exits) == 1
+    assert exits[0]["signal_type"] == f"close_{rig.side}"
+    assert float(exits[0]["amount"]) == pytest.approx(1.0)
+    assert rig.query("SELECT status FROM pending_orders WHERE id = %s", (entry_id,))[0]["status"] == "sent"
+
+    # Exit fills and the resting remainder of the entry is cancelled: flat with exact 1.0 closed.
+    rig.settle_exit(exits[0]["id"])
+    rig.query("UPDATE pending_orders SET status = 'cancelled' WHERE id = %s", (entry_id,))
+    exits = rig.run([rig.stop_price(10.4), rig.stop_price(10.5)])
+    assert len(exits) == 1
+    assert rig.position == {}
+    assert _clean(rig)
+
+
+def test_partial_entry_subsequent_fill_after_stop_close_gets_stopped_too(live_gateway_rig):
+    rig = live_gateway_rig
+    entry_id = rig.order(3.0, distance=10.0)
+    rig.fill(entry_id, 1.0, status="sent")
+
+    first = rig.run([100.0, rig.stop_price(10.1)])
+    assert len(first) == 1 and float(first[0]["amount"]) == pytest.approx(1.0)
+    rig.settle_exit(first[0]["id"])
+    assert len(rig.run([rig.stop_price(10.1)])) == 1 and rig.position == {}
+
+    # Remaining 2.0 fills later while price is still beyond the stop: traced to E1 and stopped out.
+    rig.fill(entry_id, 3.0, status="filled")
+    exits = rig.run([100.0, rig.stop_price(10.2)])
+    assert len(exits) == 2
+    assert [float(row["amount"]) for row in exits] == [pytest.approx(1.0), pytest.approx(2.0)]
+    rig.settle_exit(exits[1]["id"])
+    assert rig.position == {}
+    assert _clean(rig)
+
+
+def test_partial_entry_fill_during_inflight_stop_closes_exact_remainder_without_duplicate(live_gateway_rig):
+    rig = live_gateway_rig
+    entry_id = rig.order(3.0, distance=10.0)
+    rig.fill(entry_id, 1.0, status="sent")
+
+    # 1) First stop fires for 1.0 while entry is still resting.
+    first = rig.run([100.0, rig.stop_price(10.1)])
+    assert len(first) == 1 and float(first[0]["amount"]) == pytest.approx(1.0)
+    first_exit_id = first[0]["id"]
+
+    # 2) While first stop is still in flight, entry fills 0.5 more (pos=1.5). No duplicate exit!
+    rig.fill(entry_id, 1.5, status="sent")
+    during = rig.run([rig.stop_price(10.2), rig.stop_price(10.3)])
+    assert len(during) == 1
+
+    # 3) Worker marks first stop filled before persist_strategy_fill commits: still no duplicate!
+    rig.settle_exit(first_exit_id, post_fill=False)
+    unposted = rig.run([rig.stop_price(10.3)])
+    assert len(unposted) == 1
+
+    # 4) persist_strategy_fill commits (pos=0.5) without downgrading intent status; second stop fires for 0.5!
+    rig.post_exit_fill(first_exit_id)
+    intent_status = rig.query(
+        "SELECT status FROM strategy_order_intents WHERE id = %s",
+        (first[0]["order_intent_id"],),
+    )[0]["status"]
+    assert intent_status == "filled"
+
+    exits = rig.run([rig.stop_price(10.4), rig.stop_price(10.5)])
+    assert len(exits) == 2
+    assert [float(row["amount"]) for row in exits] == [pytest.approx(1.0), pytest.approx(0.5)]
+    rig.settle_exit(exits[1]["id"])
+    assert rig.position == {}
+    assert _clean(rig)
+
+
+def test_normal_strategy_close_proceeds_while_partial_entry_rests(live_gateway_rig):
+    rig = live_gateway_rig
+    entry_id = rig.order(3.0, distance=None)
+    rig.fill(entry_id, 1.0, status="sent")
+
+    exits = rig.run([100.0, 100.0], close_now=True)
+    assert len(exits) == 1
+    assert exits[0]["signal_type"] == f"close_{rig.side}"
+    assert float(exits[0]["amount"]) == pytest.approx(1.0)
+    assert rig.query("SELECT status FROM pending_orders WHERE id = %s", (entry_id,))[0]["status"] == "sent"
+    assert _clean(rig)
+
+
+def test_spot_partial_entry_with_base_fee_stops_exact_owned_quantity(monkeypatch, runtime_db):
+    rig = GatewayLedgerRig(monkeypatch, runtime_db[0], "live", "spot", "long")
+    assert rig.run([100.0]) == [] and _clean(rig), rig.logs
+    entry_id = rig.order(3.0, distance=10.0)
+    rig.fill(entry_id, 1.0, status="sent", fees={"BTC": 0.001})
+
+    first = rig.run([100.0, rig.stop_price(10.1)])
+    assert len(first) == 1 and float(first[0]["amount"]) == pytest.approx(0.999)
+    rig.settle_exit(first[0]["id"])
+    assert len(rig.run([rig.stop_price(10.1)])) == 1 and rig.position == {}
+
+    rig.fill(entry_id, 3.0, status="filled", fees={"BTC": 0.003})
+    exits = rig.run([100.0, rig.stop_price(10.2)])
+    assert len(exits) == 2
+    assert [float(row["amount"]) for row in exits] == [pytest.approx(0.999), pytest.approx(1.998)]
+    rig.settle_exit(exits[1]["id"])
+    assert rig.position == {}
+    assert _clean(rig)

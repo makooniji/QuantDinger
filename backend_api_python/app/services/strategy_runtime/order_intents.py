@@ -208,13 +208,20 @@ class OrderIntentService:
                         soi.status,
                         COALESCE(SUM(sof.quantity), 0) AS filled_quantity,
                         COALESCE(SUM(sof.notional), 0) AS filled_notional,
-                        COALESCE(SUM(sof.fee), 0) AS fee
+                        COALESCE(SUM(sof.fee), 0) AS fee,
+                        COALESCE(
+                            (SELECT MAX(COALESCE(po.filled, 0))
+                             FROM pending_orders po
+                             WHERE po.strategy_id = soi.strategy_id
+                               AND po.order_intent_id = soi.id),
+                            0
+                        ) AS order_filled
                     FROM strategy_order_intents soi
                     LEFT JOIN strategy_order_fills sof
                       ON sof.order_intent_id = soi.id
                     WHERE soi.strategy_run_id = %s
                       AND soi.client_order_id = ANY(%s)
-                    GROUP BY soi.id, soi.client_order_id, soi.status
+                    GROUP BY soi.id, soi.strategy_id, soi.client_order_id, soi.status
                     """,
                     (self.strategy_run_id, refs),
                 )
@@ -223,17 +230,22 @@ class OrderIntentService:
         except Exception as exc:
             logger.debug("order intent status lookup skipped: %s", exc)
             return {}
-        return {
-            str(row.get("client_order_id") or ""): {
-                "client_order_id": str(row.get("client_order_id") or ""),
+        result: Dict[str, Dict[str, Any]] = {}
+        for row in rows:
+            client_id = str(row.get("client_order_id") or "")
+            if not client_id:
+                continue
+            filled_qty = float(row.get("filled_quantity") or 0.0)
+            order_filled = float(row.get("order_filled") or 0.0)
+            result[client_id] = {
+                "client_order_id": client_id,
                 "status": str(row.get("status") or "unknown"),
-                "filled_quantity": float(row.get("filled_quantity") or 0.0),
+                "filled_quantity": filled_qty,
                 "filled_notional": float(row.get("filled_notional") or 0.0),
                 "fee": float(row.get("fee") or 0.0),
+                "ledger_reconciled": filled_qty + 1e-8 >= order_filled,
             }
-            for row in rows
-            if str(row.get("client_order_id") or "")
-        }
+        return result
 
     def create_from_signal(
         self,

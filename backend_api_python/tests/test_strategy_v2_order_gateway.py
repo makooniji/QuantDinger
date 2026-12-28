@@ -65,7 +65,7 @@ def test_inflight_lookup_serializes_the_same_long_position_leg(monkeypatch):
     cursor = _Cursor({"id": 99})
     monkeypatch.setattr(live_execution, "get_db_connection", lambda: _Db(cursor))
 
-    assert StrategyV2OrderGateway().has_inflight(_request("close_long")) is True
+    assert StrategyV2OrderGateway().has_inflight(_request("open_long")) is True
     assert cursor.params[:2] == (7, "BTC/USDT")
     assert cursor.params[2:6] == (
         "open_long",
@@ -80,6 +80,16 @@ def test_inflight_lookup_serializes_the_same_long_position_leg(monkeypatch):
         "syncing",
         "reconciling",
     )
+
+    assert StrategyV2OrderGateway().has_inflight(_request("close_long")) is True
+    assert cursor.params[6:11] == (
+        "pending",
+        "processing",
+        "sent",
+        "syncing",
+        "reconciling",
+    )
+    assert cursor.params[11:] == ("open_long", "add_long")
 
 
 def test_inflight_lookup_keeps_short_hedge_leg_independent(monkeypatch):

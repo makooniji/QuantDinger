@@ -149,7 +149,13 @@ class StrategyV2OrderGateway:
         # The virtual matcher only consumes orders belonging to its own run.
         # Keep ambiguous submissions and all real orders serialized across restarts.
         run_id = int(request.strategy_run_id or 0)
-        exclude_old_limits = request.execution_mode == "signal" and run_id > 0
+        mode = str(request.execution_mode or "").strip().lower()
+        action = str(request.action or "").strip().lower()
+        exclude_old_limits = mode == "signal" and run_id > 0
+        # Resting live entries (e.g. partially filled limit orders) must not
+        # block closing or stopping out already-filled inventory on the same
+        # leg; active exits and pending/processing entries still serialize.
+        exclude_resting_live_entries = mode == "live" and action.startswith(("close_", "reduce_"))
         virtual_filter = """
                   AND NOT EXISTS (
                       SELECT 1 FROM qd_strategy_virtual_orders vo
@@ -160,6 +166,13 @@ class StrategyV2OrderGateway:
                         AND vo.status = 'open' AND vo.order_type = 'limit'
                   )
         """ if exclude_old_limits else ""
+        live_entry_filter = """
+                  AND NOT (
+                      po.execution_mode = 'live'
+                      AND po.signal_type IN (%s, %s)
+                      AND po.status IN ('sent', 'syncing', 'reconciling')
+                  )
+        """ if exclude_resting_live_entries else ""
         with get_db_connection() as db:
             cur = db.cursor()
             cur.execute(
@@ -171,6 +184,7 @@ class StrategyV2OrderGateway:
                   AND signal_type IN (%s, %s, %s, %s)
                   AND status IN (%s, %s, %s, %s, %s)
                   {virtual_filter}
+                  {live_entry_filter}
                 ORDER BY id DESC
                 LIMIT 1
                 """,
@@ -180,6 +194,7 @@ class StrategyV2OrderGateway:
                     *lane_actions,
                     *self._ACTIVE_PENDING_STATUSES,
                     *((run_id,) if exclude_old_limits else ()),
+                    *(lane_actions[:2] if exclude_resting_live_entries else ()),
                 ),
             )
             row = cur.fetchone() or {}
