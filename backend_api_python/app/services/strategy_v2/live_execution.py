@@ -206,6 +206,12 @@ class StrategyV2OrderGateway:
         self._assert_runtime_fence(request)
         if self._failure_circuit_open(request):
             return None
+        if (
+            request.execution_mode == "live"
+            and str(request.action or "").strip().lower().startswith(("open_", "add_"))
+            and self._native_stop_failure_blocks_entry(request)
+        ):
+            return None
         if (request.execution_mode == "live" and request.exchange_id == "forthright"
                 and request.credential_id > 0
                 and authorization_block_reason(user_id=request.user_id, credential_id=request.credential_id)):
@@ -500,6 +506,28 @@ class StrategyV2OrderGateway:
                 cur.close()
         if not valid:
             raise RuntimeError("strategyRuntime.staleFencingToken")
+
+    @staticmethod
+    def _native_stop_failure_blocks_entry(request: LiveOrderRequest) -> bool:
+        from app.services.live_trading.native_stop_sync import has_native_stop_failure
+        from app.utils.strategy_runtime_logs import append_strategy_log
+
+        pos_side = "short" if "short" in str(request.action or "").lower() else "long"
+        failure = has_native_stop_failure(
+            request.strategy_id,
+            symbol=request.symbol,
+            market_type=request.market_type,
+            pos_side=pos_side,
+        )
+        if not failure:
+            return False
+        append_strategy_log(
+            request.strategy_id,
+            "warning",
+            f"Blocked live entry/addition ({request.action} {request.symbol}) while exchange-native stop-loss sync is failed: "
+            f"{failure.get('error') or 'unknown error'}",
+        )
+        return True
 
     @staticmethod
     def _pending_id(key: str) -> int | None:

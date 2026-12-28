@@ -19,9 +19,80 @@ from app.services.strategy_runtime.state import RuntimeStateUnavailableError
 from app.services.strategy_v2.instruments import parse_instrument
 from app.services.strategy_v2.protection import ProtectionEngine, ProtectionSpec, ProtectionState
 from app.utils.db import get_db_connection
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 # shortcut: longer histories are judged by their newest fills, raise it if one leg needs more
 _MAX_FILLS = 1000
+
+UNKNOWN_PROTECTION_MODES = frozenset({"pause_only", "emergency_stop_loss", "auto_close"})
+
+
+@dataclass(frozen=True)
+class UnknownProtectionPolicy:
+    """Configurable emergency response when a position's original stop cannot be proven."""
+
+    mode: str = "pause_only"
+    stop_loss_pct: float = 0.0
+
+    def metadata(self) -> dict[str, Any]:
+        return {
+            "unknown_protection_mode": self.mode,
+            "unknown_protection_stop_loss_pct": self.stop_loss_pct,
+        }
+
+
+def parse_unknown_protection_policy(
+    config: Mapping[str, Any] | None,
+    *,
+    strict: bool = True,
+) -> UnknownProtectionPolicy:
+    """Validate and normalize unknown-protection emergency settings from deployment or runtime config."""
+    source = config if isinstance(config, Mapping) else {}
+    raw_mode = source.get("unknown_protection_mode")
+    if raw_mode is None or str(raw_mode).strip() == "":
+        raw_mode = source.get("unknownProtectionMode")
+    mode = str(raw_mode or "pause_only").strip().lower()
+    if mode not in UNKNOWN_PROTECTION_MODES:
+        if strict:
+            raise ValueError("strategyV2.invalidUnknownProtectionPolicy")
+        logger.error("Invalid unknown_protection_mode=%r; falling back to pause_only", raw_mode)
+        return UnknownProtectionPolicy()
+
+    raw_pct = source.get("unknown_protection_stop_loss_pct")
+    if raw_pct is None:
+        raw_pct = source.get("unknownProtectionStopLossPct")
+    pct = 0.0
+    if raw_pct is not None and str(raw_pct).strip() != "":
+        if isinstance(raw_pct, bool):
+            if strict:
+                raise ValueError("strategyV2.invalidUnknownProtectionPolicy")
+            logger.error("Invalid boolean unknown_protection_stop_loss_pct; falling back to pause_only")
+            return UnknownProtectionPolicy()
+        try:
+            pct = float(raw_pct)
+        except (TypeError, ValueError) as exc:
+            if strict:
+                raise ValueError("strategyV2.invalidUnknownProtectionPolicy") from exc
+            logger.error("Invalid unknown_protection_stop_loss_pct=%r; falling back to pause_only", raw_pct)
+            return UnknownProtectionPolicy()
+        if not math.isfinite(pct) or pct < 0.0 or pct >= 1.0:
+            if strict:
+                raise ValueError("strategyV2.invalidUnknownProtectionPolicy")
+            logger.error("Out-of-range unknown_protection_stop_loss_pct=%r; falling back to pause_only", raw_pct)
+            return UnknownProtectionPolicy()
+
+    if mode == "emergency_stop_loss" and not (0.0 < pct < 1.0):
+        if strict:
+            raise ValueError("strategyV2.invalidUnknownProtectionPolicy")
+        logger.error(
+            "unknown_protection_mode=emergency_stop_loss requires 0 < unknown_protection_stop_loss_pct < 1; "
+            "falling back to pause_only",
+        )
+        return UnknownProtectionPolicy()
+
+    return UnknownProtectionPolicy(mode=mode, stop_loss_pct=pct if mode == "emergency_stop_loss" else 0.0)
 
 
 def load_previous_session(strategy_id: int, strategy_run_id: int) -> dict[str, Any]:
@@ -241,8 +312,9 @@ class PositionProtection:
     """Checks each open leg whenever it changes and settles which protection it has."""
 
     def __init__(self, session, strategy_id: int, strategy_run_id: int, saved: Mapping[str, Any] | None,
-                 *, virtual: bool) -> None:
+                 *, virtual: bool, policy: UnknownProtectionPolicy | None = None) -> None:
         self._session, self._ids, self._virtual = session, (int(strategy_id), int(strategy_run_id)), virtual
+        self.policy = policy if isinstance(policy, UnknownProtectionPolicy) else UnknownProtectionPolicy()
         # None means a new run, which has saved nothing itself yet.
         self._source, self._adopting = saved, saved is None
         self._starting: set[str] | None = None
@@ -250,6 +322,8 @@ class PositionProtection:
         self._suspects: dict[str, dict[str, Any]] = {}
         # Saved with the session, so a restart cannot mistake an unknown stop for a known one.
         self.unresolved: dict[str, str] = {}
+        self.emergency_actions: dict[str, dict[str, Any]] = {}
+        self.auto_close_legs: dict[str, str] = {}
 
     def check(self, positions: Mapping[str, Mapping[str, Any]]) -> tuple[list[str], dict[str, str]]:
         """Settle changed legs; return those given protection here and new unresolved ones."""
@@ -258,6 +332,10 @@ class PositionProtection:
         changed = [key for key, position in held.items() if position != self._seen.get(key)]
         given: list[str] = []
         problems: dict[str, str] = {}
+        restored_actions: dict[str, dict[str, Any]] = {}
+        current: dict[str, Any] = {}
+        edited: dict[str, Any] | None = None
+        before = ""
         if changed:
             current = dict(self._session.session_snapshot().get("protection") or {})
             if self._source is None and self._starting is None:
@@ -268,23 +346,136 @@ class PositionProtection:
             before = json.dumps(edited, sort_keys=True, default=str)
             for key in changed:
                 starting = self._starting is None or key in self._starting
-                source = self._source if starting else {**current, "unresolved": known_problems}
+                source = self._source if starting else {
+                    **current,
+                    "unresolved": known_problems,
+                    "emergencyActions": dict(self.emergency_actions),
+                }
                 problem = self._settle(key, held[key], source, edited, starting)
                 if problem:
                     problems[key] = problem
+                    prior = (source.get("emergencyActions") or {}).get(key)
+                    if (
+                        (starting and isinstance(prior, Mapping) and self._action_matches_policy(prior, key, edited))
+                        or (
+                            not starting
+                            and key in known_problems
+                            and isinstance(prior, Mapping)
+                            and self._action_matches_policy(prior, key, edited)
+                        )
+                    ):
+                        restored_actions[key] = dict(prior)
                 elif key in edited["specs"] and edited["specs"][key] != (current.get("specs") or {}).get(key):
                     given.append(key)
-            if json.dumps(edited, sort_keys=True, default=str) != before:
-                self._session.restore_protection_snapshot(edited)
         # Entries wait at once, but a fill recorded between two reads is not worth an alarm.
-        announced = {key: text for key, text in problems.items() if self._suspects.get(key) == held[key]}
-        self._suspects = {key: held[key] for key in problems if key not in announced}
+        announced = {
+            key: text for key, text in problems.items()
+            if key not in restored_actions and self._suspects.get(key) == held[key]
+        }
+        applied_actions: dict[str, dict[str, Any]] = {}
+        if announced:
+            if edited is None:
+                current = dict(self._session.session_snapshot().get("protection") or {})
+                edited = {name: dict(current.get(name) or {}) for name in ("specs", "states", "exitTargets",
+                                                                         "exitReasons", "exitOrders")}
+                edited["exitPending"] = list(current.get("exitPending") or ())
+                before = json.dumps(edited, sort_keys=True, default=str)
+            for key, problem in announced.items():
+                applied_actions[key] = self._apply_emergency_policy(
+                    key, held[key], positions.get(key) or {}, problem, edited,
+                )
+        if edited is not None and json.dumps(edited, sort_keys=True, default=str) != before:
+            self._session.restore_protection_snapshot(edited)
+
+        self._suspects = {
+            key: held[key] for key in problems
+            if key not in announced and key not in restored_actions
+        }
         self.unresolved = {
-            **{key: text for key, text in self.unresolved.items() if key in held and key not in changed}, **problems,
+            **{key: text for key, text in self.unresolved.items() if key in held and key not in changed},
+            **problems,
+        }
+        self.emergency_actions = {
+            **{key: action for key, action in self.emergency_actions.items() if key in held and key not in changed},
+            **restored_actions,
+            **applied_actions,
+        }
+        self.auto_close_legs = {
+            key: self.unresolved[key]
+            for key, action in self.emergency_actions.items()
+            if key in held and key in self.unresolved and action.get("mode") == "auto_close"
         }
         self._seen = {key: position for key, position in held.items() if key not in self._suspects}
         self._starting = {key for key in self._suspects if self._starting is None or key in self._starting}
         return given, announced
+
+    def _action_matches_policy(self, prior: Mapping[str, Any], key: str, edited: Mapping[str, Any]) -> bool:
+        prior_mode = str(prior.get("mode") or "").strip().lower()
+        if prior_mode != self.policy.mode:
+            return False
+        if self.policy.mode == "emergency_stop_loss":
+            try:
+                prior_pct = float(prior.get("stop_loss_pct") or 0.0)
+            except (TypeError, ValueError):
+                return False
+            return math.isclose(prior_pct, self.policy.stop_loss_pct, rel_tol=1e-9, abs_tol=1e-12) and (
+                key in (edited.get("states") or {})
+            )
+        return True
+
+    def _apply_emergency_policy(
+        self,
+        key: str,
+        position: Mapping[str, Any],
+        raw_position: Mapping[str, Any],
+        problem: str,
+        edited: dict[str, Any],
+    ) -> dict[str, Any]:
+        mode = self.policy.mode
+        if mode == "emergency_stop_loss":
+            anchor = float(position.get("avg_cost") or 0.0)
+            if anchor <= 0:
+                anchor = float(raw_position.get("last_price") or 0.0)
+            if anchor > 0:
+                spec = ProtectionSpec(stop_loss_pct=self.policy.stop_loss_pct)
+                state = ProtectionState.open(
+                    symbol=key,
+                    side=str(position.get("side") or "long"),
+                    entry_price=anchor,
+                    spec=spec,
+                    opened_at=pd.Timestamp.now(tz="UTC"),
+                )
+                stop_price = float(ProtectionEngine._stop_trigger(state) or 0.0)
+                if stop_price > 0:
+                    self._drop(key, edited)
+                    edited["specs"][key] = spec.metadata()
+                    edited["states"][key] = state.metadata()
+                    return {
+                        "mode": "emergency_stop_loss",
+                        "reason": problem,
+                        "stop_loss_pct": self.policy.stop_loss_pct,
+                        "stop_price": stop_price,
+                        "entry_price": anchor,
+                        "action": "emergency_stop_attached",
+                    }
+            return {
+                "mode": "pause_only",
+                "configured_mode": "emergency_stop_loss",
+                "reason": problem,
+                "action": "fallback_pause_no_price",
+            }
+        if mode == "auto_close":
+            self._drop(key, edited)
+            return {
+                "mode": "auto_close",
+                "reason": problem,
+                "action": "auto_close_queued",
+            }
+        return {
+            "mode": "pause_only",
+            "reason": problem,
+            "action": "entries_paused",
+        }
 
     def _settle(self, key, position, source, edited, starting) -> str:
         adopting = starting and self._adopting

@@ -1,4 +1,4 @@
-"""Exchange-native protective orders for filled derivative entries."""
+"""Exchange-native protective orders for filled derivative and spot entries."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import hashlib
 import math
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Dict, List, Mapping, Tuple
+from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 from app.services.live_trading.base import LiveTradingError
 from app.services.live_trading.symbols import (
@@ -15,8 +15,13 @@ from app.services.live_trading.symbols import (
     to_bybit_symbol,
     to_gate_currency_pair,
     to_htx_contract_code,
+    to_okx_spot_inst_id,
     to_okx_swap_inst_id,
 )
+
+# Conservative limit-price buffer for spot venues that require stop-limit orders
+# rather than stop-market (e.g. Binance Spot STOP_LOSS_LIMIT, Gate Spot price orders).
+_SPOT_STOP_LIMIT_SLIPPAGE = 0.005
 
 
 def _response_data(response: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -70,6 +75,7 @@ class NativeProtectionRequest:
     product_type: str = "USDT-FUTURES"
     margin_coin: str = "USDT"
     client_order_id: str = ""
+    market_type: str = "swap"
 
 
 def protection_prices_from_payload(
@@ -158,23 +164,40 @@ def place_native_protection_orders(
         return []
 
     from app.services.live_trading.binance import BinanceFuturesClient
+    from app.services.live_trading.binance_spot import BinanceSpotClient
     from app.services.live_trading.bitget import BitgetMixClient
+    from app.services.live_trading.bitget_classic import BitgetClassicMixClient
+    from app.services.live_trading.bitget_spot import BitgetSpotClient
+    from app.services.live_trading.bitget_spot_classic import BitgetClassicSpotClient
     from app.services.live_trading.bybit import BybitClient
-    from app.services.live_trading.gate import GateUsdtFuturesClient
+    from app.services.live_trading.gate import GateSpotClient, GateUsdtFuturesClient
     from app.services.live_trading.htx import HtxClient
     from app.services.live_trading.okx import OkxClient
 
+    mt = str(request.market_type or "swap").strip().lower()
+    if mt in ("futures", "future", "perp", "perpetual"):
+        mt = "swap"
+
     if isinstance(client, BinanceFuturesClient):
         return _place_binance(client, request)
+    if isinstance(client, BinanceSpotClient):
+        return _place_binance_spot(client, request)
     if isinstance(client, OkxClient):
-        return _place_okx(client, request)
-    if isinstance(client, BitgetMixClient):
+        return _place_okx_spot(client, request) if mt == "spot" else _place_okx(client, request)
+    if isinstance(client, (BitgetMixClient, BitgetClassicMixClient)):
         return _place_bitget(client, request)
+    if isinstance(client, (BitgetSpotClient, BitgetClassicSpotClient)):
+        return _place_bitget_spot(client, request)
     if isinstance(client, BybitClient):
-        return _place_bybit(client, request)
+        is_spot = mt == "spot" or str(getattr(client, "category", "") or "").strip().lower() == "spot"
+        return _place_bybit_spot(client, request) if is_spot else _place_bybit(client, request)
     if isinstance(client, GateUsdtFuturesClient):
         return _place_gate(client, request)
+    if isinstance(client, GateSpotClient):
+        return _place_gate_spot(client, request)
     if isinstance(client, HtxClient):
+        if mt == "spot" or str(getattr(client, "market_type", "") or "").strip().lower() == "spot":
+            raise LiveTradingError("native_protection_not_supported:HtxSpot")
         return _place_htx(client, request)
     raise LiveTradingError(f"native_protection_not_supported:{type(client).__name__}")
 
@@ -802,3 +825,466 @@ def _activation_price(request: NativeProtectionRequest) -> float:
     if pct <= 0 or entry <= 0:
         return 0.0
     return entry * (1.0 + pct if request.pos_side == "long" else 1.0 - pct)
+
+
+def _spot_limit_price(stop_price: float) -> float:
+    buffered = float(stop_price) * (1.0 - _SPOT_STOP_LIMIT_SLIPPAGE)
+    return buffered if buffered > 0 else float(stop_price)
+
+
+def _place_binance_spot(client: Any, request: NativeProtectionRequest) -> List[Dict[str, Any]]:
+    if request.pos_side != "long":
+        raise LiveTradingError("spot_native_protection_long_only")
+    if request.stop_loss_price <= 0:
+        return []
+    broker_id = str(getattr(client, "broker_id", "") or "").strip()
+    id_budget = 36 - (len(f"x-{broker_id}") if broker_id else 0)
+    if id_budget < 24:
+        raise LiveTradingError("binance_native_protection_client_id_budget_invalid")
+    quantity, quantity_precision = client._normalize_quantity(
+        symbol=request.symbol,
+        quantity=request.quantity,
+        for_market=False,
+    )
+    if quantity <= 0:
+        raise LiveTradingError("binance_native_protection_quantity_below_minimum")
+    stop_price = client._normalize_price(symbol=request.symbol, price=request.stop_loss_price)
+    if stop_price <= 0:
+        raise LiveTradingError("binance_native_protection_price_below_minimum")
+    limit_price = client._normalize_price(symbol=request.symbol, price=_spot_limit_price(float(stop_price)))
+    if limit_price <= 0 or limit_price > stop_price:
+        limit_price = stop_price
+    body: Dict[str, Any] = {
+        "symbol": to_binance_futures_symbol(request.symbol),
+        "side": "SELL",
+        "type": "STOP_LOSS_LIMIT",
+        "timeInForce": "GTC",
+        "quantity": client._dec_str(quantity, strict_precision=quantity_precision),
+        "stopPrice": client._dec_str(stop_price),
+        "price": client._dec_str(limit_price),
+    }
+    client_order_id = client._format_client_order_id(
+        _protection_client_id(request.client_order_id, "sl", max_length=id_budget)
+    )
+    if client_order_id:
+        body["newClientOrderId"] = client_order_id
+    raw = client._signed_request("POST", "/api/v3/order", params=body)
+    data = _response_data(raw)
+    return [_annotate_protection_response(
+        raw,
+        role="stop_loss",
+        identifiers=[
+            ("exchange_order_id", data.get("orderId")),
+            ("client_order_id", data.get("clientOrderId") or client_order_id),
+        ],
+    )]
+
+
+def _place_okx_spot(client: Any, request: NativeProtectionRequest) -> List[Dict[str, Any]]:
+    if request.pos_side != "long":
+        raise LiveTradingError("spot_native_protection_long_only")
+    if request.stop_loss_price <= 0:
+        return []
+    inst_id = to_okx_spot_inst_id(request.symbol)
+    size, precision = client._normalize_order_size(
+        inst_id=inst_id, market_type="spot", size=request.quantity,
+    )
+    if size <= 0:
+        raise LiveTradingError("okx_native_protection_quantity_below_minimum")
+    trigger_price, price_precision = client._normalize_price(
+        inst_id=inst_id, market_type="spot", price=request.stop_loss_price,
+    )
+    if trigger_price <= 0:
+        raise LiveTradingError("okx_native_protection_price_below_minimum")
+    body: Dict[str, Any] = {
+        "instId": inst_id,
+        "tdMode": "cash",
+        "side": "sell",
+        "ordType": "conditional",
+        "sz": client._dec_str(size, strict_precision=precision),
+        "slTriggerPx": client._dec_str(trigger_price, strict_precision=price_precision),
+        "slOrdPx": "-1",
+        "slTriggerPxType": "last",
+    }
+    if client.broker_code:
+        body["tag"] = str(client.broker_code)
+    algo_client_id = _protection_client_id(request.client_order_id, "sl")
+    if algo_client_id:
+        body["algoClOrdId"] = algo_client_id
+    raw = client._signed_request("POST", "/api/v5/trade/order-algo", json_body=body)
+    data = _response_data(raw)
+    return [_annotate_protection_response(
+        raw,
+        role="stop_loss",
+        identifiers=[
+            ("algo_id", data.get("algoId")),
+            ("algo_client_id", data.get("algoClOrdId") or algo_client_id),
+        ],
+    )]
+
+
+def _place_bybit_spot(client: Any, request: NativeProtectionRequest) -> List[Dict[str, Any]]:
+    if request.pos_side != "long":
+        raise LiveTradingError("spot_native_protection_long_only")
+    if request.stop_loss_price <= 0:
+        return []
+    size, precision = client._normalize_qty(symbol=request.symbol, qty=request.quantity)
+    if size <= 0:
+        raise LiveTradingError("bybit_native_protection_quantity_below_minimum")
+    trigger_price, price_precision = client._normalize_price(
+        symbol=request.symbol, price=request.stop_loss_price,
+    )
+    if trigger_price <= 0:
+        raise LiveTradingError("bybit_native_protection_price_below_minimum")
+    body: Dict[str, Any] = {
+        "category": "spot",
+        "symbol": to_bybit_symbol(request.symbol),
+        "side": "Sell",
+        "orderType": "Market",
+        "qty": client._dec_str(size, strict_precision=precision),
+        "triggerPrice": client._dec_str(trigger_price, strict_precision=price_precision),
+        "triggerDirection": 2,
+        "orderFilter": "StopOrder",
+    }
+    if request.client_order_id:
+        body["orderLinkId"] = _protection_client_id(request.client_order_id, "sl")
+    raw = client._signed_request("POST", "/v5/order/create", json_body=body)
+    data = _response_data(raw)
+    return [_annotate_protection_response(
+        raw,
+        role="stop_loss",
+        identifiers=[
+            ("exchange_order_id", data.get("orderId")),
+            ("parent_order_id", data.get("orderId")),
+            ("client_order_id", data.get("orderLinkId") or body.get("orderLinkId")),
+        ],
+    )]
+
+
+def _place_bitget_spot(client: Any, request: NativeProtectionRequest) -> List[Dict[str, Any]]:
+    if request.pos_side != "long":
+        raise LiveTradingError("spot_native_protection_long_only")
+    if request.stop_loss_price <= 0:
+        return []
+    resolver = getattr(client, "_resolve_bitget_client", None)
+    if callable(resolver):
+        client = resolver()
+    from app.services.live_trading.bitget_spot_classic import BitgetClassicSpotClient
+
+    size, precision = client._normalize_base_size(symbol=request.symbol, base_size=request.quantity)
+    if size <= 0:
+        raise LiveTradingError("bitget_native_protection_quantity_below_minimum")
+    trigger_price, price_precision = client._normalize_limit_price(
+        symbol=request.symbol, price=request.stop_loss_price,
+    )
+    if trigger_price <= 0:
+        raise LiveTradingError("bitget_native_protection_price_below_minimum")
+    symbol = to_bitget_um_symbol(request.symbol)
+    client_oid = _protection_client_id(request.client_order_id, "sl") if request.client_order_id else ""
+    if isinstance(client, BitgetClassicSpotClient):
+        body: Dict[str, Any] = {
+            "symbol": symbol,
+            "side": "sell",
+            "triggerPrice": client._dec_str(trigger_price, strict_precision=price_precision),
+            "orderType": "market",
+            "triggerType": "fill_price",
+            "size": client._dec_str(size, strict_precision=precision),
+            "force": "gtc",
+        }
+        if client_oid:
+            body["clientOid"] = client_oid
+        raw = client._signed_request("POST", "/api/v2/spot/trade/place-plan-order", json_body=body)
+        data = _response_data(raw)
+        return [_annotate_protection_response(
+            raw,
+            role="stop_loss",
+            identifiers=[
+                ("parent_order_id", data.get("orderId") or data.get("planOrderId")),
+                ("client_order_id", data.get("clientOid") or client_oid),
+            ],
+        )]
+    body = {
+        "category": "SPOT",
+        "symbol": symbol,
+        "type": "tpsl",
+        "side": "sell",
+        "qty": client._dec_str(size, strict_precision=precision),
+        "stopLoss": client._dec_str(trigger_price, strict_precision=price_precision),
+        "slTriggerBy": "last",
+        "slOrderType": "market",
+    }
+    if client_oid:
+        body["clientOid"] = client_oid
+    raw = client._signed_request("POST", "/api/v3/trade/place-strategy-order", json_body=body)
+    data = _response_data(raw)
+    return [_annotate_protection_response(
+        raw,
+        role="stop_loss",
+        identifiers=[
+            ("parent_order_id", data.get("orderId") or data.get("strategyOrderId")),
+            ("client_order_id", data.get("clientOid") or client_oid),
+        ],
+    )]
+
+
+def _place_gate_spot(client: Any, request: NativeProtectionRequest) -> List[Dict[str, Any]]:
+    if request.pos_side != "long":
+        raise LiveTradingError("spot_native_protection_long_only")
+    if request.stop_loss_price <= 0:
+        return []
+    pair = to_gate_currency_pair(request.symbol)
+    qty = Decimal(str(request.quantity))
+    trigger_price = Decimal(str(request.stop_loss_price))
+    limit_price = Decimal(str(_spot_limit_price(request.stop_loss_price)))
+    if qty <= 0:
+        raise LiveTradingError("gate_native_protection_quantity_below_minimum")
+    if trigger_price <= 0 or limit_price <= 0:
+        raise LiveTradingError("gate_native_protection_price_below_minimum")
+    put_order: Dict[str, Any] = {
+        "type": "limit",
+        "side": "sell",
+        "price": format(limit_price.normalize(), "f"),
+        "amount": format(qty.normalize(), "f"),
+        "time_in_force": "gtc",
+    }
+    if request.client_order_id:
+        put_order["text"] = "t-" + _protection_client_id(request.client_order_id, "sl", max_length=28)
+    body = {
+        "market": pair,
+        "trigger": {
+            "price": format(trigger_price.normalize(), "f"),
+            "rule": "<=",
+            "expiration": 2_592_000,
+        },
+        "put": put_order,
+    }
+    raw = client._signed_request("POST", "/api/v4/spot/price_orders", json_body=body)
+    data = _response_data(raw)
+    return [_annotate_protection_response(
+        raw,
+        role="stop_loss",
+        identifiers=[
+            ("parent_order_id", data.get("id") or data.get("order_id")),
+            ("client_order_id", put_order.get("text")),
+        ],
+    )]
+
+
+def cancel_native_protection_order(
+    client: Any,
+    *,
+    symbol: str,
+    market_type: str = "swap",
+    order_id: str = "",
+    client_order_id: str = "",
+    role: str = "stop_loss",
+    margin_mode: str = "cross",
+    product_type: str = "USDT-FUTURES",
+    margin_coin: str = "USDT",
+) -> Dict[str, Any]:
+    """Cancel an exchange-native protective order across supported venues."""
+    oid = str(order_id or "").strip()
+    cid = str(client_order_id or "").strip()
+    if not oid and not cid:
+        raise LiveTradingError("native_protection_cancel_requires_identifier")
+    mt = str(market_type or "swap").strip().lower()
+    if mt in ("futures", "future", "perp", "perpetual"):
+        mt = "swap"
+
+    from app.services.live_trading.binance import BinanceFuturesClient
+    from app.services.live_trading.binance_spot import BinanceSpotClient
+    from app.services.live_trading.bitget import BitgetMixClient
+    from app.services.live_trading.bitget_classic import BitgetClassicMixClient
+    from app.services.live_trading.bitget_spot import BitgetSpotClient
+    from app.services.live_trading.bitget_spot_classic import BitgetClassicSpotClient
+    from app.services.live_trading.bybit import BybitClient
+    from app.services.live_trading.gate import GateSpotClient, GateUsdtFuturesClient
+    from app.services.live_trading.htx import HtxClient
+    from app.services.live_trading.okx import OkxClient
+
+    if isinstance(client, BinanceFuturesClient):
+        params: Dict[str, Any] = {"symbol": to_binance_futures_symbol(symbol)}
+        if oid:
+            params["algoId"] = oid
+        else:
+            params["clientAlgoId"] = cid
+        return client._signed_request("DELETE", "/fapi/v1/algoOrder", params=params)
+
+    if isinstance(client, BinanceSpotClient):
+        return client.cancel_order(symbol=symbol, order_id=oid, client_order_id=cid)
+
+    if isinstance(client, OkxClient):
+        if not oid:
+            raise LiveTradingError("okx_native_protection_cancel_requires_algo_id")
+        inst_id = to_okx_spot_inst_id(symbol) if mt == "spot" else to_okx_swap_inst_id(symbol)
+        ord_type = "move_order_stop" if role == "trailing_stop" else "conditional"
+        return client.cancel_algo_order(algo_id=oid, inst_id=inst_id, ord_type=ord_type)
+
+    if isinstance(client, (BitgetMixClient, BitgetClassicMixClient)):
+        resolver = getattr(client, "_resolve_bitget_client", None)
+        if callable(resolver):
+            client = resolver()
+        sym = to_bitget_um_symbol(symbol)
+        if isinstance(client, BitgetClassicMixClient):
+            body: Dict[str, Any] = {
+                "symbol": sym,
+                "productType": product_type.upper(),
+                "marginCoin": margin_coin.upper(),
+                "planType": "moving_plan" if role == "trailing_stop" else "loss_plan",
+            }
+            if oid:
+                body["orderId"] = oid
+            else:
+                body["clientOid"] = cid
+            return client._signed_request("POST", "/api/v2/mix/order/cancel-plan-order", json_body=body)
+        body = {"category": product_type.upper(), "symbol": sym}
+        if oid:
+            body["orderId"] = oid
+        else:
+            body["clientOid"] = cid
+        return client._signed_request("POST", "/api/v3/trade/cancel-strategy-order", json_body=body)
+
+    if isinstance(client, (BitgetSpotClient, BitgetClassicSpotClient)):
+        resolver = getattr(client, "_resolve_bitget_client", None)
+        if callable(resolver):
+            client = resolver()
+        sym = to_bitget_um_symbol(symbol)
+        if isinstance(client, BitgetClassicSpotClient):
+            body = {"symbol": sym}
+            if oid:
+                body["orderId"] = oid
+            else:
+                body["clientOid"] = cid
+            return client._signed_request("POST", "/api/v2/spot/trade/cancel-plan-order", json_body=body)
+        body = {"category": "SPOT", "symbol": sym}
+        if oid:
+            body["orderId"] = oid
+        else:
+            body["clientOid"] = cid
+        return client._signed_request("POST", "/api/v3/trade/cancel-strategy-order", json_body=body)
+
+    if isinstance(client, BybitClient):
+        is_spot = mt == "spot" or str(getattr(client, "category", "") or "").strip().lower() == "spot"
+        body = {"category": "spot" if is_spot else "linear", "symbol": to_bybit_symbol(symbol)}
+        if is_spot:
+            body["orderFilter"] = "StopOrder"
+        if oid:
+            body["orderId"] = oid
+        else:
+            body["orderLinkId"] = cid
+        return client._signed_request("POST", "/v5/order/cancel", json_body=body)
+
+    if isinstance(client, GateUsdtFuturesClient):
+        if not oid:
+            raise LiveTradingError("gate_native_protection_cancel_requires_order_id")
+        return client._signed_request("DELETE", f"/api/v4/futures/usdt/price_orders/{oid}")
+
+    if isinstance(client, GateSpotClient):
+        if not oid:
+            raise LiveTradingError("gate_native_protection_cancel_requires_order_id")
+        return client._signed_request("DELETE", f"/api/v4/spot/price_orders/{oid}")
+
+    if isinstance(client, HtxClient):
+        if mt == "spot" or str(getattr(client, "market_type", "") or "").strip().lower() == "spot":
+            raise LiveTradingError("native_protection_not_supported:HtxSpot")
+        if not oid:
+            raise LiveTradingError("htx_native_protection_cancel_requires_order_id")
+        path = (
+            "/linear-swap-api/v1/swap_tpsl_cancel"
+            if str(margin_mode or "").strip().lower() in ("isolated", "iso")
+            else "/linear-swap-api/v1/swap_cross_tpsl_cancel"
+        )
+        raw = client._swap_private_request_raw(
+            "POST", path, json_body={"contract_code": to_htx_contract_code(symbol), "order_id": oid},
+        )
+        if str(raw.get("status") or "").lower() == "error":
+            raise LiveTradingError(f"HTX native protection cancel error: {raw}")
+        return raw
+
+    raise LiveTradingError(f"native_protection_cancel_not_supported:{type(client).__name__}")
+
+
+def is_native_protection_order_already_closed(exc: Exception) -> bool:
+    """Return True when a cancel error proves the native protective order is already gone."""
+    text = str(exc or "").lower()
+    if not text:
+        return False
+    tokens = (
+        "-2011",
+        "-2013",
+        "unknown order sent",
+        "order does not exist",
+        "order not exist",
+        "order not found",
+        "order_not_found",
+        "auto_order_not_found",
+        "51400",
+        "51279",
+        "110001",
+        "170213",
+        "40768",
+        "43001",
+        "43025",
+        "already canceled",
+        "already cancelled",
+        "already filled",
+        "already closed",
+        "too late to cancel",
+        "http 404",
+    )
+    return any(token in text for token in tokens)
+
+
+def extract_native_protection_order_ref(
+    responses: Sequence[Mapping[str, Any]],
+    *,
+    role: str = "stop_loss",
+) -> Tuple[str, str, List[Dict[str, str]]]:
+    """Extract canonical (order_id, client_order_id, identifiers) for a protection role."""
+    primary_types = ("algo_id", "exchange_order_id", "parent_order_id")
+    client_types = ("algo_client_id", "client_order_id")
+    for item in responses or ():
+        if not isinstance(item, Mapping):
+            continue
+        meta = item.get("_qd_protection")
+        if not isinstance(meta, Mapping):
+            continue
+        item_role = str(meta.get("role") or "").strip().lower()
+        if item_role not in (role, "stop_take_profit"):
+            continue
+        identifiers = [
+            {"type": str(row.get("type") or ""), "value": str(row.get("value") or "")}
+            for row in (meta.get("identifiers") or [])
+            if isinstance(row, Mapping) and row.get("type") and row.get("value")
+        ]
+        order_id = next(
+            (row["value"] for kind in primary_types for row in identifiers if row["type"] == kind),
+            "",
+        )
+        client_id = next(
+            (row["value"] for kind in client_types for row in identifiers if row["type"] == kind),
+            "",
+        )
+        if order_id or client_id:
+            return order_id, client_id, identifiers
+    return "", "", []
+
+
+def native_stop_locks_spot_balance(client: Any) -> bool:
+    """Return True when the venue's spot native stop order reserves base-asset balance."""
+    from app.services.live_trading.binance_spot import BinanceSpotClient
+
+    return isinstance(client, BinanceSpotClient)
+
+
+def supports_native_stop_sync(exchange_id: str, market_type: str) -> bool:
+    """Return True for venues with an implemented native stop-loss sync contract."""
+    ex = str(exchange_id or "").strip().lower()
+    mt = str(market_type or "swap").strip().lower()
+    if mt in ("futures", "future", "perp", "perpetual"):
+        mt = "swap"
+    if mt == "swap":
+        return ex in {"binance", "okx", "bitget", "bybit", "gate", "htx"}
+    if mt == "spot":
+        return ex in {"binance", "okx", "bitget", "bybit", "gate"}
+    return False

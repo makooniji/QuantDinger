@@ -960,28 +960,16 @@ class PendingOrderWorker(
             protection_result: List[Dict[str, Any]] = []
             try:
                 protection_result = self._attach_native_protection(
-                    client=client,
-                    payload=payload,
-                    symbol=symbol,
-                    signal_type=signal_type,
-                    quantity=max(0.0, delta),
-                    entry_price=delta_avg,
-                    exchange_config=exchange_config,
-                    market_type=market_type,
-                    client_order_id=self._protection_client_order_id(order_id, aggregate_filled),
+                    client=client, payload=payload, symbol=symbol, signal_type=signal_type,
+                    quantity=max(0.0, delta), entry_price=delta_avg, exchange_config=exchange_config,
+                    market_type=market_type, client_order_id=self._protection_client_order_id(order_id, aggregate_filled),
+                    include_stop_loss=False,
                 )
                 self._register_native_protection_bindings(
-                    order_id=order_id,
-                    responses=protection_result,
-                    exchange_id=exchange_id,
-                    market_type=market_type,
+                    order_id=order_id, responses=protection_result, exchange_id=exchange_id, market_type=market_type,
                 )
             except Exception as exc:
-                append_strategy_log(
-                    strategy_id,
-                    "error",
-                    f"Native protection placement failed; runtime protection remains active: {symbol}: {exc}",
-                )
+                append_strategy_log(strategy_id, "error", f"Native protection placement failed; runtime protection remains active: {symbol}: {exc}")
             persist_strategy_fill(
                 strategy_id=strategy_id,
                 symbol=symbol,
@@ -1011,6 +999,12 @@ class PendingOrderWorker(
                 },
             )
             if delta > 0:
+                from app.services.live_trading.native_stop_sync import sync_native_stop_after_live_fill
+                sync_native_stop_after_live_fill(
+                    strategy_id=strategy_id, client=client, payload=payload, symbol=symbol, signal_type=signal_type,
+                    exchange_config=exchange_config, market_type=market_type, order_id=order_id,
+                    run_id=int(payload.get("strategy_run_id") or row.get("strategy_run_id") or 0),
+                )
                 append_strategy_log(
                     strategy_id,
                     "trade",
@@ -1102,6 +1096,7 @@ class PendingOrderWorker(
         exchange_config: Dict[str, Any],
         market_type: str,
         client_order_id: str,
+        include_stop_loss: bool = True,
     ) -> List[Dict[str, Any]]:
         if quantity <= 0:
             return []
@@ -1123,6 +1118,8 @@ class PendingOrderWorker(
             entry_price=float(entry_price or 0.0),
             pos_side=pos_side,
         )
+        if not include_stop_loss:
+            stop = 0.0
         if stop <= 0 and take <= 0 and trailing <= 0:
             return []
         margin_mode = str(
@@ -2030,8 +2027,10 @@ class PendingOrderWorker(
         # Validate sellable inventory after every ledger retry and size conversion.
         if reduce_only and market_type == "spot" and side == "sell" and remaining > 0:
             try:
+                from app.services.live_trading.native_stop_sync import release_locking_spot_native_stop
                 from app.services.live_trading.spot_sizing import clamp_spot_close_quantity
 
+                release_locking_spot_native_stop(strategy_id=int(strategy_id), client=client, symbol=str(symbol), pos_side=str(pos_side or "long"))
                 amount, spot_meta = clamp_spot_close_quantity(
                     client, symbol=str(symbol), requested_qty=remaining,
                 )
@@ -2308,43 +2307,22 @@ class PendingOrderWorker(
         if filled_final > 0 and avg_final > 0:
             try:
                 native_protection = self._attach_native_protection(
-                    client=client,
-                    payload=payload,
-                    symbol=str(symbol),
-                    signal_type=str(signal_type),
-                    quantity=filled_final,
-                    entry_price=avg_final,
-                    exchange_config=exchange_config,
-                    market_type=str(market_type),
-                    client_order_id=self._protection_client_order_id(order_id, filled_final),
+                    client=client, payload=payload, symbol=str(symbol), signal_type=str(signal_type),
+                    quantity=filled_final, entry_price=avg_final, exchange_config=exchange_config,
+                    market_type=str(market_type), client_order_id=self._protection_client_order_id(order_id, filled_final),
+                    include_stop_loss=False,
                 )
                 if native_protection:
                     self._register_native_protection_bindings(
-                        order_id=order_id,
-                        responses=native_protection,
-                        exchange_id=str(exchange_config.get("exchange_id") or ""),
-                        market_type=str(market_type),
+                        order_id=order_id, responses=native_protection,
+                        exchange_id=str(exchange_config.get("exchange_id") or ""), market_type=str(market_type),
                     )
                     phases["native_protection"] = native_protection
-                    append_strategy_log(
-                        strategy_id,
-                        "info",
-                        f"Native protection attached: {symbol} orders={len(native_protection)}",
-                    )
+                    append_strategy_log(strategy_id, "info", f"Native protection attached: {symbol} orders={len(native_protection)}")
             except Exception as e:
                 phases["native_protection_error"] = str(e)
-                logger.error(
-                    "Native protection failed pending_id=%s strategy_id=%s symbol=%s: %s",
-                    order_id,
-                    strategy_id,
-                    symbol,
-                    e,
-                )
-                append_strategy_log(
-                    strategy_id,
-                    "error",
-                    f"Native protection placement failed; runtime protection remains active: {symbol}: {e}",
-                )
+                logger.error("Native protection failed pending_id=%s strategy_id=%s symbol=%s: %s", order_id, strategy_id, symbol, e)
+                append_strategy_log(strategy_id, "error", f"Native protection placement failed; runtime protection remains active: {symbol}: {e}")
 
         res = type("Tmp", (), {"exchange_id": str(exchange_config.get("exchange_id") or ""), "exchange_order_id": str(market_order_id or limit_order_id), "raw": phases, "filled": filled_final, "avg_price": avg_final})()
 
@@ -2427,6 +2405,12 @@ class PendingOrderWorker(
                         raw_fill=post_query or {},
                     )
                 logger.info(f"live record done: pending_id={order_id} strategy_id={strategy_id} symbol={symbol} signal={signal_type}")
+                from app.services.live_trading.native_stop_sync import sync_native_stop_after_live_fill
+                sync_native_stop_after_live_fill(
+                    strategy_id=int(strategy_id), client=client, payload=payload, symbol=str(symbol), signal_type=str(signal_type),
+                    exchange_config=exchange_config, market_type=str(market_type or "swap"), order_id=int(order_id),
+                    run_id=int(payload.get("strategy_run_id") or order_row.get("strategy_run_id") or 0),
+                )
                 _profit_str = f", profit={profit:.4f}" if profit is not None else ""
                 _fee_str = f", fee={fills.total_fee:.6f} {fills.fee_ccy}" if fills.total_fee > 0 else ""
                 _reason_parts = []

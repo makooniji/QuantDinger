@@ -34,7 +34,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | Position without a confirmed stop",
-      "body": "Strategy: {name} (#{id})\nPosition: {legs}\n\nThe correct stop-loss for this position could not be determined. New entries are paused and nothing was closed automatically. The position may have no stop. Review it now, and close it or protect it yourself. Entries resume once the position is closed."
+      "body": "Strategy: {name} (#{id})\nPosition: {legs}\n\nThe correct stop-loss for this position could not be determined. New entries are paused and nothing was closed automatically. The position may have no stop. Review it now, and close it or protect it yourself. Entries resume once the position is closed.",
+      "body_emergency_stop_loss": "Strategy: {name} (#{id})\nPosition: {legs}\n\nThe original stop-loss for this position could not be determined. New entries are paused and an emergency stop-loss ({pct}) has been attached. Review the position and adjust or close it manually if needed. Entries resume once the position is closed.",
+      "body_auto_close": "Strategy: {name} (#{id})\nPosition: {legs}\n\nThe original stop-loss for this position could not be determined. New entries are paused and an automatic market close has been queued per strategy configuration. Review the fill and position status. Entries resume once the position is flat."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | Exchange native stop-loss sync failed",
+      "body": "Strategy: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nOperation: {operation}\nQuantity: {quantity} | Stop price: {stop_price}\nError: {error}\n\nThe exchange-native stop-loss order could not be synchronized. Runtime stop-loss remains active while the worker is online, and new entries/additions are paused until native stop sync succeeds or the position is closed. Review the exchange position and orders."
     }
   },
   "zh-CN": {
@@ -72,7 +78,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | 持仓止损无法确认",
-      "body": "策略：{name}（#{id}）\n持仓：{legs}\n\n系统无法确定这笔持仓的正确止损。已暂停开新仓，没有自动平仓。这笔持仓可能没有止损，请立即检查，并自行平仓或设置保护。持仓平掉后会恢复开仓。"
+      "body": "策略：{name}（#{id}）\n持仓：{legs}\n\n系统无法确定这笔持仓的正确止损。已暂停开新仓，没有自动平仓。这笔持仓可能没有止损，请立即检查，并自行平仓或设置保护。持仓平掉后会恢复开仓。",
+      "body_emergency_stop_loss": "策略：{name}（#{id}）\n持仓：{legs}\n\n系统无法确定这笔持仓的原始止损。已暂停开新仓，并按配置挂出 {pct} 应急止损保护。请检查持仓并在需要时手动调整或平仓。持仓平掉后会恢复开仓。",
+      "body_auto_close": "策略：{name}（#{id}）\n持仓：{legs}\n\n系统无法确定这笔持仓的原始止损。已暂停开新仓，并按配置提交自动市价平仓单。请确认成交与持仓状态。持仓平清后会恢复开仓。"
+    },
+    "native_stop_failed": {
+      "title": "{brand} | 交易所原生止损单同步失败",
+      "body": "策略：{name}（#{id}）\n标的：{symbol}（{side}，{market_type}）\n操作：{operation}\n数量：{quantity} | 止损价：{stop_price}\n错误：{error}\n\n交易所原生止损单未能成功同步。进程在线期间运行时止损仍保持生效，系统已暂停新的开仓与加仓，直到原生止损同步恢复或持仓平清。请及时检查交易所持仓与条件单。"
     }
   },
   "zh-TW": {
@@ -110,7 +122,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | 持倉停損無法確認",
-      "body": "策略：{name}（#{id}）\n持倉：{legs}\n\n系統無法確定這筆持倉的正確停損。已暫停開新倉，沒有自動平倉。這筆持倉可能沒有停損，請立即檢查，並自行平倉或設定保護。持倉平掉後會恢復開倉。"
+      "body": "策略：{name}（#{id}）\n持倉：{legs}\n\n系統無法確定這筆持倉的正確停損。已暫停開新倉，沒有自動平倉。這筆持倉可能沒有停損，請立即檢查，並自行平倉或設定保護。持倉平掉後會恢復開倉。",
+      "body_emergency_stop_loss": "策略：{name}（#{id}）\n持倉：{legs}\n\n系統無法確定這筆持倉的原始停損。已暫停開新倉，並按設定掛出 {pct} 應急停損保護。請檢查持倉並在需要時手動調整或平倉。持倉平掉後會恢復開倉。",
+      "body_auto_close": "策略：{name}（#{id}）\n持倉：{legs}\n\n系統無法確定這筆持倉的原始停損。已暫停開新倉，並按設定送出自動市價平倉單。請確認成交與持倉狀態。持倉平清後會恢復開倉。"
+    },
+    "native_stop_failed": {
+      "title": "{brand} | 交易所原生停損單同步失敗",
+      "body": "策略：{name}（#{id}）\n標的：{symbol}（{side}，{market_type}）\n操作：{operation}\n數量：{quantity} | 停損價：{stop_price}\n錯誤：{error}\n\n交易所原生停損單未能成功同步。進程在線期間執行時停損仍保持生效，系統已暫停新的開倉與加倉，直到原生停損同步恢復或持倉平清。請及時檢查交易所持倉與條件單。"
     }
   },
   "ja-JP": {
@@ -148,7 +166,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | 損切りを確認できないポジション",
-      "body": "戦略：{name}（#{id}）\nポジション：{legs}\n\nこのポジションの正しい損切りを特定できませんでした。新規エントリーを一時停止し、自動決済は行っていません。損切りが設定されていない可能性があります。すぐに確認し、手動で決済するか保護を設定してください。ポジションが決済されるとエントリーを再開します。"
+      "body": "戦略：{name}（#{id}）\nポジション：{legs}\n\nこのポジションの正しい損切りを特定できませんでした。新規エントリーを一時停止し、自動決済は行っていません。損切りが設定されていない可能性があります。すぐに確認し、手動で決済するか保護を設定してください。ポジションが決済されるとエントリーを再開します。",
+      "body_emergency_stop_loss": "戦略：{name}（#{id}）\nポジション：{legs}\n\nこのポジションの元の損切りを特定できませんでした。新規エントリーを一時停止し、設定に基づき {pct} の緊急損切りを設定しました。ポジションを確認し、必要に応じて手動で調整または決済してください。決済後にエントリーを再開します。",
+      "body_auto_close": "戦略：{name}（#{id}）\nポジション：{legs}\n\nこのポジションの元の損切りを特定できませんでした。新規エントリーを一時停止し、設定に基づき自動成行決済を発注しました。約定とポジション状態を確認してください。決済完了後にエントリーを再開します。"
+    },
+    "native_stop_failed": {
+      "title": "{brand} | 取引所ネイティブ損切り注文の同期に失敗しました",
+      "body": "戦略：{name}（#{id}）\n銘柄：{symbol}（{side}、{market_type}）\n操作：{operation}\n数量：{quantity} | 損切り価格：{stop_price}\nエラー：{error}\n\n取引所ネイティブ損切り注文を同期できませんでした。ランタイム損切りは稼働中も有効ですが、同期が回復するかポジションが決済されるまで新規エントリーおよび追加は一時停止されます。取引所のポジションと条件付き注文を確認してください。"
     }
   },
   "ko-KR": {
@@ -186,7 +210,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | 손절을 확인할 수 없는 포지션",
-      "body": "전략: {name} (#{id})\n포지션: {legs}\n\n이 포지션의 올바른 손절을 확인할 수 없습니다. 신규 진입을 일시 중지했으며 자동 청산은 하지 않았습니다. 손절이 없을 수 있으니 지금 확인하고 직접 청산하거나 보호 주문을 설정하세요. 포지션이 청산되면 진입이 재개됩니다."
+      "body": "전략: {name} (#{id})\n포지션: {legs}\n\n이 포지션의 올바른 손절을 확인할 수 없습니다. 신규 진입을 일시 중지했으며 자동 청산은 하지 않았습니다. 손절이 없을 수 있으니 지금 확인하고 직접 청산하거나 보호 주문을 설정하세요. 포지션이 청산되면 진입이 재개됩니다.",
+      "body_emergency_stop_loss": "전략: {name} (#{id})\n포지션: {legs}\n\n이 포지션의 원래 손절을 확인할 수 없습니다. 신규 진입을 일시 중지하고 설정에 따라 {pct} 비상 손절을 적용했습니다. 포지션을 확인하고 필요 시 수동으로 조정하거나 청산하세요. 포지션이 청산되면 진입이 재개됩니다.",
+      "body_auto_close": "전략: {name} (#{id})\n포지션: {legs}\n\n이 포지션의 원래 손절을 확인할 수 없습니다. 신규 진입을 일시 중지하고 설정에 따라 자동 시장가 청산 주문을 등록했습니다. 체결 및 포지션 상태를 확인하세요. 포지션이 청산되면 진입이 재개됩니다."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | 거래소 네이티브 손절 주문 동기화 실패",
+      "body": "전략: {name} (#{id})\n종목: {symbol} ({side}, {market_type})\n작업: {operation}\n수량: {quantity} | 손절가: {stop_price}\n오류: {error}\n\n거래소 네이티브 손절 주문을 동기화하지 못했습니다. 런타임 손절은 프로세스가 실행 중인 동안 유지되며, 동기화가 복구되거나 포지션이 청산될 때까지 신규 진입 및 추가가 일시 중지됩니다. 거래소 포지션과 조건부 주문을 확인하세요."
     }
   },
   "de-DE": {
@@ -224,7 +254,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | Position ohne bestätigten Stop",
-      "body": "Strategie: {name} (#{id})\nPosition: {legs}\n\nDer richtige Stop-Loss für diese Position konnte nicht ermittelt werden. Neue Einstiege sind pausiert, es wurde nichts automatisch geschlossen. Die Position hat möglicherweise keinen Stop. Prüfen Sie sie jetzt und schließen oder sichern Sie sie selbst. Einstiege werden fortgesetzt, sobald die Position geschlossen ist."
+      "body": "Strategie: {name} (#{id})\nPosition: {legs}\n\nDer richtige Stop-Loss für diese Position konnte nicht ermittelt werden. Neue Einstiege sind pausiert, es wurde nichts automatisch geschlossen. Die Position hat möglicherweise keinen Stop. Prüfen Sie sie jetzt und schließen oder sichern Sie sie selbst. Einstiege werden fortgesetzt, sobald die Position geschlossen ist.",
+      "body_emergency_stop_loss": "Strategie: {name} (#{id})\nPosition: {legs}\n\nDer ursprüngliche Stop-Loss für diese Position konnte nicht ermittelt werden. Neue Einstiege sind pausiert und ein Notfall-Stop-Loss ({pct}) wurde aktiviert. Prüfen Sie die Position und passen Sie sie bei Bedarf manuell an. Einstiege werden fortgesetzt, sobald die Position geschlossen ist.",
+      "body_auto_close": "Strategie: {name} (#{id})\nPosition: {legs}\n\nDer ursprüngliche Stop-Loss für diese Position konnte nicht ermittelt werden. Neue Einstiege sind pausiert und eine automatische Markt-Schließung wurde gemäß Konfiguration eingereiht. Prüfen Sie Ausführung und Positionsstatus. Einstiege werden fortgesetzt, sobald die Position geschlossen ist."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | Synchronisierung der börsennahen Stop-Loss-Order fehlgeschlagen",
+      "body": "Strategie: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nVorgang: {operation}\nMenge: {quantity} | Stop-Preis: {stop_price}\nFehler: {error}\n\nDie börsennahe Stop-Loss-Order konnte nicht synchronisiert werden. Der Runtime-Stop-Loss bleibt aktiv, solange der Worker läuft, und neue Einstiege/Aufstockungen sind pausiert, bis die Synchronisierung gelingt oder die Position geschlossen ist."
     }
   },
   "fr-FR": {
@@ -262,7 +298,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | Position sans stop confirmé",
-      "body": "Stratégie : {name} (#{id})\nPosition : {legs}\n\nLe stop-loss correct de cette position n'a pas pu être déterminé. Les nouvelles entrées sont suspendues et rien n'a été clôturé automatiquement. La position n'a peut-être aucun stop. Vérifiez-la maintenant, puis clôturez-la ou protégez-la vous-même. Les entrées reprendront une fois la position clôturée."
+      "body": "Stratégie : {name} (#{id})\nPosition : {legs}\n\nLe stop-loss correct de cette position n'a pas pu être déterminé. Les nouvelles entrées sont suspendues et rien n'a été clôturé automatiquement. La position n'a peut-être aucun stop. Vérifiez-la maintenant, puis clôturez-la ou protégez-la vous-même. Les entrées reprendront une fois la position clôturée.",
+      "body_emergency_stop_loss": "Stratégie : {name} (#{id})\nPosition : {legs}\n\nLe stop-loss d'origine de cette position n'a pas pu être déterminé. Les nouvelles entrées sont suspendues et un stop-loss d'urgence ({pct}) a été activé. Vérifiez la position et ajustez-la ou clôturez-la manuellement si besoin. Les entrées reprendront une fois la position clôturée.",
+      "body_auto_close": "Stratégie : {name} (#{id})\nPosition : {legs}\n\nLe stop-loss d'origine de cette position n'a pas pu être déterminé. Les nouvelles entrées sont suspendues et une clôture automatique au marché a été mise en file selon la configuration. Vérifiez l'exécution et l'état de la position. Les entrées reprendront une fois la position clôturée."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | Échec de synchronisation du stop-loss natif sur la plateforme",
+      "body": "Stratégie : {name} (#{id})\nInstrument : {symbol} ({side}, {market_type})\nOpération : {operation}\nQuantité : {quantity} | Prix stop : {stop_price}\nErreur : {error}\n\nL'ordre stop-loss natif sur la plateforme n'a pas pu être synchronisé. Le stop-loss applicatif reste actif tant que le worker tourne, et les nouvelles entrées/renforcements sont suspendus jusqu'à la réussite de la synchronisation ou la clôture de la position."
     }
   },
   "ru-RU": {
@@ -300,7 +342,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | Позиция без подтверждённого стопа",
-      "body": "Стратегия: {name} (#{id})\nПозиция: {legs}\n\nНе удалось определить правильный стоп-лосс для этой позиции. Новые входы приостановлены, автоматически ничего не закрыто. У позиции может не быть стопа. Проверьте её сейчас и закройте или защитите самостоятельно. Входы возобновятся после закрытия позиции."
+      "body": "Стратегия: {name} (#{id})\nПозиция: {legs}\n\nНе удалось определить правильный стоп-лосс для этой позиции. Новые входы приостановлены, автоматически ничего не закрыто. У позиции может не быть стопа. Проверьте её сейчас и закройте или защитите самостоятельно. Входы возобновятся после закрытия позиции.",
+      "body_emergency_stop_loss": "Стратегия: {name} (#{id})\nПозиция: {legs}\n\nНе удалось определить исходный стоп-лосс для этой позиции. Новые входы приостановлены, установлен аварийный стоп-лосс ({pct}). Проверьте позицию и при необходимости скорректируйте или закройте её вручную. Входы возобновятся после закрытия позиции.",
+      "body_auto_close": "Стратегия: {name} (#{id})\nПозиция: {legs}\n\nНе удалось определить исходный стоп-лосс для этой позиции. Новые входы приостановлены, по настройке отправлено автоматическое рыночное закрытие. Проверьте исполнение и состояние позиции. Входы возобновятся после закрытия позиции."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | Ошибка синхронизации нативного стоп-лосса на бирже",
+      "body": "Стратегия: {name} (#{id})\nИнструмент: {symbol} ({side}, {market_type})\nОперация: {operation}\nОбъём: {quantity} | Цена стопа: {stop_price}\nОшибка: {error}\n\nНе удалось синхронизировать нативный стоп-лосс на бирже. Программный стоп-лосс остаётся активным, пока процесс работает, а новые входы и доборы приостановлены до восстановления синхронизации или закрытия позиции."
     }
   },
   "vi-VN": {
@@ -338,7 +386,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | Vị thế chưa xác nhận được cắt lỗ",
-      "body": "Chiến lược: {name} (#{id})\nVị thế: {legs}\n\nKhông thể xác định mức cắt lỗ đúng cho vị thế này. Đã tạm dừng mở vị thế mới và không tự động đóng vị thế nào. Vị thế có thể không có cắt lỗ. Hãy kiểm tra ngay và tự đóng hoặc đặt bảo vệ. Việc mở vị thế sẽ tiếp tục khi vị thế này được đóng."
+      "body": "Chiến lược: {name} (#{id})\nVị thế: {legs}\n\nKhông thể xác định mức cắt lỗ đúng cho vị thế này. Đã tạm dừng mở vị thế mới và không tự động đóng vị thế nào. Vị thế có thể không có cắt lỗ. Hãy kiểm tra ngay và tự đóng hoặc đặt bảo vệ. Việc mở vị thế sẽ tiếp tục khi vị thế này được đóng.",
+      "body_emergency_stop_loss": "Chiến lược: {name} (#{id})\nVị thế: {legs}\n\nKhông thể xác định mức cắt lỗ ban đầu cho vị thế này. Đã tạm dừng mở vị thế mới và áp dụng cắt lỗ khẩn cấp ({pct}) theo cấu hình. Hãy kiểm tra vị thế và điều chỉnh hoặc đóng thủ công nếu cần. Việc mở vị thế sẽ tiếp tục khi vị thế được đóng.",
+      "body_auto_close": "Chiến lược: {name} (#{id})\nVị thế: {legs}\n\nKhông thể xác định mức cắt lỗ ban đầu cho vị thế này. Đã tạm dừng mở vị thế mới và đưa lệnh đóng thị trường tự động vào hàng đợi theo cấu hình. Hãy kiểm tra kết quả khớp và trạng thái vị thế. Việc mở vị thế sẽ tiếp tục khi vị thế đã đóng."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | Đồng bộ lệnh cắt lỗ gốc trên sàn thất bại",
+      "body": "Chiến lược: {name} (#{id})\nMã: {symbol} ({side}, {market_type})\nThao tác: {operation}\nKhối lượng: {quantity} | Giá cắt lỗ: {stop_price}\nLỗi: {error}\n\nKhông thể đồng bộ lệnh cắt lỗ gốc trên sàn. Cắt lỗ trong runtime vẫn hoạt động khi tiến trình trực tuyến, và hệ thống đã tạm dừng mở mới/tăng vị thế cho đến khi đồng bộ thành công hoặc vị thế được đóng."
     }
   },
   "th-TH": {
@@ -376,7 +430,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | สถานะที่ยืนยันจุดตัดขาดทุนไม่ได้",
-      "body": "กลยุทธ์: {name} (#{id})\nสถานะ: {legs}\n\nไม่สามารถระบุจุดตัดขาดทุนที่ถูกต้องของสถานะนี้ได้ ระบบหยุดเปิดสถานะใหม่ชั่วคราวและไม่ได้ปิดสถานะใดโดยอัตโนมัติ สถานะนี้อาจไม่มีจุดตัดขาดทุน โปรดตรวจสอบทันที แล้วปิดหรือตั้งการป้องกันด้วยตนเอง ระบบจะเปิดสถานะใหม่ได้อีกเมื่อสถานะนี้ถูกปิด"
+      "body": "กลยุทธ์: {name} (#{id})\nสถานะ: {legs}\n\nไม่สามารถระบุจุดตัดขาดทุนที่ถูกต้องของสถานะนี้ได้ ระบบหยุดเปิดสถานะใหม่ชั่วคราวและไม่ได้ปิดสถานะใดโดยอัตโนมัติ สถานะนี้อาจไม่มีจุดตัดขาดทุน โปรดตรวจสอบทันที แล้วปิดหรือตั้งการป้องกันด้วยตนเอง ระบบจะเปิดสถานะใหม่ได้อีกเมื่อสถานะนี้ถูกปิด",
+      "body_emergency_stop_loss": "กลยุทธ์: {name} (#{id})\nสถานะ: {legs}\n\nไม่สามารถระบุจุดตัดขาดทุนเดิมของสถานะนี้ได้ ระบบหยุดเปิดสถานะใหม่ชั่วคราวและตั้งจุดตัดขาดทุนฉุกเฉิน ({pct}) ตามค่าที่กำหนดแล้ว โปรดตรวจสอบสถานะและปรับแก้หรือปิดด้วยตนเองหากจำเป็น ระบบจะเปิดสถานะใหม่ได้อีกเมื่อปิดสถานะนี้แล้ว",
+      "body_auto_close": "กลยุทธ์: {name} (#{id})\nสถานะ: {legs}\n\nไม่สามารถระบุจุดตัดขาดทุนเดิมของสถานะนี้ได้ ระบบหยุดเปิดสถานะใหม่ชั่วคราวและส่งคำสั่งปิดสถานะแบบราคาตลาดอัตโนมัติตามค่าที่กำหนดแล้ว โปรดตรวจสอบการจับคู่และสถานะคงเหลือ ระบบจะเปิดสถานะใหม่ได้อีกเมื่อปิดสถานะเรียบร้อยแล้ว"
+    },
+    "native_stop_failed": {
+      "title": "{brand} | ซิงก์คำสั่งตัดขาดทุนบนกระดานล้มเหลว",
+      "body": "กลยุทธ์: {name} (#{id})\nสัญลักษณ์: {symbol} ({side}, {market_type})\nการทำงาน: {operation}\nจำนวน: {quantity} | ราคาตัดขาดทุน: {stop_price}\nข้อผิดพลาด: {error}\n\nไม่สามารถซิงก์คำสั่งตัดขาดทุนแบบเนทีฟบนกระดานได้ ระบบตัดขาดทุนฝั่งรันไทม์ยังคงทำงานอยู่ขณะที่โปรเซสออนไลน์ และระบบได้หยุดการเปิดหรือเพิ่มสถานะชั่วคราวจนกว่าการซิงก์จะสำเร็จหรือสถานะถูกปิด"
     }
   },
   "ar-SA": {
@@ -414,7 +474,13 @@
     },
     "unknown_protection": {
       "title": "{brand} | مركز بلا وقف خسارة مؤكد",
-      "body": "الاستراتيجية: {name} (#{id})\nالمركز: {legs}\n\nتعذر تحديد وقف الخسارة الصحيح لهذا المركز. تم إيقاف فتح مراكز جديدة مؤقتًا ولم يُغلق أي شيء تلقائيًا. قد يكون المركز بلا وقف خسارة. راجعه الآن وأغلقه أو احمه بنفسك. يُستأنف فتح المراكز بعد إغلاق هذا المركز."
+      "body": "الاستراتيجية: {name} (#{id})\nالمركز: {legs}\n\nتعذر تحديد وقف الخسارة الصحيح لهذا المركز. تم إيقاف فتح مراكز جديدة مؤقتًا ولم يُغلق أي شيء تلقائيًا. قد يكون المركز بلا وقف خسارة. راجعه الآن وأغلقه أو احمه بنفسك. يُستأنف فتح المراكز بعد إغلاق هذا المركز.",
+      "body_emergency_stop_loss": "الاستراتيجية: {name} (#{id})\nالمركز: {legs}\n\nتعذر تحديد وقف الخسارة الأصلي لهذا المركز. تم إيقاف فتح مراكز جديدة مؤقتًا وتفعيل وقف خسارة طارئ ({pct}) وفق الإعدادات. راجع المركز وعدّله أو أغلقه يدويًا عند الحاجة. يُستأنف فتح المراكز بعد إغلاق هذا المركز.",
+      "body_auto_close": "الاستراتيجية: {name} (#{id})\nالمركز: {legs}\n\nتعذر تحديد وقف الخسارة الأصلي لهذا المركز. تم إيقاف فتح مراكز جديدة مؤقتًا وإدراج أمر إغلاق تلقائي بسعر السوق وفق الإعدادات. راجع التنفيذ وحالة المركز. يُستأنف فتح المراكز بعد إغلاق المركز بالكامل."
+    },
+    "native_stop_failed": {
+      "title": "{brand} | فشل مزامنة أمر وقف الخسارة الأصلي في المنصة",
+      "body": "الاستراتيجية: {name} (#{id})\nالأداة: {symbol} ({side}، {market_type})\nالعملية: {operation}\nالكمية: {quantity} | سعر الوقف: {stop_price}\nالخطأ: {error}\n\nتعذرت مزامنة أمر وقف الخسارة الأصلي في المنصة. يظل وقف الخسارة البرمجي نشطًا أثناء عمل الخدمة، وتم إيقاف فتح أو زيادة المراكز مؤقتًا حتى تنجح المزامنة أو يُغلق المركز."
     }
   }
 }
