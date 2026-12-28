@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import json
 import math
+import os
 import re
 import time
 import urllib.parse
@@ -19,6 +20,7 @@ from zoneinfo import ZoneInfo
 
 from celery.exceptions import SoftTimeLimitExceeded
 
+from app.services.multi_agent import common
 from app.services.multi_agent.common import claude, claude_ready, cursor, insert, rows, run, sanitize_error, single
 from app.utils.logger import get_logger
 
@@ -376,6 +378,22 @@ def propose(uid, size=BATCH, night=None, batch=None):
     return True
 
 
+_FALSE_VALUES = frozenset({"0", "false", "no", "off"})
+_TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
+
+
+def lab_enabled() -> bool:
+    """Whether nightly automatic strategy-lab proposal is enabled (default True)."""
+    common._sync_runtime_llm_env()
+    raw = os.getenv("MULTI_AGENT_LAB_ENABLED", "true").strip().lower()
+    if not raw or raw in _TRUE_VALUES:
+        return True
+    if raw in _FALSE_VALUES:
+        return False
+    logger.warning("Unknown MULTI_AGENT_LAB_ENABLED=%r; defaulting to true", raw)
+    return True
+
+
 def tick(uid):
     """Do one piece of work: test an unfinished idea, or propose tonight's batch."""
     with single("lab", uid) as held:
@@ -397,7 +415,7 @@ def tick(uid):
         tonight = now.date() if now.hour in NIGHT_HOURS else None
         # A retry that missed its window will never run, so its failure is final.
         run("UPDATE qd_strategy_lab_batches SET retry_at = NULL WHERE user_id = %s AND retry_at IS NOT NULL AND night IS DISTINCT FROM %s", uid, tonight)
-        if not claude_ready() or not tonight:
+        if not lab_enabled() or not claude_ready() or not tonight:
             return "idle"
         batch = rows("SELECT id, retry_at FROM qd_strategy_lab_batches WHERE user_id = %s AND night = %s", uid, tonight)
         if batch and not (batch[0]["retry_at"] and batch[0]["retry_at"] <= time.time()):

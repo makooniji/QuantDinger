@@ -22,6 +22,8 @@ logger = get_logger(__name__)
 LLM_MODES = frozenset({"auto", "llm_only", "claude_only"})
 _LLM_ENV_EXACT_KEYS = frozenset({
     "MULTI_AGENT_LLM_MODE",
+    "MULTI_AGENT_DESK_HOURS_BJ",
+    "MULTI_AGENT_LAB_ENABLED",
     "CLAUDE_CODE_OAUTH_TOKEN",
     "LLM_PROVIDER",
     "LLM_MAX_TOKENS",
