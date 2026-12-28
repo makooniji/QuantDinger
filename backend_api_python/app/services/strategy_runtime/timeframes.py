@@ -8,6 +8,10 @@ from typing import Callable
 
 import pandas as pd
 
+from app.data_sources.binance_futures_positioning import (
+    enrich_subscription_positioning_frames,
+    subscription_positioning_fields,
+)
 from app.data_sources.errors import (
     MarketDataFailure,
     MarketDataUnavailableError,
@@ -210,6 +214,14 @@ def load_live_frequency_frames(
             f" without usable market data{suffix}"
         )
 
+    if subscription_positioning_fields(manifest):
+        bundles = enrich_subscription_positioning_frames(
+            bundles,
+            candidates,
+            manifest,
+            enricher=getattr(service, "positioning_enricher", None),
+        )
+        driving_frames = bundles.get(driving_frequency, {})
     if manifest.fundamental_dependencies:
         driving_frames = get_fundamental_data_service().enrich_panel(
             driving_frames,
