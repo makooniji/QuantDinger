@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 from celery.exceptions import SoftTimeLimitExceeded
 
-from app.services.multi_agent.common import claude, claude_ready, cursor, insert, rows, run, single
+from app.services.multi_agent.common import claude, claude_ready, cursor, insert, rows, run, sanitize_error, single
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -339,11 +339,18 @@ def explain(batch):
         return "Claude 订阅额度用完" + (f"，{datetime.fromtimestamp(reset):%H:%M} 恢复" if reset else "")
     if error == "the worker stopped":
         return "生成想法时后台服务中断"
-    return "Claude 没有给出可用的想法：" + error.removeprefix("RuntimeError: ").removeprefix("Claude gave no usable answer: ")[:120]
+    detail = (
+        error.removeprefix("RuntimeError: ")
+        .removeprefix("Claude gave no usable answer: ")
+        .removeprefix("LLM gave no usable answer: ")
+    )[:120]
+    if "LLM gave no usable answer" in error or "No AI channel configured" in error:
+        return "AI 模型没有给出可用的想法：" + detail
+    return "Claude 没有给出可用的想法：" + detail
 
 
 def propose(uid, size=BATCH, night=None, batch=None):
-    """Ask Claude for a batch, or again for a batch that waited for the usage limit. The row is written first, so a crash is not repeated all night."""
+    """Ask the configured AI model for a batch, or retry a batch that waited for a usage limit. The row is written first, so a crash is not repeated all night."""
     now = int(time.time())
     if batch:
         run("UPDATE qd_strategy_lab_batches SET status = 'proposing', retry_at = NULL, error = NULL, finished_at = NULL, tries = tries + 1 WHERE id = %s", batch)
@@ -357,7 +364,7 @@ def propose(uid, size=BATCH, night=None, batch=None):
                 cur.execute("INSERT INTO qd_strategy_lab_ideas (user_id, batch_id, idea) VALUES (%s, %s, %s)", (uid, batch, json.dumps(idea, ensure_ascii=False)))
             cur.execute("UPDATE qd_strategy_lab_batches SET status = 'testing', cost = %s WHERE id = %s", (cost, batch))
     except Exception as error:
-        text, now = f"{type(error).__name__}: {error}"[:300], int(time.time())
+        text, now = sanitize_error(f"{type(error).__name__}: {error}")[:300], int(time.time())
         tries = rows("SELECT tries FROM qd_strategy_lab_batches WHERE id = %s", batch)[0]["tries"]
         retry = retry_time(text, tries, now) if night else None
         run("UPDATE qd_strategy_lab_batches SET status = 'error', finished_at = %s, error = %s, retry_at = %s WHERE id = %s", now, text, retry, batch)

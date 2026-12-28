@@ -11,7 +11,7 @@ import os
 import time
 
 from app.services.multi_agent import desk
-from app.services.multi_agent.common import claude, claude_ready, cursor, rows, run, single
+from app.services.multi_agent.common import claude, claude_ready, cursor, rows, run, sanitize_error, single
 from app.services.multi_agent.notices import tell
 from app.utils.logger import get_logger
 
@@ -54,9 +54,9 @@ def record(uid, strategy_id):
 
 
 def analyze(uid, signal):
-    """Claude's verdict; never raises, because the person is told about the signal either way."""
+    """AI verdict; never raises, because the person is told about the signal either way."""
     if not claude_ready():
-        return {"verdict": "unknown", "reason": "Claude 未连接"}
+        return {"verdict": "unknown", "reason": "AI 模型未配置（未连接 Claude 且系统设置未配置可用 AI 渠道）"}
     try:
         now = int(time.time())
         data = desk.klines(("15m", 120), ("1H", 120), ("4H", 400))
@@ -70,8 +70,9 @@ def analyze(uid, signal):
         answer, _ = claude(SYSTEM, SCHEMA, material, desk.MODEL)
         return {"verdict": answer["verdict"], "reason": answer["reason"][:200]}
     except Exception as error:
-        logger.warning("Trade signal %s: analysis failed: %s", signal["id"], error)
-        return {"verdict": "unknown", "reason": f"分析失败：{str(error)[:80]}"}
+        safe_error = sanitize_error(error)
+        logger.warning("Trade signal %s: analysis failed: %s", signal["id"], safe_error)
+        return {"verdict": "unknown", "reason": f"分析失败：{safe_error[:80]}"}
 
 
 def notify(uid, signal):

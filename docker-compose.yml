@@ -632,7 +632,8 @@ services:
       start_period: 45s
 
   # Optional paper-only agent desk and strategy lab. Enable it in .env with COMPOSE_PROFILES=agents,
-  # MULTI_AGENT_ENABLED=true and CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`).
+  # MULTI_AGENT_ENABLED=true, and either CLAUDE_CODE_OAUTH_TOKEN or an AI provider configured in
+  # System Settings -> AI Models & Billing.
   agents-worker:
     <<: *backend-runtime
     profiles: ["agents"]
@@ -667,6 +668,7 @@ services:
       DB_APPLICATION_NAME: quantdinger-agents-worker
       JARVIS_VAULT: ${JARVIS_VAULT:-}
       MULTI_AGENT_USER_ID: ${MULTI_AGENT_USER_ID:-1}
+      MULTI_AGENT_LLM_MODE: ${MULTI_AGENT_LLM_MODE:-auto}
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
       BACKTEST_KLINE_CACHE_MAX_BYTES: ${BACKTEST_KLINE_CACHE_MAX_BYTES:-134217728}
       STRATEGY_SHARED_FRAME_CACHE_MAX_BYTES: ${STRATEGY_SHARED_FRAME_CACHE_MAX_BYTES:-268435456}
