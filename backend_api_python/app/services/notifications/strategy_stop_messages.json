@@ -41,6 +41,14 @@
     "native_stop_failed": {
       "title": "{brand} | Exchange native stop-loss sync failed",
       "body": "Strategy: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nOperation: {operation}\nQuantity: {quantity} | Stop price: {stop_price}\nError: {error}\n\nThe exchange-native stop-loss order could not be synchronized. Runtime stop-loss remains active while the worker is online, and new entries/additions are paused until native stop sync succeeds or the position is closed. Review the exchange position and orders."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | Exchange native stop-loss order missing",
+      "body": "Strategy: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nMissing order: {order_id}\nQuantity: {quantity} | Stop price: {stop_price}\n\nThe tracked exchange-native stop-loss order is no longer active on the exchange while the position remains open (externally cancelled or expired). Automatic re-arm has been triggered. Review the exchange position and conditional orders."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | Exchange native stop-loss re-armed",
+      "body": "Strategy: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nPrevious order: {previous_order_id} | New order: {order_id}\nQuantity: {quantity} | Stop price: {stop_price}\n\nThe missing exchange-native stop-loss order was automatically re-armed for the open position. Review the exchange orders if you cancelled the previous stop manually."
     }
   },
   "zh-CN": {
@@ -85,6 +93,14 @@
     "native_stop_failed": {
       "title": "{brand} | 交易所原生止损单同步失败",
       "body": "策略：{name}（#{id}）\n标的：{symbol}（{side}，{market_type}）\n操作：{operation}\n数量：{quantity} | 止损价：{stop_price}\n错误：{error}\n\n交易所原生止损单未能成功同步。进程在线期间运行时止损仍保持生效，系统已暂停新的开仓与加仓，直到原生止损同步恢复或持仓平清。请及时检查交易所持仓与条件单。"
+    },
+    "native_stop_missing": {
+      "title": "{brand} | 交易所原生止损单已失效或被外部撤销",
+      "body": "策略：{name}（#{id}）\n标的：{symbol}（{side}，{market_type}）\n失效订单：{order_id}\n数量：{quantity} | 止损价：{stop_price}\n\n持仓仍然存在，但交易所端跟踪的原生止损单已不存在或处于非活跃状态（可能被外部手动撤销或已过期）。系统已立即触发自动补挂，请核查交易所持仓与条件单。"
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | 交易所原生止损单已自动补挂恢复",
+      "body": "策略：{name}（#{id}）\n标的：{symbol}（{side}，{market_type}）\n原订单：{previous_order_id} | 新订单：{order_id}\n数量：{quantity} | 止损价：{stop_price}\n\n系统已为当前持仓自动重新挂出交易所原生止损单。如前序止损单为您手动撤销，请核对交易所条件单状态。"
     }
   },
   "zh-TW": {
@@ -129,6 +145,14 @@
     "native_stop_failed": {
       "title": "{brand} | 交易所原生停損單同步失敗",
       "body": "策略：{name}（#{id}）\n標的：{symbol}（{side}，{market_type}）\n操作：{operation}\n數量：{quantity} | 停損價：{stop_price}\n錯誤：{error}\n\n交易所原生停損單未能成功同步。進程在線期間執行時停損仍保持生效，系統已暫停新的開倉與加倉，直到原生停損同步恢復或持倉平清。請及時檢查交易所持倉與條件單。"
+    },
+    "native_stop_missing": {
+      "title": "{brand} | 交易所原生停損單已失效或遭外部撤銷",
+      "body": "策略：{name}（#{id}）\n標的：{symbol}（{side}，{market_type}）\n失效訂單：{order_id}\n數量：{quantity} | 停損價：{stop_price}\n\n持倉仍然存在，但交易所端追蹤的原生停損單已不存在或非活躍（可能遭外部手動撤銷或已過期）。系統已立即觸發自動補掛，請核查交易所持倉與條件單。"
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | 交易所原生停損單已自動補掛恢復",
+      "body": "策略：{name}（#{id}）\n標的：{symbol}（{side}，{market_type}）\n原訂單：{previous_order_id} | 新訂單：{order_id}\n數量：{quantity} | 停損價：{stop_price}\n\n系統已為目前持倉自動重新掛出交易所原生停損單。若先前停損單為您手動撤銷，請核對交易所條件單狀態。"
     }
   },
   "ja-JP": {
@@ -173,6 +197,14 @@
     "native_stop_failed": {
       "title": "{brand} | 取引所ネイティブ損切り注文の同期に失敗しました",
       "body": "戦略：{name}（#{id}）\n銘柄：{symbol}（{side}、{market_type}）\n操作：{operation}\n数量：{quantity} | 損切り価格：{stop_price}\nエラー：{error}\n\n取引所ネイティブ損切り注文を同期できませんでした。ランタイム損切りは稼働中も有効ですが、同期が回復するかポジションが決済されるまで新規エントリーおよび追加は一時停止されます。取引所のポジションと条件付き注文を確認してください。"
+    },
+    "native_stop_missing": {
+      "title": "{brand} | 取引所ネイティブ損切り注文が消失しました",
+      "body": "戦略：{name}（#{id}）\n銘柄：{symbol}（{side}、{market_type}）\n消失した注文：{order_id}\n数量：{quantity} | 損切り価格：{stop_price}\n\nポジションが保有中であるにもかかわらず、追跡中の取引所ネイティブ損切り注文が存在しないか非アクティブになっています（外部キャンセルまたは期限切れ）。自動再発注を開始しました。取引所のポジションと条件付き注文を確認してください。"
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | 取引所ネイティブ損切り注文を再設定しました",
+      "body": "戦略：{name}（#{id}）\n銘柄：{symbol}（{side}、{market_type}）\n以前の注文：{previous_order_id} | 新規注文：{order_id}\n数量：{quantity} | 損切り価格：{stop_price}\n\n保有中のポジションに対して取引所ネイティブ損切り注文を自動で再発注しました。以前の注文を手動でキャンセルした場合は取引所の注文状況を確認してください。"
     }
   },
   "ko-KR": {
@@ -217,6 +249,14 @@
     "native_stop_failed": {
       "title": "{brand} | 거래소 네이티브 손절 주문 동기화 실패",
       "body": "전략: {name} (#{id})\n종목: {symbol} ({side}, {market_type})\n작업: {operation}\n수량: {quantity} | 손절가: {stop_price}\n오류: {error}\n\n거래소 네이티브 손절 주문을 동기화하지 못했습니다. 런타임 손절은 프로세스가 실행 중인 동안 유지되며, 동기화가 복구되거나 포지션이 청산될 때까지 신규 진입 및 추가가 일시 중지됩니다. 거래소 포지션과 조건부 주문을 확인하세요."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | 거래소 네이티브 손절 주문이 사라졌습니다",
+      "body": "전략: {name} (#{id})\n종목: {symbol} ({side}, {market_type})\n사라진 주문: {order_id}\n수량: {quantity} | 손절가: {stop_price}\n\n포지션이 열려 있는 상태에서 추적 중이던 거래소 네이티브 손절 주문이 비활성화되었거나 존재하지 않습니다(외부 취소 또는 만료). 자동 재주문을 시작했습니다. 거래소 포지션과 조건부 주문을 확인하세요."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | 거래소 네이티브 손절 주문이 자동 복구되었습니다",
+      "body": "전략: {name} (#{id})\n종목: {symbol} ({side}, {market_type})\n이전 주문: {previous_order_id} | 새 주문: {order_id}\n수량: {quantity} | 손절가: {stop_price}\n\n열린 포지션에 대해 누락된 거래소 네이티브 손절 주문을 자동으로 다시 등록했습니다. 이전 주문을 수동으로 취소한 경우 거래소 주문 상태를 확인하세요."
     }
   },
   "de-DE": {
@@ -261,6 +301,14 @@
     "native_stop_failed": {
       "title": "{brand} | Synchronisierung der börsennahen Stop-Loss-Order fehlgeschlagen",
       "body": "Strategie: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nVorgang: {operation}\nMenge: {quantity} | Stop-Preis: {stop_price}\nFehler: {error}\n\nDie börsennahe Stop-Loss-Order konnte nicht synchronisiert werden. Der Runtime-Stop-Loss bleibt aktiv, solange der Worker läuft, und neue Einstiege/Aufstockungen sind pausiert, bis die Synchronisierung gelingt oder die Position geschlossen ist."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | Börsennahe Stop-Loss-Order fehlt",
+      "body": "Strategie: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nFehlende Order: {order_id}\nMenge: {quantity} | Stop-Preis: {stop_price}\n\nDie überwachte börsennahe Stop-Loss-Order ist bei weiterhin offener Position nicht mehr aktiv (extern storniert oder abgelaufen). Eine automatische Neuanlage wurde ausgelöst. Prüfen Sie Position und bedingte Orders an der Börse."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | Börsennahe Stop-Loss-Order wiederhergestellt",
+      "body": "Strategie: {name} (#{id})\nInstrument: {symbol} ({side}, {market_type})\nVorherige Order: {previous_order_id} | Neue Order: {order_id}\nMenge: {quantity} | Stop-Preis: {stop_price}\n\nDie fehlende börsennahe Stop-Loss-Order wurde für die offene Position automatisch neu angelegt. Prüfen Sie die Börsenorders, falls Sie den vorherigen Stop manuell storniert haben."
     }
   },
   "fr-FR": {
@@ -305,6 +353,14 @@
     "native_stop_failed": {
       "title": "{brand} | Échec de synchronisation du stop-loss natif sur la plateforme",
       "body": "Stratégie : {name} (#{id})\nInstrument : {symbol} ({side}, {market_type})\nOpération : {operation}\nQuantité : {quantity} | Prix stop : {stop_price}\nErreur : {error}\n\nL'ordre stop-loss natif sur la plateforme n'a pas pu être synchronisé. Le stop-loss applicatif reste actif tant que le worker tourne, et les nouvelles entrées/renforcements sont suspendus jusqu'à la réussite de la synchronisation ou la clôture de la position."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | Ordre stop-loss natif manquant sur la plateforme",
+      "body": "Stratégie : {name} (#{id})\nInstrument : {symbol} ({side}, {market_type})\nOrdre manquant : {order_id}\nQuantité : {quantity} | Prix stop : {stop_price}\n\nL'ordre stop-loss natif suivi n'est plus actif sur la plateforme alors que la position reste ouverte (annulé manuellement ou expiré). Une remise en place automatique a été déclenchée. Vérifiez la position et les ordres conditionnels."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | Ordre stop-loss natif réarmé automatiquement",
+      "body": "Stratégie : {name} (#{id})\nInstrument : {symbol} ({side}, {market_type})\nAncien ordre : {previous_order_id} | Nouvel ordre : {order_id}\nQuantité : {quantity} | Prix stop : {stop_price}\n\nL'ordre stop-loss natif manquant a été automatiquement replacé pour la position ouverte. Vérifiez vos ordres sur la plateforme si vous avez annulé le précédent manuellement."
     }
   },
   "ru-RU": {
@@ -349,6 +405,14 @@
     "native_stop_failed": {
       "title": "{brand} | Ошибка синхронизации нативного стоп-лосса на бирже",
       "body": "Стратегия: {name} (#{id})\nИнструмент: {symbol} ({side}, {market_type})\nОперация: {operation}\nОбъём: {quantity} | Цена стопа: {stop_price}\nОшибка: {error}\n\nНе удалось синхронизировать нативный стоп-лосс на бирже. Программный стоп-лосс остаётся активным, пока процесс работает, а новые входы и доборы приостановлены до восстановления синхронизации или закрытия позиции."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | Нативный стоп-лосс на бирже отсутствует",
+      "body": "Стратегия: {name} (#{id})\nИнструмент: {symbol} ({side}, {market_type})\nИсчезнувшая заявка: {order_id}\nОбъём: {quantity} | Цена стопа: {stop_price}\n\nОтслеживаемый нативный стоп-лосс больше не активен на бирже при открытой позиции (отменён вручную или истёк). Запущено автоматическое перевыставление. Проверьте позицию и условные заявки на бирже."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | Нативный стоп-лосс автоматически восстановлен",
+      "body": "Стратегия: {name} (#{id})\nИнструмент: {symbol} ({side}, {market_type})\nПредыдущая заявка: {previous_order_id} | Новая заявка: {order_id}\nОбъём: {quantity} | Цена стопа: {stop_price}\n\nОтсутствующий нативный стоп-лосс был автоматически выставлен повторно для открытой позиции. Проверьте заявки на бирже, если вы отменяли предыдущий стоп вручную."
     }
   },
   "vi-VN": {
@@ -393,6 +457,14 @@
     "native_stop_failed": {
       "title": "{brand} | Đồng bộ lệnh cắt lỗ gốc trên sàn thất bại",
       "body": "Chiến lược: {name} (#{id})\nMã: {symbol} ({side}, {market_type})\nThao tác: {operation}\nKhối lượng: {quantity} | Giá cắt lỗ: {stop_price}\nLỗi: {error}\n\nKhông thể đồng bộ lệnh cắt lỗ gốc trên sàn. Cắt lỗ trong runtime vẫn hoạt động khi tiến trình trực tuyến, và hệ thống đã tạm dừng mở mới/tăng vị thế cho đến khi đồng bộ thành công hoặc vị thế được đóng."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | Lệnh cắt lỗ gốc trên sàn bị mất",
+      "body": "Chiến lược: {name} (#{id})\nMã: {symbol} ({side}, {market_type})\nLệnh bị mất: {order_id}\nKhối lượng: {quantity} | Giá cắt lỗ: {stop_price}\n\nLệnh cắt lỗ gốc đang theo dõi không còn hoạt động trên sàn trong khi vị thế vẫn đang mở (bị hủy từ bên ngoài hoặc hết hạn). Hệ thống đã tự động đặt lại lệnh. Hãy kiểm tra vị thế và lệnh điều kiện trên sàn."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | Đã tự động đặt lại lệnh cắt lỗ gốc trên sàn",
+      "body": "Chiến lược: {name} (#{id})\nMã: {symbol} ({side}, {market_type})\nLệnh cũ: {previous_order_id} | Lệnh mới: {order_id}\nKhối lượng: {quantity} | Giá cắt lỗ: {stop_price}\n\nHệ thống đã tự động đặt lại lệnh cắt lỗ gốc bị thiếu cho vị thế đang mở. Hãy kiểm tra lệnh trên sàn nếu bạn tự tay hủy lệnh trước đó."
     }
   },
   "th-TH": {
@@ -437,6 +509,14 @@
     "native_stop_failed": {
       "title": "{brand} | ซิงก์คำสั่งตัดขาดทุนบนกระดานล้มเหลว",
       "body": "กลยุทธ์: {name} (#{id})\nสัญลักษณ์: {symbol} ({side}, {market_type})\nการทำงาน: {operation}\nจำนวน: {quantity} | ราคาตัดขาดทุน: {stop_price}\nข้อผิดพลาด: {error}\n\nไม่สามารถซิงก์คำสั่งตัดขาดทุนแบบเนทีฟบนกระดานได้ ระบบตัดขาดทุนฝั่งรันไทม์ยังคงทำงานอยู่ขณะที่โปรเซสออนไลน์ และระบบได้หยุดการเปิดหรือเพิ่มสถานะชั่วคราวจนกว่าการซิงก์จะสำเร็จหรือสถานะถูกปิด"
+    },
+    "native_stop_missing": {
+      "title": "{brand} | คำสั่งตัดขาดทุนบนกระดานหายไป",
+      "body": "กลยุทธ์: {name} (#{id})\nสัญลักษณ์: {symbol} ({side}, {market_type})\nคำสั่งที่หายไป: {order_id}\nจำนวน: {quantity} | ราคาตัดขาดทุน: {stop_price}\n\nคำสั่งตัดขาดทุนแบบเนทีฟที่ติดตามอยู่ไม่ได้ทำงานบนกระดานแล้วขณะที่สถานะยังเปิดอยู่ (ถูกยกเลิกจากภายนอกหรือหมดอายุ) ระบบเริ่มส่งคำสั่งทดแทนอัตโนมัติแล้ว โปรดตรวจสอบสถานะและคำสั่งแบบมีเงื่อนไขบนกระดาน"
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | ส่งคำสั่งตัดขาดทุนบนกระดานทดแทนอัตโนมัติแล้ว",
+      "body": "กลยุทธ์: {name} (#{id})\nสัญลักษณ์: {symbol} ({side}, {market_type})\nคำสั่งเดิม: {previous_order_id} | คำสั่งใหม่: {order_id}\nจำนวน: {quantity} | ราคาตัดขาดทุน: {stop_price}\n\nระบบได้ส่งคำสั่งตัดขาดทุนแบบเนทีฟทดแทนอัตโนมัติสำหรับสถานะที่เปิดอยู่แล้ว โปรดตรวจสอบคำสั่งบนกระดานหากคุณเป็นผู้ยกเลิกคำสั่งเดิมด้วยตนเอง"
     }
   },
   "ar-SA": {
@@ -481,6 +561,14 @@
     "native_stop_failed": {
       "title": "{brand} | فشل مزامنة أمر وقف الخسارة الأصلي في المنصة",
       "body": "الاستراتيجية: {name} (#{id})\nالأداة: {symbol} ({side}، {market_type})\nالعملية: {operation}\nالكمية: {quantity} | سعر الوقف: {stop_price}\nالخطأ: {error}\n\nتعذرت مزامنة أمر وقف الخسارة الأصلي في المنصة. يظل وقف الخسارة البرمجي نشطًا أثناء عمل الخدمة، وتم إيقاف فتح أو زيادة المراكز مؤقتًا حتى تنجح المزامنة أو يُغلق المركز."
+    },
+    "native_stop_missing": {
+      "title": "{brand} | أمر وقف الخسارة الأصلي مفقود في المنصة",
+      "body": "الاستراتيجية: {name} (#{id})\nالأداة: {symbol} ({side}، {market_type})\nالأمر المفقود: {order_id}\nالكمية: {quantity} | سعر الوقف: {stop_price}\n\nلم يعد أمر وقف الخسارة الأصلي المتتبع نشطًا في المنصة بينما لا يزال المركز مفتوحًا (تم إلغاؤه خارجيًا أو انتهت صلاحيته). تم تشغيل إعادة الوضع تلقائيًا. راجع المركز والأوامر الشرطية في المنصة."
+    },
+    "native_stop_recovered": {
+      "title": "{brand} | تمت إعادة وضع أمر وقف الخسارة الأصلي تلقائيًا",
+      "body": "الاستراتيجية: {name} (#{id})\nالأداة: {symbol} ({side}، {market_type})\nالأمر السابق: {previous_order_id} | الأمر الجديد: {order_id}\nالكمية: {quantity} | سعر الوقف: {stop_price}\n\nتمت إعادة وضع أمر وقف الخسارة الأصلي المفقود تلقائيًا للمركز المفتوح. راجع الأوامر في المنصة إذا كنت قد ألغيت الأمر السابق يدويًا."
     }
   }
 }

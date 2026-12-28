@@ -439,8 +439,11 @@ class SignalNotifier:
         stop_price: float = 0.0,
         notification_config: Dict[str, Any],
     ) -> Dict[str, Dict[str, Any]]:
+        from app.utils.redaction import redact_secrets
+
         cfg = _safe_json(notification_config)
         messages = strategy_messages(cfg.get("language"))["native_stop_failed"]
+        safe_error = _shorten(redact_secrets(error), 300)
         message = messages["body"].format(
             name=strategy_name,
             id=strategy_id,
@@ -450,7 +453,7 @@ class SignalNotifier:
             operation=operation,
             quantity=_fmt_float(quantity, 12),
             stop_price=_fmt_float(stop_price, 8),
-            error=_shorten(error, 300),
+            error=safe_error,
         )
         # Always leave an in-app notice; external channels follow opt-ins.
         channels = list(dict.fromkeys(["browser", *_as_list(cfg.get("channels"))]))
@@ -470,7 +473,103 @@ class SignalNotifier:
                 "operation": operation,
                 "quantity": float(quantity or 0.0),
                 "stop_price": float(stop_price or 0.0),
-                "error": str(error or ""),
+                "error": safe_error,
+            },
+        )
+
+    def notify_native_stop_missing(
+        self,
+        *,
+        strategy_id: int,
+        strategy_name: str,
+        symbol: str,
+        pos_side: str,
+        market_type: str,
+        order_id: str,
+        quantity: float = 0.0,
+        stop_price: float = 0.0,
+        notification_config: Dict[str, Any],
+    ) -> Dict[str, Dict[str, Any]]:
+        cfg = _safe_json(notification_config)
+        messages = strategy_messages(cfg.get("language"))["native_stop_missing"]
+        order_ref = _shorten(order_id, 120)
+        message = messages["body"].format(
+            name=strategy_name,
+            id=strategy_id,
+            symbol=symbol,
+            side=pos_side,
+            market_type=market_type,
+            order_id=order_ref,
+            quantity=_fmt_float(quantity, 12),
+            stop_price=_fmt_float(stop_price, 8),
+        )
+        channels = list(dict.fromkeys(["browser", *_as_list(cfg.get("channels"))]))
+        return self._notify_strategy_event(
+            strategy_id=strategy_id,
+            strategy_name=strategy_name,
+            signal_type="native_stop_missing",
+            cfg={**cfg, "channels": channels},
+            title=messages["title"],
+            message=message,
+            payload={
+                "event": "qd.strategy.native_stop_missing",
+                "strategy_id": strategy_id,
+                "symbol": symbol,
+                "pos_side": pos_side,
+                "market_type": market_type,
+                "order_id": order_ref,
+                "quantity": float(quantity or 0.0),
+                "stop_price": float(stop_price or 0.0),
+            },
+        )
+
+    def notify_native_stop_recovered(
+        self,
+        *,
+        strategy_id: int,
+        strategy_name: str,
+        symbol: str,
+        pos_side: str,
+        market_type: str,
+        previous_order_id: str,
+        order_id: str,
+        quantity: float = 0.0,
+        stop_price: float = 0.0,
+        notification_config: Dict[str, Any],
+    ) -> Dict[str, Dict[str, Any]]:
+        cfg = _safe_json(notification_config)
+        messages = strategy_messages(cfg.get("language"))["native_stop_recovered"]
+        prev_ref = _shorten(previous_order_id, 120)
+        new_ref = _shorten(order_id, 120)
+        message = messages["body"].format(
+            name=strategy_name,
+            id=strategy_id,
+            symbol=symbol,
+            side=pos_side,
+            market_type=market_type,
+            previous_order_id=prev_ref,
+            order_id=new_ref,
+            quantity=_fmt_float(quantity, 12),
+            stop_price=_fmt_float(stop_price, 8),
+        )
+        channels = list(dict.fromkeys(["browser", *_as_list(cfg.get("channels"))]))
+        return self._notify_strategy_event(
+            strategy_id=strategy_id,
+            strategy_name=strategy_name,
+            signal_type="native_stop_recovered",
+            cfg={**cfg, "channels": channels},
+            title=messages["title"],
+            message=message,
+            payload={
+                "event": "qd.strategy.native_stop_recovered",
+                "strategy_id": strategy_id,
+                "symbol": symbol,
+                "pos_side": pos_side,
+                "market_type": market_type,
+                "previous_order_id": prev_ref,
+                "order_id": new_ref,
+                "quantity": float(quantity or 0.0),
+                "stop_price": float(stop_price or 0.0),
             },
         )
 

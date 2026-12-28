@@ -136,7 +136,12 @@ def render_strategy_event_email(payload, language="en-US"):
             labels["stop_title"], rows, language=language,
             subtitle=labels["batch_note"] if batch else "", note=labels["stop_note"],
         )
-    if payload["event"] in ("qd.strategy.unknown_protection", "qd.strategy.native_stop_failed"):
+    if payload["event"] in (
+        "qd.strategy.unknown_protection",
+        "qd.strategy.native_stop_failed",
+        "qd.strategy.native_stop_missing",
+        "qd.strategy.native_stop_recovered",
+    ):
         lines = [line for line in payload["message"].splitlines() if line]
         return _shell(payload["title"], "".join(map(_paragraph, lines)), language)
 
